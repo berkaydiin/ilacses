@@ -236,7 +236,9 @@ export class Scanner {
     const now = performance.now();
     const c = now - this.lastSeen < 400 ? this.smooth : null;
     const g = guidanceFor(c, { brightness: a.brightness });
-    if (this.settings.beeps) this.sound.setProximity(c ? g.level : 0);
+    this.sound.beepGuide = !!this.settings.beeps;
+    this.sound.hapticGuide = !!this.settings.hapticGuide;
+    if (this.settings.beeps || this.settings.hapticGuide) this.sound.setProximity(c ? g.level : 0);
     else this.sound.stopProximity();
 
     // Karanlıkta feneri bir kez kendiliğinden aç

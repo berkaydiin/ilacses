@@ -5,6 +5,8 @@ export class Sound {
     this.ctx = null;
     this.enabled = true;
     this.haptics = true;
+    this.beepGuide = true;      // yönlendirmede bip
+    this.hapticGuide = false;   // yönlendirmede titreşim
     this.level = 0;
     this._timer = null;
   }
@@ -56,8 +58,10 @@ export class Sound {
     if (l <= 0) { this._timer = setTimeout(() => this.#loop(), 300); return; }
     const interval = 900 - 720 * l;          // 900 ms ile 180 ms arası
     const freq = 500 + 700 * l;               // kalınlaşan değil, incelen bip
-    this.tone(freq, 45, 0.12 + 0.08 * l, 'sine');
-    if (l > 0.85) this.vibrate(15);
+    if (this.beepGuide) this.tone(freq, 45, 0.12 + 0.08 * l, 'sine');
+    // Titreşimle yönlendirme: kod ortalandıkça hem sıklaşır hem uzar
+    if (this.hapticGuide) this.vibrate(Math.round(25 + 45 * l));
+    else if (l > 0.85) this.vibrate(15);
     this._timer = setTimeout(() => this.#loop(), interval);
   }
 

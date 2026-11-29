@@ -263,3 +263,58 @@ test('gerçek liste adlarında kutu adedi', () => {
   assert.equal(packCount('Lernipin 10 mg Film Kaplı Tablet (30 adet)'), 30);
   assert.equal(packCount('DESRINAL 2.5 MG/5ML 150 ML SURUP'), null);
 });
+
+import { planSpeech, adherenceText } from '../js/cabinet.js';
+test('bugünkü plan: alındı, zamanı geldi, gelecek, kaçırıldı', () => {
+  const c = new Cabinet(memStore());
+  c.upsertMed({ gtin: G1, name: 'AMLODIPIN 5 MG 30 TB', nickname: 'Tansiyon ilacım', times: ['08:00', '13:00', '20:00'] });
+  c.get(G1).createdAt = new Date(2026, 10, 20).getTime();
+  c.recordDose(G1, null, new Date(2026, 10, 29, 8, 5).getTime());
+  // Öğle dozunun penceresi akşam dozunun penceresi açılınca (18:00) kapanır
+  const plan = c.todayPlan(new Date(2026, 10, 29, 18, 30));
+  assert.deepEqual(plan.map((x) => x.status), ['alindi', 'kacirildi', 'zamani']);
+  assert.deepEqual(c.todayPlan(new Date(2026, 10, 29, 12, 30)).map((x) => x.status), ['alindi', 'zamani', 'gelecek']);
+  const sp = planSpeech(plan);
+  assert.match(sp, /^Bugün 3 dozun var, 1 tanesi kaldı\. Sabah 08:00, Tansiyon ilacım: alındı, saat 8:05\. Öğle 13:00, Tansiyon ilacım: alınmadı\./);
+});
+
+test('7 günlük doz uyumu', () => {
+  const c = new Cabinet(memStore());
+  c.upsertMed({ gtin: G1, name: 'METFORMIN 1000 MG 60 FTB', times: ['08:00', '20:00'] });
+  c.get(G1).createdAt = new Date(2026, 10, 1).getTime();
+  // 23-29 Kasım: 29'u 21:00 itibarıyla 14 doz; 26 akşamı hariç hepsi alındı
+  for (let d = 23; d <= 29; d++) for (const h of [8, 20]) if (!(d === 26 && h === 20)) c.recordDose(G1, null, new Date(2026, 10, d, h, 10).getTime());
+  const rep = c.adherence(new Date(2026, 10, 29, 21, 0));
+  assert.equal(rep.planned, 14); assert.equal(rep.taken, 13);
+  assert.match(adherenceText(rep), /Son 7 günde 14 dozdan 13 tanesi alındı, yüzde 93\./);
+  assert.match(adherenceText(rep), /Alınmayan: 26 Kasım akşam\./);
+  // Dolaba yeni eklenen ilaç, eklenmeden önceki günler için cezalandırılmaz
+  c.get(G1).createdAt = new Date(2026, 10, 29, 7, 0).getTime();
+  assert.equal(c.adherence(new Date(2026, 10, 29, 21, 0)).planned, 2);
+});
+
+test('açıldıktan sonraki kullanım süresi', () => {
+  const c = new Cabinet(memStore());
+  c.upsertMed({ gtin: G1, name: 'X %0,5 GOZ DAMLASI 5 ML', paoDays: 28 });
+  const p = parseGs1(`(01)${G1}(21)D1(17)281231`, { now: NOW });
+  c.addBox(G1, p);
+  let ev = evaluateScan(p, null, c, NOW);
+  assert.ok(ev.flags.canOpen);
+  c.setBoxOpened(G1, 'D1', new Date(2026, 9, 20).getTime());       // 20 Ekim'de açıldı -> 17 Kasım'da doldu
+  ev = evaluateScan(p, null, c, NOW);
+  assert.ok(ev.flags.paoExpired); assert.equal(ev.level, 'danger');
+  assert.match(ev.speech, /^Dikkat\. Bu kutu 20 Ekim tarihinde açılmış\. Açıldıktan sonra 28 gün kullanılabilir, süresi 11 gün önce doldu\./);
+  assert.equal(c.expiringBoxes(NOW)[0].reason, 'acilis');
+});
+
+test('sahip: konuşmada söylenir; farklı kişilerin ilaçları etken madde çakışması sayılmaz', () => {
+  const c = new Cabinet(memStore());
+  const G2 = '0200000000002' + gtinCheckDigit('0200000000002');
+  c.upsertMed({ gtin: G2, name: 'PAROL 500 MG 20 TB', owner: 'Annem', ingredient: 'parasetamol' });
+  c.upsertMed({ gtin: G1, name: 'MINOSET 500 MG 30 TABLET', owner: 'Babam', ingredient: 'paracetamol' });
+  const ev = evaluateScan(parseGs1(`(01)${G1}(17)281231`, { now: NOW }), null, c, NOW);
+  assert.match(ev.speech, /Minoset 500 miligram 30 tablet\. Bu ilaç Babam için\./);
+  assert.ok(!ev.flags.sameIngredient);
+  c.upsertMed({ gtin: G1, name: 'MINOSET 500 MG 30 TABLET', owner: 'Annem', ingredient: 'paracetamol' });
+  assert.ok(evaluateScan(parseGs1(`(01)${G1}(17)281231`, { now: NOW }), null, c, NOW).flags.sameIngredient);
+});

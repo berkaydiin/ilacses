@@ -2,16 +2,16 @@
 import { Speaker } from './speak.js';
 import { Sound } from './sound.js';
 import { Scanner } from './scanner.js';
-import { Cabinet, evaluateScan, boxKey } from './cabinet.js';
+import { Cabinet, evaluateScan, boxKey, planSpeech, adherenceText } from './cabinet.js';
 import { shareOrDownloadIcs, googleCalendarLinks, resultShareText, shareText } from './reminders.js';
 import { parseGs1 } from './gs1.js';
 import * as db from './db.js';
-import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName } from './tr.js';
+import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.2.1';
+export const VERSION = '1.3.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
-const DEFAULTS = { mode: 'ses', rate: 1, guidance: true, beeps: true, haptics: true, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
+const DEFAULTS = { mode: 'ses', rate: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
 
 // ---------- ayarlar ----------
 function loadSettings() {
@@ -67,6 +67,7 @@ function route() {
 }
 
 function show(view, arg) {
+  if (view !== 'result') stopListening();
   currentView = view;
   document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach((a) => {
@@ -85,11 +86,25 @@ function show(view, arg) {
 addEventListener('hashchange', route);
 
 // ---------- ana sayfa ----------
+const PLAN_LABEL = { alindi: 'Alındı', zamani: 'Zamanı geldi', gelecek: 'Bekliyor', kacirildi: 'Alınmadı' };
 async function renderHome() {
-  const items = homeStatus();
+  const items = homeStatus().filter((it) => it.kind !== 'doz');
+  const plan = cabinet.todayPlan();
   const list = $('#home-summary-list');
   list.replaceChildren(...items.map((it) => Object.assign(document.createElement('li'), { textContent: it.text, className: it.level ? `is-${it.level}` : '' })));
-  $('#home-summary').hidden = items.length === 0;
+  $('#home-plan').replaceChildren(...plan.map((x) => {
+    const li = document.createElement('li'); li.className = `is-${x.status}`;
+    const name = x.med.nickname || displayName(x.med.name);
+    const status = x.status === 'alindi' ? `Alındı ${clockText(new Date(x.taken.ts)).replace('saat ', '')}` : PLAN_LABEL[x.status];
+    li.append(
+      Object.assign(document.createElement('span'), { className: 'plan__time', textContent: x.hhmm }),
+      Object.assign(document.createElement('span'), { textContent: x.med.owner ? `${name} (${x.med.owner})` : name }),
+      Object.assign(document.createElement('span'), { className: 'plan__status', textContent: status }),
+    );
+    return li;
+  }));
+  $('#home-plan').hidden = plan.length === 0;
+  $('#home-summary').hidden = items.length === 0 && plan.length === 0;
   const n = await db.count();
   const hint = $('#db-hint');
   if (n === 0 && cabinet.isEmpty) {
@@ -101,7 +116,7 @@ async function renderHome() {
 function homeStatus(now = new Date()) {
   const out = [];
   for (const { med, st } of cabinet.dueNow(now)) {
-    out.push({ level: 'warning', text: `Şimdi alınacak: ${med.nickname || displayName(med.name)} (${slotName(st.slot.hhmm)} ${st.slot.hhmm})`, speak: `${med.nickname || speakableName(med.name)}, ${slotName(st.slot.hhmm)} dozu zamanı.` });
+    out.push({ kind: 'doz', level: 'warning', text: `Şimdi alınacak: ${med.nickname || displayName(med.name)} (${slotName(st.slot.hhmm)} ${st.slot.hhmm})`, speak: `${med.nickname || speakableName(med.name)}, ${slotName(st.slot.hhmm)} dozu zamanı.` });
   }
   for (const { med, st } of cabinet.runningLow(now)) {
     const name = med.nickname || displayName(med.name);
@@ -111,15 +126,15 @@ function homeStatus(now = new Date()) {
     const name = e.med.nickname || displayName(e.med.name);
     const when = expiryText(e.box.expiry);
     out.push(e.expired
-      ? { level: 'danger', text: `Süresi dolmuş kutu: ${name} (${when})`, speak: `${e.med.nickname || speakableName(e.med.name)} kutularından birinin süresi ${when} tarihinde doldu.` }
+      ? { level: 'danger', text: e.reason === 'acilis' ? `Açıldıktan sonraki süresi dolmuş: ${name}` : `Süresi dolmuş kutu: ${name} (${when})`, speak: e.reason === 'acilis' ? `${e.med.nickname || speakableName(e.med.name)} kutusunun açıldıktan sonraki kullanım süresi doldu.` : `${e.med.nickname || speakableName(e.med.name)} kutularından birinin süresi ${when} tarihinde doldu.` }
       : { level: 'warning', text: `Süresi yaklaşan: ${name} (${spanText(e.left)} kaldı)`, speak: `${e.med.nickname || speakableName(e.med.name)} kutularından birinin süresinin dolmasına ${spanText(e.left)} kaldı.` });
   }
   return out;
 }
 
 $('#btn-summary-say').addEventListener('click', () => {
-  const items = homeStatus();
-  speaker.say(items.length ? items.map((i) => i.speak).join(' ') : 'Bekleyen doz ya da süresi yaklaşan kutu yok.', 'high');
+  const extra = homeStatus().filter((i) => i.kind !== 'doz').map((i) => i.speak);
+  speaker.say([planSpeech(cabinet.todayPlan()), ...extra].join(' '), 'high');
 });
 
 // ---------- tarama ----------
@@ -220,6 +235,7 @@ async function showResult(parsed) {
   $('#btn-taken').hidden = !ev.med || ev.flags.expired;
   $('#btn-undo').hidden = true;
   $('#btn-add').textContent = ev.med ? 'Bilgilerini düzenle' : 'Dolabıma ekle';
+  $('#btn-opened').hidden = !(ev.flags.canOpen && ev.med);
   const box = ev.med ? cabinet.get(parsed.gtin)?.boxes[boxKey(parsed)] : null;
   $('#btn-box-done').hidden = !box;
   $('#btn-box-done').textContent = box?.done ? 'Kutu bitmedi, geri al' : 'Bu kutu bitti';
@@ -234,11 +250,13 @@ async function showResult(parsed) {
   clearTimeout(idleStopTimer);
   idleStopTimer = setTimeout(() => { if (currentView === 'result') scanner.stop(); }, 60000);
 
-  if (settings.continuous && !ev.flags.expired && !ev.flags.doubleDose) {
+  if (settings.continuous && !ev.flags.expired && !ev.flags.doubleDose && !ev.flags.paoExpired) {
     speaker.onend = () => {
       speaker.onend = null;
       setTimeout(() => { if (currentView === 'result') { history.replaceState(null, '', '#/tara'); startScan({ auto: true }); } }, 1800);
     };
+  } else if (settings.voiceCommands && SR) {
+    speaker.onend = () => { speaker.onend = null; listenCommands(); };
   }
 }
 
@@ -271,6 +289,17 @@ $('#btn-share').addEventListener('click', async () => {
   const r = await shareText(resultShareText(lastScan.ev, lastScan.parsed));
   if (r === 'whatsapp') speaker.say('WhatsApp açılıyor. Kime göndereceğini seç.', 'high');
 });
+$('#btn-opened').addEventListener('click', () => {
+  if (!lastScan?.ev.med) return;
+  const { parsed } = lastScan;
+  if (!cabinet.get(parsed.gtin).boxes[boxKey(parsed)]) cabinet.addBox(parsed.gtin, parsed);
+  cabinet.setBoxOpened(parsed.gtin, boxKey(parsed));
+  const med = cabinet.get(parsed.gtin);
+  const st = cabinet.paoStatus(med, med.boxes[boxKey(parsed)]);
+  speaker.say(`Açılış tarihini kaydettim. Bu kutu ${st.deadline.getDate()} ${AYLAR[st.deadline.getMonth()]} tarihine kadar kullanılabilir.`, 'high');
+  $('#btn-opened').hidden = true;
+});
+
 $('#btn-box-done').addEventListener('click', () => {
   if (!lastScan) return;
   const { parsed } = lastScan;
@@ -301,6 +330,14 @@ function medSummary(med, now = new Date()) {
       text: `${boxes.length} kutu · en yakın son kullanma: ${expiryText(soonest.b.expiry)}${left < 0 ? ' (geçmiş)' : left < 30 * 864e5 ? ` (${spanText(left)} kaldı)` : ''}`,
       level: left < 0 ? 'danger' : left < 30 * 864e5 ? 'warning' : '',
     });
+  }
+  if (med.owner) lines.unshift({ text: `Kimin: ${med.owner}` });
+  if (med.paoDays) {
+    const opened = Object.values(med.boxes).filter((b) => b.openedAt && !b.done)
+      .map((b) => cabinet.paoStatus(med, b, now)).sort((a, b) => a.deadline - b.deadline)[0];
+    lines.push(opened
+      ? { text: `Açık kutu ${opened.deadline.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} tarihine kadar kullanılabilir${opened.expired ? ' (süresi doldu)' : ''}`, level: opened.expired ? 'danger' : opened.left < 3 * 864e5 ? 'warning' : '' }
+      : { text: `Açıldıktan sonra ${med.paoDays} gün kullanılır` });
   }
   const stock = cabinet.stockStatus(med.gtin, now);
   if (stock) lines.push({ text: `Tahmini kalan: ${stock.remaining} adet${stock.daysLeft !== null ? `, yaklaşık ${stock.daysLeft} gün` : ''}`, level: stock.daysLeft !== null && stock.daysLeft <= 7 ? 'warning' : '' });
@@ -419,6 +456,10 @@ async function renderEdit(gtin) {
   $('#f-name').value = med?.name ? displayName(med.name) : product?.name ? displayName(product.name) : '';
   $('#f-nick').value = med?.nickname || '';
   $('#f-note').value = med?.note || '';
+  $('#f-owner').value = med?.owner || '';
+  $('#f-pao').value = med?.paoDays || '';
+  const owners = [...new Set(cabinet.meds.map((m) => m.owner).filter(Boolean))];
+  $('#owners').replaceChildren(...owners.map((o) => Object.assign(document.createElement('option'), { value: o })));
   const times = med?.times || [];
   const defaults = ['08:00', '13:00', '20:00', '23:00'];
   document.querySelectorAll('#f-times .time').forEach((row, i) => {
@@ -437,7 +478,7 @@ $('#edit-form').addEventListener('submit', (e) => {
   const times = [...document.querySelectorAll('#f-times .time')]
     .filter((r) => r.querySelector('input[type=checkbox]').checked)
     .map((r) => r.querySelector('input[type=time]').value).filter(Boolean);
-  const med = cabinet.upsertMed({ gtin: editing.gtin, name, nickname: $('#f-nick').value, times, note: $('#f-note').value, ingredient: editing.ingredient || undefined });
+  const med = cabinet.upsertMed({ gtin: editing.gtin, name, nickname: $('#f-nick').value, times, note: $('#f-note').value, ingredient: editing.ingredient || undefined, owner: $('#f-owner').value, paoDays: $('#f-pao').value });
   if (editing.parsed) cabinet.addBox(editing.gtin, editing.parsed);
   location.hash = '#/dolap';
   if (med.times.length) {
@@ -477,12 +518,70 @@ if (SR) {
   });
 }
 
+const SETTING_BOXES = [['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-haptics', 'haptics'], ['s-hapticguide', 'hapticGuide'], ['s-voice', 'voiceCommands'], ['s-zoom', 'zoom'], ['s-torch', 'autoTorch'], ['s-continuous', 'continuous']];
+
+// ---------- sesli komutlar ----------
+// Uygulama kendi sesini komut sanmasın diye yalnızca konuşma bittikten sonra, kısa bir süre dinlenir.
+let rec = null;
+const COMMANDS = [
+  { re: /\bald[ıi]m\b|\baldım\b|kaydet/, btn: '#btn-taken', again: true },
+  { re: /tekrar|bir daha|anlamad/, run: () => lastScan && speaker.say(lastScan.ev.speech, 'high'), again: true },
+  { re: /\byeni\b|okut|tara|başka/, btn: '#btn-again' },
+  { re: /bitti/, btn: '#btn-box-done', again: true },
+  { re: /açt[ıi]m/, btn: '#btn-opened', again: true },
+  { re: /gönder|paylaş/, btn: '#btn-share' },
+  { re: /dolab/, run: () => { location.hash = '#/dolap'; } },
+];
+function stopListening() {
+  if (rec) { try { rec.abort(); } catch { /* yok */ } rec = null; }
+  const ind = document.getElementById('listen-ind');
+  if (ind) ind.hidden = true;
+}
+function listenCommands() {
+  if (!SR || !settings.voiceCommands || currentView !== 'result') return;
+  stopListening();
+  rec = new SR();
+  rec.lang = 'tr-TR'; rec.interimResults = false; rec.maxAlternatives = 3; rec.continuous = false;
+  const me = rec;
+  rec.onresult = (e) => {
+    const alts = [...e.results[0]].map((a) => a.transcript.toLocaleLowerCase('tr-TR'));
+    const cmd = COMMANDS.find((c) => alts.some((a) => c.re.test(a)));
+    stopListening();
+    if (!cmd) { speaker.say('Anlayamadım. Düğmeleri de kullanabilirsin.', 'high'); return; }
+    if (cmd.btn) {
+      const b = $(cmd.btn);
+      if (!b || b.hidden) { speaker.say('Bu kutu için bu işlem yok.', 'high'); return; }
+      b.click();
+    } else cmd.run();
+    if (cmd.again) speaker.onend = () => { speaker.onend = null; listenCommands(); };
+  };
+  rec.onerror = () => { if (rec === me) stopListening(); };
+  rec.onend = () => { if (rec === me) stopListening(); };
+  $('#listen-ind').hidden = false;
+  sound.tone(880, 60, 0.12);
+  try { rec.start(); } catch { stopListening(); }
+}
+
+// ---------- doz raporu ----------
+$('#btn-report').addEventListener('click', () => {
+  const rep = cabinet.adherence();
+  $('#rp-rate').textContent = rep.planned ? `%${Math.round(100 * rep.rate)} (${rep.taken}/${rep.planned} doz)` : 'Henüz veri yok';
+  $('#rp-text').replaceChildren(...adherenceText(rep, { forShare: true }).split('\n').slice(1).map((l) => Object.assign(document.createElement('p'), { textContent: l })));
+  const d = $('#report-dialog');
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  speaker.say(adherenceText(rep), 'high');
+});
+$('#btn-rp-say').addEventListener('click', () => speaker.say(adherenceText(cabinet.adherence()), 'high'));
+$('#btn-rp-share').addEventListener('click', () => shareText(adherenceText(cabinet.adherence(), { forShare: true })));
+$('#btn-rp-close').addEventListener('click', () => $('#report-dialog').close?.());
+
 // ---------- ayarlar ----------
 async function renderSettings() {
   document.querySelectorAll('input[name="s-mode"]').forEach((r) => { r.checked = r.value === settings.mode; });
   document.querySelectorAll('input[name="s-theme"]').forEach((r) => { r.checked = r.value === settings.theme; });
   $('#s-rate').value = settings.rate; $('#s-rate-out').textContent = settings.rate.toFixed(1);
-  for (const [id, key] of [['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-haptics', 'haptics'], ['s-zoom', 'zoom'], ['s-torch', 'autoTorch'], ['s-continuous', 'continuous']]) $('#' + id).checked = !!settings[key];
+  for (const [id, key] of SETTING_BOXES) $('#' + id).checked = !!settings[key];
+  $('#s-voice-row').hidden = !SR;
   $('#voice-info').textContent = !speaker.supported ? 'Bu tarayıcı konuşamıyor. Ekran okuyucu seçeneğini kullan.'
     : speaker.hasTurkishVoice ? `Ses: ${speaker.voice.name}` : 'Telefonda Türkçe ses bulunamadı. Telefonun ayarlarından "Metin okuma" (TTS) için Türkçe ses paketi indir.';
   const n = await db.count();
@@ -512,8 +611,12 @@ document.querySelectorAll('input[name="s-mode"]').forEach((r) => r.addEventListe
 document.querySelectorAll('input[name="s-theme"]').forEach((r) => r.addEventListener('change', () => { settings.theme = r.value; saveSettings(); }));
 $('#s-rate').addEventListener('input', (e) => { settings.rate = +e.target.value; $('#s-rate-out').textContent = settings.rate.toFixed(1); saveSettings(); });
 $('#btn-test-voice').addEventListener('click', () => speaker.say(`${speakableName('PAROL 500 MG 20 TB')}. Son kullanma tarihi Mart 2027.`, 'high'));
-for (const [id, key] of [['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-haptics', 'haptics'], ['s-zoom', 'zoom'], ['s-torch', 'autoTorch'], ['s-continuous', 'continuous']]) {
-  $('#' + id).addEventListener('change', (e) => { settings[key] = e.target.checked; saveSettings(); });
+for (const [id, key] of SETTING_BOXES) {
+  $('#' + id).addEventListener('change', (e) => {
+    settings[key] = e.target.checked; saveSettings();
+    if (key === 'voiceCommands' && e.target.checked) speaker.say('Sesli komutlar açık. Sonucu okuduktan sonra seni dinlerim. Aldım, tekrar, yeni, bitti, açtım ya da gönder diyebilirsin.', 'high');
+    if (key === 'hapticGuide' && e.target.checked) sound.vibrate([40, 80, 60, 60, 90]);
+  });
 }
 
 $('#file-db').addEventListener('change', async (e) => {
@@ -580,7 +683,7 @@ if ('serviceWorker' in navigator && isSecureContext) {
 }
 
 // Test ve otomasyon için küçük bir kapı
-globalThis.ilacses = { scanner, cabinet, speaker, db, showResult, settings, VERSION };
+globalThis.ilacses = { scanner, cabinet, speaker, db, showResult, settings, VERSION, listenCommands, get view() { return currentView; } };
 
 route();
 firstRun();

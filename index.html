@@ -40,8 +40,9 @@
 
       <div id="home-summary" class="summary" hidden>
         <h2 class="summary__h">Bugün</h2>
+        <ul id="home-plan" class="plan" aria-label="Bugünkü dozlar"></ul>
         <ul id="home-summary-list" class="summary__list"></ul>
-        <button id="btn-summary-say" class="btn btn--secondary" type="button">Durumu sesli dinle</button>
+        <button id="btn-summary-say" class="btn btn--secondary" type="button">Bugünü sesli dinle</button>
       </div>
 
       <div class="home-actions">
@@ -77,6 +78,7 @@
       <h1 id="result-h" class="result__title" tabindex="-1"></h1>
       <p id="result-sub" class="result__sub"></p>
       <dl id="result-facts" class="facts"></dl>
+      <p id="listen-ind" class="listen" hidden>Dinliyorum. "Aldım", "tekrar", "yeni" ya da "bitti" diyebilirsin.</p>
       <div class="result-actions">
         <button id="btn-taken" class="btn btn--primary btn--xl" type="button" hidden>Aldım</button>
         <button id="btn-undo" class="btn btn--secondary" type="button" hidden>Geri al</button>
@@ -84,6 +86,7 @@
         <button id="btn-say-again" class="btn btn--secondary" type="button">Tekrar dinle</button>
         <button id="btn-add" class="btn btn--secondary" type="button">Dolabıma ekle</button>
         <button id="btn-share" class="btn btn--secondary" type="button">Yakınıma gönder</button>
+        <button id="btn-opened" class="btn btn--secondary" type="button" hidden>Bu kutuyu bugün açtım</button>
         <button id="btn-box-done" class="btn btn--secondary" type="button" hidden>Bu kutu bitti</button>
         <a class="btn btn--quiet" href="#/">Ana sayfa</a>
       </div>
@@ -93,7 +96,10 @@
     <section id="view-cabinet" class="view" data-view="cabinet" aria-labelledby="cab-h" hidden>
       <div class="view__head">
         <h1 id="cab-h" tabindex="-1">İlaç dolabım</h1>
-        <button id="btn-cab-say" class="btn btn--secondary" type="button">Sesli oku</button>
+        <div class="view__tools">
+          <button id="btn-report" class="btn btn--secondary" type="button">7 günlük rapor</button>
+          <button id="btn-cab-say" class="btn btn--secondary" type="button">Sesli oku</button>
+        </div>
       </div>
       <p class="lead">Dolaba eklediğin ilaçları okuttuğunda adlarını, doz saatlerini ve karışıklık uyarılarını söylerim. İlaç eklemek için kutuyu okut, sonra "Dolabıma ekle"ye bas.</p>
       <div id="cab-list" class="cards"></div>
@@ -121,6 +127,12 @@
           </div>
           <p class="field__help">Okuttuğunda önce bunu söylerim. Benzer kutuları ayırt etmeyi kolaylaştırır.</p>
         </div>
+        <div class="field">
+          <label for="f-owner">Kimin ilacı? (isteğe bağlı)</label>
+          <input id="f-owner" name="owner" type="text" autocomplete="off" list="owners" placeholder="Örneğin: Annem">
+          <datalist id="owners"></datalist>
+          <p class="field__help">Evde birden çok kişinin ilacı varsa doldur. Okuttuğunda kimin ilacı olduğunu söylerim.</p>
+        </div>
         <fieldset class="field">
           <legend>Doz saatleri</legend>
           <div class="times" id="f-times">
@@ -131,6 +143,11 @@
           </div>
           <p class="field__help">Saat seçersen, okuttuğunda dozun alınıp alınmadığını söylerim. Aynı ilacı kısa süre içinde ikinci kez okutursan uyarırım.</p>
         </fieldset>
+        <div class="field">
+          <label for="f-pao">Açıldıktan sonra kaç gün kullanılır? (isteğe bağlı)</label>
+          <input id="f-pao" name="paoDays" type="number" inputmode="numeric" min="0" max="3650" placeholder="Örneğin: 28">
+          <p class="field__help">Göz damlası, şurup gibi ürünlerde kullanma talimatında yazar. Doldurursan kutuyu açtığın günü kaydedip süre dolunca uyarırım.</p>
+        </div>
         <div class="field">
           <label for="f-note">Not (isteğe bağlı)</label>
           <input id="f-note" name="note" type="text" autocomplete="off" placeholder="Örneğin: tok karnına">
@@ -166,6 +183,8 @@
         <label class="choice"><input type="checkbox" id="s-guidance"> Sesli yön tarifi ("sola kaydır", "yaklaştır")</label>
         <label class="choice"><input type="checkbox" id="s-beeps"> Kod ortalandıkça sıklaşan bip sesi</label>
         <label class="choice"><input type="checkbox" id="s-haptics"> Titreşim</label>
+        <label class="choice"><input type="checkbox" id="s-hapticguide"> Yönlendirmede titreşim (kod ortalandıkça sıklaşır; sessiz ortamlar ve işitme engelliler için)</label>
+        <label class="choice" id="s-voice-row"><input type="checkbox" id="s-voice"> Sesli komutlar (sonuçtan sonra "aldım", "tekrar", "yeni" de)</label>
         <label class="choice"><input type="checkbox" id="s-zoom"> Hafif yakınlaştır (telefonu 15-20 cm uzakta tutmak yeter)</label>
         <label class="choice"><input type="checkbox" id="s-torch"> Karanlıkta feneri kendiliğinden aç</label>
         <label class="choice"><input type="checkbox" id="s-continuous"> Art arda okut (sonuçtan sonra taramaya kendiliğinden dön)</label>
@@ -226,6 +245,12 @@
         <li>Dozun zamanı gelmiş mi, bugün almış mısın.</li>
         <li>Aynı ilacı kısa süre önce aldıysan uyarı.</li>
       </ul>
+      <h2>Bugünkü ilaçlarım</h2>
+      <p>Ana sayfadaki "Bugünü sesli dinle" düğmesi günün bütün dozlarını sırayla okur: hangisi alındı, hangisinin zamanı geldi, hangisi kaldı.</p>
+      <h2>Doz raporu</h2>
+      <p>Dolabım ekranındaki "7 günlük rapor" son bir haftada kaç dozun alındığını gösterir. Raporu doktoruna ya da bir yakınına gönderebilirsin. Rapor, "Aldım" düğmesine basarak kaydettiğin dozlara dayanır.</p>
+      <h2>Sesli komutlar</h2>
+      <p>Ayarlar'dan açabilirsin. Sonucu okuduktan sonra kısa bir süre dinlerim: "aldım", "tekrar", "yeni", "bitti", "açtım" ya da "gönder" diyebilirsin. İnternet bağlantısı gerekir.</p>
       <h2>Aynı etken madde</h2>
       <p>Farklı markalar aynı etken maddeyi taşıyabilir. Örneğin iki ayrı ağrı kesicinin ikisinde de parasetamol olabilir. Okuttuğun ilaç dolabındaki başka bir ilaçla aynı etken maddeyi içeriyorsa seni uyarırım. Birlikte kullanmadan önce eczacına ya da doktoruna sor.</p>
       <h2>Hatırlatıcı</h2>
@@ -265,6 +290,17 @@
       <p class="field__help">iPhone'da ve çoğu takvim uygulamasında çalışır. Açılan menüden takvim uygulamanı seç.</p>
       <div id="rd-google" class="rd-links"></div>
       <button id="btn-rd-close" class="btn btn--secondary" type="button">Kapat</button>
+    </div>
+  </dialog>
+
+  <dialog id="report-dialog" aria-labelledby="rp-h">
+    <h2 id="rp-h">Son 7 günün doz raporu</h2>
+    <p id="rp-rate" class="report__rate"></p>
+    <div id="rp-text" class="report__text"></div>
+    <div class="form__actions">
+      <button id="btn-rp-say" class="btn btn--secondary" type="button">Sesli dinle</button>
+      <button id="btn-rp-share" class="btn btn--primary" type="button">Doktoruma ya da yakınıma gönder</button>
+      <button id="btn-rp-close" class="btn btn--secondary" type="button">Kapat</button>
     </div>
   </dialog>
 

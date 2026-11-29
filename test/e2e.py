@@ -38,6 +38,18 @@ const fakeSynth = {
 };
 Object.defineProperty(window, 'speechSynthesis', { value: fakeSynth, configurable: true });
 window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+window.__srLog = [];
+window.SpeechRecognition = window.webkitSpeechRecognition = class {
+  start() {
+    window.__srLog.push('start');
+    const say = window.__srSay; window.__srSay = null;
+    setTimeout(() => {
+      if (say) this.onresult && this.onresult({ results: [[{ transcript: say }]] });
+      this.onend && this.onend();
+    }, 150);
+  }
+  abort() {} stop() {}
+};
 """
 
 results = []
@@ -53,6 +65,14 @@ def wait_spoken(page, pattern, timeout=20):
     while time.time() < end:
         for s in spoken(page):
             if re.search(pattern, s): return s
+        time.sleep(0.2)
+    return None
+
+def wait_new(page, pattern, since, timeout=20):
+    end = time.time() + timeout
+    while time.time() < end:
+        for t in spoken(page)[since:]:
+            if re.search(pattern, t): return t
         time.sleep(0.2)
     return None
 
@@ -171,6 +191,52 @@ with sync_playwright() as p:
     check('takvim dosyası iner', ics.count('BEGIN:VEVENT') == 2 and 'RRULE:FREQ=DAILY' in ics, dl.value.suggested_filename)
     page.click('#btn-rd-close')
     page.screenshot(path=SHOTS / '15-dolap-kutular.png', full_page=True)
+    # Bugünkü plan ana sayfada ve sesli
+    page.goto(URL + '#/'); page.wait_for_timeout(300)
+    check('ana sayfada bugünkü dozlar', page.locator('#home-plan li').count() == 2, page.inner_text('#home-plan').replace(chr(10), ' | '))
+    page.click('#btn-summary-say')
+    check('bugünü sesli dinle', wait_spoken(page, r'^Bugün 2 dozun var', 3), spoken(page)[-1][:150])
+    page.screenshot(path=SHOTS / '17-bugun.png', full_page=True)
+    axe(page, 'ana sayfa, bugünkü plan')
+
+    # 7 günlük rapor
+    page.goto(URL + '#/dolap'); page.wait_for_timeout(300)
+    page.click('#btn-report')
+    page.wait_for_selector('#report-dialog[open]')
+    check('7 günlük rapor açılır', 'doz' in page.inner_text('#rp-rate') or 'veri yok' in page.inner_text('#rp-rate'), page.inner_text('#rp-rate'))
+    axe(page, 'rapor penceresi')
+    page.screenshot(path=SHOTS / '18-rapor.png')
+    page.click('#btn-rp-close')
+
+    # Sahip ve açıldıktan sonraki süre
+    page.goto(URL + '#/dolap'); page.wait_for_timeout(300)
+    page.click('#cab-list a.btn:has-text("Düzenle")')
+    page.wait_for_selector('#view-edit:not([hidden])')
+    page.fill('#f-owner', 'Annem'); page.fill('#f-pao', '28')
+    page.click('#edit-form button[type=submit]')
+    page.wait_for_timeout(500)
+    if page.is_visible('#btn-rd-close'): page.click('#btn-rd-close')
+    page.goto(URL + '#/'); page.wait_for_selector('#view-home:not([hidden])')
+    page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/scenes/scene-00.jpg'))
+    page.wait_for_function('window.__spoken.length && /Parasetamol/.test(window.__spoken.at(-1).text)', timeout=15000)
+    check('sahip söylenir', 'Bu ilaç Annem için.' in spoken(page)[-1], spoken(page)[-1][:160])
+    check('"Bu kutuyu bugün açtım" görünür', page.is_visible('#btn-opened'))
+    page.click('#btn-opened')
+    check('açılış kaydedilir ve son gün söylenir', wait_spoken(page, r'^Açılış tarihini kaydettim\. Bu kutu \d+ \w+ tarihine kadar', 3), spoken(page)[-1])
+
+    # Sesli komut: ayarı aç, sonuçtan sonra "aldım" de
+    page.goto(URL + '#/ayarlar'); page.wait_for_timeout(300)
+    page.check('#s-voice')
+    page.goto(URL + '#/'); page.wait_for_selector('#view-home:not([hidden])')
+    page.evaluate("window.__srSay = 'aldım'")
+    n0 = len(spoken(page)); doses0 = page.evaluate('ilacses.cabinet.dosesOf("02000000000015").length')
+    page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/scenes/scene-00.jpg'))
+    ok_voice = wait_new(page, r'^Kaydettim: Baş ağrısı ilacım', n0, 15)
+    doses1 = page.evaluate('ilacses.cabinet.dosesOf("02000000000015").length')
+    check('sesli komut "aldım" dozu kaydeder', ok_voice and doses1 == doses0 + 1 and page.evaluate('window.__srLog.length') >= 1, f'{doses0} -> {doses1} | {ok_voice}')
+    page.wait_for_timeout(1500)
+    page.goto(URL + '#/ayarlar'); page.wait_for_selector('#view-settings:not([hidden])'); page.uncheck('#s-voice')
+
     check('dolap kartında kutular ve stok', page.locator('.boxes').count() == 1 and 'Tahmini kalan' in page.inner_text('#cab-list'), page.inner_text('#cab-list').replace(chr(10), ' | ')[:200])
     page.screenshot(path=SHOTS / '08-cift-doz.png', full_page=True)
 

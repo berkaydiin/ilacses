@@ -13,6 +13,12 @@ Telefonda tarayıcıdan açılır, ana ekrana uygulama gibi eklenebilir. İlk a�
 - Etken maddeyi de söyler. Okutulan ilaç, dolaptaki başka bir ilaçla aynı etken maddeyi içeriyorsa uyarır (örneğin iki farklı markanın ikisinde de parasetamol varsa). Listelerdeki yazım farkları ("dekzametazon" / "dexamethasone") ve tuz adları ("metformin hidroklorür") eşleştirmede hesaba katılır.
 - Aynı ilaçtan birden çok kutu varsa tarihi en yakın olanı önce kullanmayı söyler ("Önce o kutuyu kullan"). Depolardaki FEFO (first expired, first out) kuralının evdeki karşılığı.
 - Kutudaki adedi ilacın adından ("20 tablet"), günlük doz sayısını doz saatlerinden alıp stok tahmini yapar. İlaç bir haftadan kısa sürede bitecekse "reçeteni yenilemeyi unutma" der.
+- "Bugünü sesli dinle": günün bütün dozlarını sırayla okur (alındı, zamanı geldi, bekliyor, alınmadı). Aynı liste ana sayfada da görünür.
+- 7 günlük doz raporu: kaç dozun alındığı, uyum yüzdesi ve alınmayan dozlar. Doktora ya da bir yakına tek dokunuşla gönderilir. İlaç dolaba eklenmeden önceki günler hesaba katılmaz.
+- Kimin ilacı: evde birden çok kişinin ilacı varsa her ilaca sahip yazılır ("Bu ilaç Annem için"). Farklı kişilerin ilaçları "aynı etken madde" uyarısına girmez.
+- Açıldıktan sonraki kullanım süresi: göz damlası, şurup gibi ürünlerde "Bu kutuyu bugün açtım" ile açılış günü kaydedilir; süre dolunca kutu okutulduğunda alarm, ana sayfada uyarı.
+- Sesli komutlar (isteğe bağlı): sonuç okunduktan sonra "aldım", "tekrar", "yeni", "bitti", "açtım", "gönder". Uygulama kendi sesini komut sanmasın diye yalnızca konuşması bitince dinler.
+- Titreşimle yönlendirme (isteğe bağlı): kod ortalandıkça titreşim sıklaşır ve uzar; sesi duyamayan ya da sessiz ortamdaki kullanıcı için bip seslerinin karşılığı.
 - Doz saatlerini telefonun takvimine her gün tekrarlanan alarm olarak ekler (.ics dosyası ya da Google Takvim bağlantısı). Uygulama kapalıyken de hatırlatma çalışır.
 - Sonucu tek dokunuşla bir yakına (WhatsApp ya da paylaşım menüsü) gönderir.
 - Tarihi geçmiş kutuda "çöpe ya da lavaboya atma, eczacına sor" der. Boş kutu "Bu kutu bitti" ile dolaptan düşülür.
@@ -86,13 +92,13 @@ Bulunan bölgenin merkezi ve boyutu "sola kaydır", "yaklaştır" gibi tariflere
 ## Testler
 
 ```bash
-node --test test/unit.test.mjs          # 26 birim testi: GS1, Türkçe okunuş, doz mantığı, FEFO, stok, etken madde eşleştirme, takvim dosyası, Excel sütun bulma
+node --test test/unit.test.mjs          # 30 birim testi: GS1, Türkçe okunuş, doz pencereleri, günlük plan, 7 günlük uyum, açıldıktan sonraki süre, FEFO, stok, etken madde, takvim dosyası, Excel sütun bulma
 node test/eval_scenes.mjs               # 13 sentetik kutu sahnesinde bulucu ve çözücü (12/12 bulundu, 12/12 okundu, kodsuz sahnede yanlış alarm yok)
 python3 -m http.server 8765 &
-python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 43 kontrol
+python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 52 kontrol
 ```
 
-Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, aynı kutunun hemen yeniden okunması, "Aldım" sonrası çift doz uyarısı, yakına gönderme, "Bu kutu bitti", takvim dosyası, tarihi geçmiş kutuda alarm, TİTCK listesinin ilk açılışta yüklenmesi ve gerçek bir barkodda adın ve etken maddenin söylenmesi, Excel içe aktarma, internetsiz açılma ve kod çözme. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
+Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, aynı kutunun hemen yeniden okunması, "Aldım" sonrası çift doz uyarısı, yakına gönderme, "Bu kutu bitti", takvim dosyası, tarihi geçmiş kutuda alarm, TİTCK listesinin ilk açılışta yüklenmesi ve gerçek bir barkodda adın ve etken maddenin söylenmesi, günlük plan, 7 günlük rapor, sahip ve açılış tarihi, sesli komutla doz kaydı (konuşma tanıma taklit edilerek), Excel içe aktarma, internetsiz açılma ve kod çözme. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
 
 ## Bilinen sınırlar
 

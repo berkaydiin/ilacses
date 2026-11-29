@@ -2,7 +2,7 @@
 // Tarama sonucunu değerlendirip ne söyleneceğine burada karar verilir.
 // Bu dosya tarayıcıya bağımlı değildir; Node'da test edilebilir.
 
-import { expiryText, spanText, durationText, clockText, slotName, speakableName, displayName } from './tr.js';
+import { expiryText, spanText, durationText, clockText, slotName, speakableName, displayName, AYLAR } from './tr.js';
 
 const KEY = 'ilacses.dolap.v1';
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -112,12 +112,14 @@ export class Cabinet {
   get isEmpty() { return Object.keys(this.state.meds).length === 0; }
   get(gtin) { return this.state.meds[gtin] || null; }
 
-  upsertMed({ gtin, name, nickname = '', times = [], note = '', ingredient }) {
+  upsertMed({ gtin, name, nickname = '', times = [], note = '', ingredient, owner, paoDays }) {
     const now = Date.now();
     const prev = this.state.meds[gtin];
     this.state.meds[gtin] = {
       gtin, name: name || prev?.name || '', nickname: nickname.trim(), note: note.trim(),
       ingredient: ingredient ?? prev?.ingredient ?? '',
+      owner: (owner ?? prev?.owner ?? '').trim(),
+      paoDays: Math.max(0, Math.min(3650, parseInt(paoDays ?? prev?.paoDays ?? 0, 10) || 0)),
       times: [...new Set(times)].filter((t) => /^\d{1,2}:\d{2}$/.test(t)).sort((a, b) => toMin(a) - toMin(b)),
       boxes: prev?.boxes || {}, createdAt: prev?.createdAt || now, updatedAt: now,
     };
@@ -260,15 +262,97 @@ export class Cabinet {
     return res;
   }
 
+  /** "Bu kutuyu bugün açtım" */
+  setBoxOpened(gtin, key, ts = Date.now()) {
+    const box = this.state.meds[gtin]?.boxes[key];
+    if (!box) return false;
+    box.openedAt = ts; this.save();
+    return true;
+  }
+
+  /** Açıldıktan sonraki kullanım süresi: { deadline, left, expired } ya da null */
+  paoStatus(med, box, now = new Date()) {
+    if (!med?.paoDays || !box?.openedAt) return null;
+    const d = new Date(box.openedAt); d.setHours(23, 59, 59, 0); d.setDate(d.getDate() + med.paoDays);
+    return { deadline: d, left: d - now, expired: d < now, openedAt: new Date(box.openedAt) };
+  }
+
+  /**
+   * Verilen aralıktaki doz pencereleri. Her doz saatinin penceresi saatten en çok 2 saat önce açılır,
+   * bir sonraki dozun penceresi açılınca (en çok 6 saat sonra) kapanır. doseStatus ile aynı kural.
+   */
+  slotsBetween(gtin, start, end) {
+    const med = this.get(gtin);
+    if (!med?.times.length) return [];
+    const mins = med.times.map(toMin);
+    const all = [];
+    const d0 = new Date(start); d0.setHours(0, 0, 0, 0); d0.setDate(d0.getDate() - 1);
+    const dEnd = new Date(end); dEnd.setHours(0, 0, 0, 0); dEnd.setDate(dEnd.getDate() + 1);
+    for (const d = new Date(d0); d <= dEnd; d.setDate(d.getDate() + 1)) {
+      mins.forEach((m, i) => all.push({ at: atMinutes(d, m), hhmm: med.times[i] }));
+    }
+    all.sort((a, b) => a.at - b.at);
+    const log = this.dosesOf(gtin);
+    for (let i = 0; i < all.length; i++) {
+      const sl = all[i], prev = all[i - 1], next = all[i + 1];
+      sl.open = sl.at.getTime() - Math.min(2 * HOUR, prev ? (sl.at - prev.at) / 2 : 2 * HOUR);
+      const nextOpen = next ? next.at.getTime() - Math.min(2 * HOUR, (next.at - sl.at) / 2) : Infinity;
+      sl.close = Math.min(sl.at.getTime() + 6 * HOUR, nextOpen);
+      sl.taken = log.find((e) => e.ts >= sl.open && e.ts < sl.close) || null;
+    }
+    return all.filter((sl) => sl.at >= start && sl.at < end);
+  }
+
+  /** Bugünün dozları: her biri 'alindi' | 'zamani' | 'gelecek' | 'kacirildi' */
+  todayPlan(now = new Date()) {
+    const start = new Date(now); start.setHours(0, 0, 0, 0);
+    const end = new Date(start); end.setDate(end.getDate() + 1);
+    const t = now.getTime();
+    const out = [];
+    for (const med of this.meds) {
+      for (const sl of this.slotsBetween(med.gtin, start, end)) {
+        const status = sl.taken ? 'alindi' : t < sl.open ? 'gelecek' : t < sl.close ? 'zamani' : 'kacirildi';
+        out.push({ med, ...sl, status });
+      }
+    }
+    return out.sort((a, b) => a.at - b.at);
+  }
+
+  /**
+   * Son N günün doz uyumu. Yalnızca penceresi kapanmış dozlar (ya da şu an penceresi açık ama alınmış olanlar)
+   * ve ilaç dolaba eklendikten sonraki dozlar sayılır.
+   */
+  adherence(now = new Date(), days = 7) {
+    const start = new Date(now); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (days - 1));
+    const t = now.getTime();
+    const perMed = [];
+    let planned = 0, taken = 0;
+    for (const med of this.meds) {
+      if (!med.times.length) continue;
+      const sl = this.slotsBetween(med.gtin, start, now).filter((x) => x.at.getTime() >= med.createdAt - 2 * HOUR && (x.close <= t || x.taken));
+      if (!sl.length) continue;
+      const tk = sl.filter((x) => x.taken).length;
+      planned += sl.length; taken += tk;
+      perMed.push({ med, planned: sl.length, taken: tk, missed: sl.filter((x) => !x.taken) });
+    }
+    return { days, planned, taken, rate: planned ? taken / planned : null, perMed };
+  }
+
   /** Süresi geçmiş ya da yaklaşan kutular */
   expiringBoxes(now = new Date(), days = NEAR_EXPIRY_DAYS) {
     const out = [];
     for (const med of Object.values(this.state.meds)) {
       for (const [key, box] of Object.entries(med.boxes)) {
-        if (!box.expiry || box.done) continue;
+        if (box.done) continue;
+        const pao = this.paoStatus(med, box, now);
+        if (pao && (!box.expiry || pao.deadline < boxEnd(box))) {
+          if (pao.left < 3 * DAY) out.push({ med, key, box, left: pao.left, expired: pao.expired, reason: 'acilis', deadline: pao.deadline });
+          continue;
+        }
+        if (!box.expiry) continue;
         const end = boxEnd(box);
         const left = end - now;
-        if (left < days * DAY) out.push({ med, key, box, left, expired: left < 0 });
+        if (left < days * DAY) out.push({ med, key, box, left, expired: left < 0, reason: 'skt' });
       }
     }
     return out.sort((a, b) => a.left - b.left);
@@ -309,7 +393,7 @@ const medLabel = (med, product) => med?.nickname || '';
 export function evaluateScan(parsed, product, cabinet, now = new Date()) {
   const med = cabinet.get(parsed.gtin);
   const rawName = med?.name || product?.name || '';
-  const flags = { expired: false, nearExpiry: false, notInCabinet: false, unknownName: !rawName, doubleDose: false, doseDue: false, useOtherFirst: false, runningLow: false, sameIngredient: false, lowConfidence: parsed.confidence === 'low' };
+  const flags = { expired: false, nearExpiry: false, notInCabinet: false, unknownName: !rawName, doubleDose: false, doseDue: false, useOtherFirst: false, runningLow: false, sameIngredient: false, paoExpired: false, paoNear: false, canOpen: false, lowConfidence: parsed.confidence === 'low' };
   const speech = [];
   const facts = [];
   let level = 'ok';
@@ -360,7 +444,9 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
   let ingredientSentence = '';
   if (ingredient) {
     facts.push({ label: 'Etken madde', value: ingredient, tone: 'ok' });
-    const clashes = cabinet.meds.filter((m) => m.gtin !== parsed.gtin && m.ingredient && sharedIngredients(ingredient, m.ingredient).length);
+    // Farklı kişilerin ilaçları (ikisinde de sahip yazılı ve farklıysa) çakışma sayılmaz
+    const sameOwner = (m) => !med?.owner || !m.owner || m.owner.toLocaleLowerCase('tr-TR') === med.owner.toLocaleLowerCase('tr-TR');
+    const clashes = cabinet.meds.filter((m) => m.gtin !== parsed.gtin && m.ingredient && sameOwner(m) && sharedIngredients(ingredient, m.ingredient).length);
     if (clashes.length) {
       flags.sameIngredient = true; bump('warning');
       const names = clashes.map((m) => m.nickname || speakableName(m.name)).join(' ve ');
@@ -372,7 +458,7 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
   }
 
   // 4) Doz, kutu sırası, stok
-  let doseSentence = '', fefoSentence = '', stockSentence = '';
+  let doseSentence = '', fefoSentence = '', stockSentence = '', paoSentence = '';
   if (med) {
     const st = cabinet.doseStatus(med.gtin, now);
     if (st?.doubleDose && st.last) {
@@ -398,6 +484,29 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
       doseSentence = `En son ${durationText(now - st.last.ts)} önce aldın.`;
     }
     if (med.note) facts.push({ label: 'Not', value: med.note, tone: 'ok' });
+    if (med.owner) facts.unshift({ label: 'Kimin', value: med.owner, tone: 'ok' });
+
+    // Açıldıktan sonraki kullanım süresi (göz damlası, şurup...)
+    if (med.paoDays) {
+      const box = med.boxes[boxKey(parsed)];
+      const pao = cabinet.paoStatus(med, box, now);
+      const when = (d) => `${d.getDate()} ${AYLAR[d.getMonth()]}`;
+      if (pao?.expired) {
+        flags.paoExpired = true; bump('danger');
+        paoSentence = `Dikkat. Bu kutu ${when(pao.openedAt)} tarihinde açılmış. Açıldıktan sonra ${med.paoDays} gün kullanılabilir, süresi ${spanText(pao.left)} önce doldu. Bu kutuyu kullanma.`;
+        facts.push({ label: 'Açıldıktan sonra', value: `Süresi doldu (${when(pao.deadline)})`, tone: 'danger' });
+      } else if (pao) {
+        const near = pao.left < 3 * DAY;
+        if (near) { flags.paoNear = true; bump('warning'); }
+        paoSentence = near ? `Bu kutu açıldıktan sonraki kullanım süresinin bitmesine ${spanText(pao.left)} kaldı.` : '';
+        facts.push({ label: 'Açıldıktan sonra', value: `${when(pao.deadline)} tarihine kadar`, tone: near ? 'warning' : 'ok' });
+      } else if (box && !box.openedAt) {
+        flags.canOpen = true;
+        facts.push({ label: 'Açıldıktan sonra', value: `${med.paoDays} gün kullanılır (kutu açılmadı)`, tone: 'ok' });
+      } else if (!box) {
+        flags.canOpen = true;
+      }
+    }
 
     // FEFO: aynı ilacın birden çok kutusu varsa tarihi en yakın olan önce kullanılır
     if (parsed.expiry && !flags.expired) {
@@ -434,12 +543,15 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
 
   // Konuşma sırası: hayati uyarılar önce
   if (flags.expired) speech.push(expirySentence);
+  if (flags.paoExpired) speech.push(paoSentence);
   if (flags.doubleDose) speech.push(doseSentence);
   speech.push(nameSentence);
+  if (med?.owner) speech.push(`Bu ilaç ${med.owner} için.`);
   if (ingredientSentence) speech.push(ingredientSentence);
   if (cabinetSentence) speech.push(cabinetSentence);
   if (!flags.expired && expirySentence) speech.push(expirySentence);
   if (!flags.doubleDose && doseSentence) speech.push(doseSentence);
+  if (paoSentence && !flags.paoExpired) speech.push(paoSentence);
   if (fefoSentence) speech.push(fefoSentence);
   if (stockSentence) speech.push(stockSentence);
   if (med?.note) speech.push(`Not: ${med.note}.`);
@@ -452,4 +564,42 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
     name: rawName,
     speech: speech.filter(Boolean).join(' '),
   };
+}
+
+const medSpoken = (m) => m.nickname || speakableName(m.name);
+const STATUS_TEXT = {
+  alindi: (x) => `alındı, ${clockText(new Date(x.taken.ts))}`,
+  zamani: () => 'zamanı geldi, henüz alınmadı',
+  gelecek: () => 'henüz zamanı gelmedi',
+  kacirildi: () => 'alınmadı',
+};
+
+/** "Bugünkü ilaçlarım" için konuşma metni */
+export function planSpeech(plan) {
+  if (!plan.length) return 'Bugün için doz saati girilmiş ilacın yok. Dolabım ekranından ilaçlarına doz saati ekleyebilirsin.';
+  const left = plan.filter((x) => x.status === 'zamani' || x.status === 'gelecek').length;
+  const parts = [`Bugün ${plan.length} dozun var${left ? `, ${left} tanesi kaldı` : ', hepsi tamam'}.`];
+  for (const x of plan) {
+    parts.push(`${slotName(x.hhmm).replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'))} ${x.hhmm}, ${medSpoken(x.med)}${x.med.owner ? ` (${x.med.owner})` : ''}: ${STATUS_TEXT[x.status](x)}.`);
+  }
+  return parts.join(' ');
+}
+
+/** 7 günlük doz raporu: konuşma ve paylaşım için düz metin */
+export function adherenceText(rep, { forShare = false } = {}) {
+  if (!rep.planned) return 'Henüz raporlanacak doz yok. Doz saati girilmiş ilaçlar için "Aldım" kayıtları biriktikçe rapor oluşur.';
+  const pct = Math.round(100 * rep.rate);
+  const lines = [`Son ${rep.days} günde ${rep.planned} dozdan ${rep.taken} tanesi alındı, yüzde ${pct}.`];
+  for (const r of rep.perMed) {
+    const name = forShare ? (r.med.nickname ? `${r.med.nickname} (${displayName(r.med.name)})` : displayName(r.med.name)) : medSpoken(r.med);
+    let line = `${name}${r.med.owner ? `, ${r.med.owner}` : ''}: ${r.planned} dozdan ${r.taken}.`;
+    if (r.missed.length) {
+      const shown = r.missed.slice(-4).map((x) => `${x.at.getDate()} ${AYLAR[x.at.getMonth()]} ${slotName(x.hhmm)}`);
+      line += ` Alınmayan: ${shown.join(', ')}${r.missed.length > 4 ? ` ve ${r.missed.length - 4} doz daha` : ''}.`;
+    }
+    lines.push(line);
+  }
+  if (forShare) lines.unshift('İlaçSes doz raporu');
+  if (forShare) lines.push('Not: Rapor, "Aldım" düğmesine basılarak kaydedilen dozlara dayanır.');
+  return lines.join(forShare ? '\n' : ' ');
 }
