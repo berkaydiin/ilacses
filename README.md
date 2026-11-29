@@ -4,6 +4,8 @@
 
 Telefonda tarayıcıdan açılır, ana ekrana uygulama gibi eklenebilir. İlk açılıştan sonra internet olmadan da çalışır. Hiçbir veri telefondan dışarı çıkmaz.
 
+Ekip: Mustafa Berk Aydın (geliştirme) ve Egemen Altun (sunum), Üsküdar Amerikan Lisesi. CSFest 2027 "Engelsiz Yaşam İçin Teknoloji".
+
 ## Ne yapıyor
 
 - Kamerayı kutuya tutunca karekodu arar. Kod görününce bip sesleri başlar, kod ortaya yaklaştıkça bipler sıklaşır ve incelir. Arada "telefonu biraz sola kaydır", "yaklaştır", "sabit tut" gibi tarifler verir.
