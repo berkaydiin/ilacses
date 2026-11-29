@@ -53,6 +53,6 @@ with tempfile.TemporaryDirectory() as tmp:
         ass = Path(tmp) / 'a.ass'; ass.write_text(to_ass((ROOT / 'video' / vtt).read_text(encoding='utf-8'), label), encoding='utf-8')
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(SRC),
                         '-vf', f"pad={W}:{H + BAND}:0:0:color=0x1f3038,ass={ass}:fontsdir={fd}",
-                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an',
+                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'copy',
                         str(ROOT / 'video' / out)], check=True)
         print(out, (ROOT / 'video' / out).stat().st_size // 1024, 'KB')

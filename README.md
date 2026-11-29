@@ -45,7 +45,7 @@ Logo gerçek bir DataMatrix'in yapısından çizildi: sol ve alt kenarda dolu "L
 
 `tanitim.html` (Türkçe) ve `en.html` (İngilizce) jüri ve kullanıcılar için tanıtım sitesi. Bölümler: neden gerekli (WHO ve Aile ve Sosyal Hizmetler Bakanlığı verileri, kaynaklarıyla), canlı deneme (ziyaretçi örnek bir kutu seçer; uygulamanın gerçek karar kodu çalışır ve sonucu sesli okur), nasıl çalışır, karekodun içi, özellikler, teknik akış ve ölçülen değerler, telefona kurulum ve QR kod, gizlilik ve erişilebilirlik beyanı, logo, sık sorulan sorular ve kaynak listesi. Telefonda açılır menü var. Sayfadaki görseller uygulamanın gerçek ekran görüntüleri; `tools/screenshots.py` bunları gerçek Chrome ve demo verisiyle yeniden üretir.
 
-Sitede ayrıca: uygulamanın 34 saniyelik gerçek kaydı (Türkçe ve İngilizce alt yazı, yazılı dökümü sayfada), "Sırada ne var" yol haritası, jüri ve basın kiti (kopyalanabilir kısa tanıtım, tek sayfalık PDF proje özeti, logo paketi, ekran görüntüleri), arama motorları için JSON-LD, `robots.txt`, `sitemap.xml` ve markalı `404.html`. Video `tools/record_video.py`, kit `tools/make_kit.py` ile yeniden üretilir.
+Sitede ayrıca: uygulamanın 47 saniyelik sesli gerçek kaydı (sesli betimlemeli; Türkçe ve İngilizce alt yazı, yazılı dökümü sayfada), "Sırada ne var" yol haritası, jüri ve basın kiti (kopyalanabilir kısa tanıtım, tek sayfalık PDF proje özeti, logo paketi, ekran görüntüleri), arama motorları için JSON-LD, `robots.txt`, `sitemap.xml` ve markalı `404.html`. Video `tools/record_video.py`, kit `tools/make_kit.py` ile yeniden üretilir.
 
 Tasarım: "Frost and slate" paleti (zemin #f7f9fa, yüzey #ecf0f2, metin #1f3038, ikincil #5d6b72, vurgu #0d7480), Red Hat Display başlıklar ve Red Hat Text metin. Her ekranda tek ana düğme var (sonuç ekranında doz bekleniyorsa "Aldım", değilse "Yeni kutu okut"). Aralıklar 4-8-12-16-24-32-48-64 ölçeğinden. Metin boyu az gören kullanıcılar için 19 piksel.
 
@@ -106,7 +106,7 @@ sw.js, manifest.webmanifest çevrimdışı çalışma, ana ekrana ekleme
 tanitim.html, en.html       tanıtım sitesi (css/site.css, js/site.js, js/tanitim-demo.js)
 img/, icons/                gerçek ekran görüntüleri, QR kod, logo ve ikonlar
 js/history.js               son okutulan kutular
-video/                      tanıtım videosu (mp4), alt yazılar (vtt), kapak
+video/                      tanıtım videosu (mp4, sesli), alt yazılar (vtt), kapak
 kit/                        jüri kiti: proje özeti (pdf), logo ve ekran paketleri (zip)
 tools/                      liste dönüştürücü, demo ve test görseli üreticileri
 test/                       birim testleri, sentetik sahneler, uçtan uca test
@@ -125,7 +125,7 @@ Bulunan bölgenin merkezi ve boyutu "sola kaydır", "yaklaştır" gibi tariflere
 node --test test/unit.test.mjs          # 34 birim testi: GS1, konuşma sırası, Türkçe okunuş, doz pencereleri, günlük plan, 7 günlük uyum, açıldıktan sonraki süre, FEFO, stok, etken madde, takvim dosyası, Excel sütun bulma
 node test/eval_scenes.mjs               # 13 sentetik kutu sahnesinde bulucu ve çözücü (12/12 bulundu, 12/12 okundu, kodsuz sahnede yanlış alarm yok)
 python3 -m http.server 8765 &
-python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 107 kontrol
+python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 108 kontrol
 python3 test/a11y_audit.py && python3 tools/make_a11y_page.py   # WCAG 2.1 AA denetimi, erisilebilirlik.html raporunu yeniden üretir
 ```
 
@@ -148,3 +148,17 @@ Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu
 Görme engelli 5 kullanıcıyla, her biri kendi telefonunda ve kendi ilaç kutularıyla:
 kodu bulma süresi (saniye), tarifleri anlayıp anlamadığı, kaç kutuda okuma başarısız oldu, ekran okuyucu kipinde sorun var mı.
 Tanılama bilgisi Ayarlar > Tanılama altında (çözme süresi, kamera yakınlaştırma aralığı, Türkçe ses adı).
+
+## Tanıtım videosunun sesi
+
+Video `tools/record_video.py` ile uygulamanın kendisinden kaydedilir. `ILACSES_PIPER` ortam değişkeni Piper'ın Türkçe ses modelini
+(`tr_TR-dfki-medium.onnx` ve yanındaki `.onnx.json`) gösterirse uygulamanın her cümlesi kayıt sırasında seslendirilir, bipler
+sound.js'teki frekans ve sürelerle eklenir, dokunuşlar daha kalın bir anlatıcı sesiyle betimlenir. Model 63 MB olduğu için depoda
+yok: https://huggingface.co/rhasspy/piper-voices/tree/main/tr/tr_TR/dfki/medium. Veri setinin lisansı CC BY-NC-SA 4.0 (ticari olmayan
+kullanım, atıf). Videodaki ses örnek bir sentez sesidir; telefonda uygulama cihazın kendi Türkçe sesini kullanır.
+
+```
+pip install piper-tts scipy
+ILACSES_PIPER=/yol/tr_TR-dfki-medium.onnx python3 tools/record_video.py
+python3 tools/make_en_vtt.py && python3 tools/make_transcript.py && python3 tools/burn_captions.py
+```

@@ -27,7 +27,13 @@ PATTERNS = [
 ]
 
 
+SOUND = {'[yön bulma bipleri]': '[guidance beeps]', '[onay sesi]': '[confirmation sound]', '[uyarı sesi]': '[warning sound]',
+         '[tehlike uyarısı sesi]': '[danger alert sound]'}
+
+
 def sentence(s):
+    if s in SOUND:
+        return SOUND[s]
     if s in FIXED:
         return FIXED[s]
     for pat, fn in PATTERNS:

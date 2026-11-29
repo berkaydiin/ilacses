@@ -20,6 +20,8 @@ def merge_result(c, start, end):
     """Sonuç konuşması cümle cümle okunur; dökümde tek satır olsun. Diğer konuşmalar ayrı kalır."""
     merged = []
     for a, b, t in c:
+        if t.startswith('['):
+            continue
         if merged and start <= a < end and start <= merged[-1][0] < end:
             merged[-1][1] = b; merged[-1][2] += ' ' + t
         else:
@@ -45,7 +47,7 @@ SCREEN = {
            '"Aldım" (Taken) is pressed. The banner changes to "Saved as taken".',
            '"Dolabım" (My cabinet) opens. The medicine\'s card shows its dose time and when it was last taken.'],
 }
-LABEL = {'tr': ('Ekranda', 'Uygulama'), 'en': ('On screen', 'App')}
+LABEL = {'tr': ('Ekranda', 'Uygulama', 'Ses'), 'en': ('On screen', 'App', 'Sound')}
 
 for page, vtt, lang, summary in [('tanitim.html', 'ilacses-tanitim.vtt', 'tr', 'Kaydın yazılı dökümü: söylenenler ve ekranda olanlar'),
                                  ('en.html', 'ilacses-tanitim.en.vtt', 'en', 'Transcript: what the app says and what happens on screen')]:
@@ -55,11 +57,14 @@ for page, vtt, lang, summary in [('tanitim.html', 'ilacses-tanitim.vtt', 'tr', '
     events = [(0, 's', SCREEN[lang][0]), (max(0, cam[0] - 0.6), 's', SCREEN[lang][1]), (max(0, left[0] - 2), 's', SCREEN[lang][2]),
               (res[0] - 0.01, 's', SCREEN[lang][3]), (saved[0] - 0.01, 's', SCREEN[lang][4]), (saved[1] + 1.2, 's', SCREEN[lang][5])]
     events += [(a, 'a', t) for a, b, t in merge_result(c, res[0], saved[0])]
-    events.sort(key=lambda e: (e[0], e[1] == 'a'))
+    events += [(a, 'n', t.strip('[]')) for a, b, t in c if t.startswith('[')]
+    events.sort(key=lambda e: (e[0], e[1] != 's'))
     items = []
     for t, kind, text in events:
         if kind == 's':
             items.append(f'              <li class="tr--screen"><span class="tr__t">{mmss(t)}</span> <span class="tr__who">{LABEL[lang][0]}:</span> {html.escape(text, quote=False)}</li>')
+        elif kind == 'n':
+            items.append(f'              <li class="tr--screen"><span class="tr__t">{mmss(t)}</span> <span class="tr__who">{LABEL[lang][2]}:</span> {html.escape(text.capitalize(), quote=False)}</li>')
         else:
             items.append(f'              <li><span class="tr__t">{mmss(t)}</span> <span class="tr__who">{LABEL[lang][1]}:</span> “{html.escape(text, quote=False)}”</li>')
     p = ROOT / page

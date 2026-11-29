@@ -1,16 +1,22 @@
 """Tanıtım sitesi için uygulamanın gerçek kaydını alır: video (mp4) + Türkçe altyazı (vtt).
 
-Kamera yerine test videosu kullanılır (tools/make_cam_video.py). Bilgisayarda Türkçe ses motoru
-olmadığından uygulamanın söylediği cümleler ses yerine altyazıya yazılır; zamanları konuşma
-motoruna giden gerçek çağrılardan alınır.
+Kamera yerine test videosu kullanılır (tools/make_cam_video.py). Uygulamanın söylediği cümleler alt yazıya yazılır;
+zamanları konuşma motoruna giden gerçek çağrılardan alınır.
+
+Ses (isteğe bağlı): ILACSES_PIPER ortam değişkeni bir Piper Türkçe ses modelini gösterirse (ör. tr_TR-dfki-medium.onnx,
+yanında .onnx.json) uygulamanın her cümlesi kayıt sırasında o sesle üretilir ve konuşma süresi gerçek ses süresi olur.
+Uygulamanın bipleri de aynı frekans ve sürelerle videoya eklenir. Dokunuşlar ve ekran geçişleri, konuşma aralarında
+daha kalın bir anlatıcı sesiyle betimlenir (sesli betimleme). Model 63 MB olduğu için depoda tutulmaz:
+https://huggingface.co/rhasspy/piper-voices/tree/main/tr/tr_TR/dfki/medium (veri seti lisansı CC BY-NC-SA 4.0)
 
 Kullanım (proje klasöründen, sunucu açıkken):
   python3 -m http.server 8765 -d . &
-  python3 tools/record_video.py
+  ILACSES_PIPER=/yol/tr_TR-dfki-medium.onnx python3 tools/record_video.py
 """
-import base64, subprocess, tempfile, time
+import base64, os, subprocess, tempfile, time, wave
 from pathlib import Path
 import asyncio
+import numpy as np
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,6 +61,52 @@ def make_cam():
                         '-pix_fmt', 'yuv420p', CAM], check=True)
 
 
+PIPER = os.environ.get('ILACSES_PIPER')
+# Sesli betimleme: konuşmanın anlatmadığı dokunuşlar ve ekran geçişleri
+NARR = ['Ana ekran. Kutuyu okut düğmesine dokunuluyor.', 'Aldım düğmesine dokunuluyor.',
+        'Dolabım açıldı. İlacın son alındığı saat yazıyor.']
+SR = 22050
+_voice, _cache = None, {}
+
+
+def synth(text, rate=1.0, narrator=False):
+    """Metni Piper ile seslendirir (float32, 22050 Hz). Anlatıcı: hızlı üretilip yavaşlatılır, böylece süre aynı kalır ses kalınlaşır."""
+    global _voice
+    key = (text, round(rate, 3), narrator)
+    if key in _cache:
+        return _cache[key]
+    from piper import PiperVoice, SynthesisConfig
+    if _voice is None:
+        _voice = PiperVoice.load(PIPER)
+    k = 0.89 if narrator else 1.0
+    with tempfile.TemporaryDirectory() as d:
+        w = f'{d}/a.wav'
+        with wave.open(w, 'wb') as f:
+            _voice.synthesize_wav(text, f, syn_config=SynthesisConfig(length_scale=k / rate))
+        if narrator:
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w, '-af', f'asetrate={SR * k},aresample={SR}', f'{d}/b.wav'], check=True)
+            w = f'{d}/b.wav'
+        with wave.open(w) as f:
+            x = np.frombuffer(f.readframes(f.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    _cache[key] = x
+    return x
+
+
+def tone(freq, ms, vol, kind, sr):
+    """sound.js'teki tone() ile aynı: 10 ms'de yükselen, ms sonunda sönen üstel zarf"""
+    n = int(sr * (ms / 1000 + 0.02)); t = np.arange(n) / sr
+    if kind == 'square':
+        w = sum(np.sin(2 * np.pi * freq * h * t) / h for h in range(1, int(9000 / freq) + 1, 2)) * 4 / np.pi
+    elif kind == 'triangle':
+        w = 2 / np.pi * np.arcsin(np.sin(2 * np.pi * freq * t))
+    else:
+        w = np.sin(2 * np.pi * freq * t)
+    up, end = 0.01, ms / 1000
+    env = np.where(t < up, 1e-4 * (vol / 1e-4) ** (t / up), vol * (1e-4 / vol) ** np.clip((t - up) / max(1e-3, end - up), 0, 1))
+    env[t > end] = 0
+    return (w * env).astype(np.float32)
+
+
 make_cam()
 URL = 'http://localhost:8765/index.html'
 OUT = ROOT / 'video'
@@ -69,16 +121,22 @@ const synth = {
   addEventListener() {},
   cancel() {
     clearTimeout(this._t); const c = this._cur; this._q = []; this._cur = null; this.speaking = false; this.pending = false;
-    if (c) { window.__spoken.at(-1).end = Date.now(); c.onerror && c.onerror({ error: 'interrupted' }); }
+    if (c) { if (c._started) window.__spoken.at(-1).end = Date.now(); c.onerror && c.onerror({ error: 'interrupted' }); }
   },
-  // Uygulama uzun metni cümle cümle sıraya koyar; her parça sırayla, gerçekçi sürede okunur
-  speak(u) { this._q.push(u); this.pending = this.speaking; if (!this._cur) this._next(); },
-  _next() {
+  // Uygulama uzun metni cümle cümle sıraya koyar; her parça sırayla okunur. Ses üretimi sıraya girerken başlar.
+  speak(u) {
+    u._p = window.__tts ? window.__tts(u.text, u.rate || 1) : null;
+    this._q.push(u); this.pending = this.speaking; this.speaking = true;
+    if (!this._cur) this._next();
+  },
+  async _next() {
     const u = this._q.shift();
     if (!u) { this.speaking = false; this.pending = false; return; }
-    const dur = Math.min(11000, 400 + u.text.length * 68 / (u.rate || 1));
-    window.__spoken.push({ t: Date.now(), end: Date.now() + dur, text: u.text });
     this._cur = u; this.speaking = true; this.pending = this._q.length > 0;
+    let dur = Math.min(11000, 400 + u.text.length * 68 / (u.rate || 1));
+    if (u._p) { const d = await u._p; if (this._cur !== u) return; dur = d * 1000; }
+    u._started = true;
+    window.__spoken.push({ t: Date.now(), end: Date.now() + dur, text: u.text, rate: u.rate || 1 });
     this._t = setTimeout(() => { this._cur = null; this.pending = this._q.length > 0; u.onend && u.onend(); this._next(); }, dur);
   },
 };
@@ -130,7 +188,22 @@ async def record():
         ctx = await browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='tr-TR',
                                         permissions=['camera'], has_touch=True, is_mobile=True)
         await ctx.add_init_script(FAKE_TTS)
+        loop = asyncio.get_running_loop()
+        if PIPER:
+            async def tts(text, rate):   # ayrı iş parçacığında: ekran kaydının kare onayları beklemesin
+                x = await loop.run_in_executor(None, synth, text, rate)
+                return len(x) / SR
+            await ctx.expose_function('__tts', tts)
         page = await ctx.new_page()
+        narr = []
+
+        async def narrate(text):
+            """Sesli betimleme: konuşma yokken anlatıcı söyler, bitene kadar beklenir"""
+            if not PIPER:
+                return
+            x = await loop.run_in_executor(None, synth, text, 1.0, True)
+            narr.append((time.time(), text))
+            await page.wait_for_timeout(len(x) / SR * 1000 + 300)
         frames = []
         cdp = await ctx.new_cdp_session(page)
         def on_frame(e):
@@ -146,31 +219,85 @@ async def record():
           return ilacses.db.lookup(window.__gtin = '%s').then(p => ilacses.cabinet.upsertMed({ gtin: window.__gtin, name: p ? p.name : 'DEMO', nickname: 'Tansiyon ilacım', times: [hh], ingredient: p && p.ingredient }));
         })()''' % GTIN)
         await page.goto(URL + '#/dolap'); await page.goto(URL + '#/')
+        await page.wait_for_function('window.ilacses && ilacses.sound', timeout=10000)
+        await page.evaluate('''(() => {
+          window.__tones = []; const s = ilacses.sound, orig = s.tone.bind(s);
+          s.tone = (f, ms = 70, vol = 0.18, type = 'sine', when = 0) => {
+            if (s.enabled) window.__tones.push({ t: Date.now() + when * 1000, f, ms, vol, type });
+            return orig(f, ms, vol, type, when);
+          };
+        })()''')
         await page.wait_for_timeout(600)
         await cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 90, 'maxWidth': 780, 'maxHeight': 1688, 'everyNthFrame': 1})
+        if PIPER:                              # ses modeli ve anlatıcı cümleleri kayıttan önce hazır olsun
+            for text in NARR: synth(text, 1.0, True)
         await page.wait_for_timeout(300)
         t0 = time.time()                       # videonun başlayacağı an
-        await page.evaluate('window.__spoken.length = 0')
-        await page.wait_for_timeout(2600)
+        await page.evaluate('window.__spoken.length = 0; window.__tones.length = 0')
+        await page.wait_for_timeout(600 if PIPER else 2600)
+        await narrate(NARR[0])
 
         await tap(page, '#btn-scan')
         await page.wait_for_selector('#view-result:not([hidden])', timeout=40000)
-        await wait_quiet(page, 1200)
+        await wait_quiet(page, 700 if PIPER else 1200)
+        await narrate(NARR[1])
         await tap(page, '#btn-taken')
-        await wait_quiet(page, 1500)
+        await wait_quiet(page, 700 if PIPER else 1500)
         await tap(page, 'a[data-nav="dolap"]')
-        await page.wait_for_timeout(3200)
+        await page.wait_for_timeout(500 if PIPER else 3200)
+        await narrate(NARR[2])
+        await page.wait_for_timeout(1000 if PIPER else 0)
         t1 = time.time()
 
         spoken = await page.evaluate('window.__spoken')
+        tones = await page.evaluate('window.__tones')
         t_epoch0 = await page.evaluate('Date.now()') / 1000 - (time.time() - t0)
         await cdp.send('Page.stopScreencast')
         await ctx.close(); await browser.close()
-        return frames, spoken, t0, t1, t_epoch0
+        return frames, spoken, tones, narr, t0, t1, t_epoch0
+
+
+def soundtrack(path, spoken, tones, narr, t0, t_epoch0, length):
+    """Konuşma, anlatıcı ve bipleri videonun zamanına göre tek ses kanalında birleştirir (44,1 kHz)"""
+    from scipy.signal import resample_poly
+    sr = 44100; mix = np.zeros(int(length * sr) + 1, dtype=np.float32)
+    def put(x, a):
+        i = int(round(a * sr))
+        if i < 0: x, i = x[-i:], 0
+        x = x[:max(0, len(mix) - i)]; mix[i:i + len(x)] += x
+    for s in spoken:
+        a, b = s['t'] / 1000 - t_epoch0, s['end'] / 1000 - t_epoch0
+        x = resample_poly(synth(s['text'], s['rate']), 2, 1).astype(np.float32)[:int((b - a) * sr)]
+        put(x * 0.8, a)
+    for tn, text in narr:
+        put(resample_poly(synth(text, 1.0, True), 2, 1).astype(np.float32) * 0.8, tn - t0)
+    for b in tones:
+        put(tone(b['f'], b['ms'], b['vol'], b['type'], sr), b['t'] / 1000 - t_epoch0)
+    peak = float(np.abs(mix).max() or 1)
+    if peak > 0.98: mix *= 0.98 / peak
+    with wave.open(str(path), 'wb') as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(sr)
+        f.writeframes((mix * 32767).astype(np.int16).tobytes())
+
+
+def sound_cues(tones, t_epoch0, length):
+    """Önemli sesler alt yazıda da yazsın: yön bulma bipleri, onay sesi, uyarı sesleri (tık sesleri hariç)"""
+    names = {'guide': '[yön bulma bipleri]', 'ok': '[onay sesi]', 'warn': '[uyarı sesi]', 'danger': '[tehlike uyarısı sesi]'}
+    groups = []
+    for b in sorted(tones, key=lambda b: b['t']):
+        a = b['t'] / 1000 - t_epoch0
+        if a < 0 or a >= length or b['ms'] <= 25:
+            continue
+        kind = 'danger' if b['type'] == 'square' else 'warn' if b['type'] == 'triangle' else 'ok' if b['ms'] >= 100 else 'guide'
+        if groups and groups[-1][2] == kind and a - groups[-1][1] < 1.2:
+            groups[-1][1] = a + b['ms'] / 1000
+        else:
+            groups.append([a, a + b['ms'] / 1000, kind])
+    return [(a, min(length, max(e, a + 1.0)), names[k]) for a, e, k in groups]
 
 
 with tempfile.TemporaryDirectory() as vdir:
-    frames, spoken, t0, t1, t_epoch0 = asyncio.run(record())
+    frames, spoken, tones, narr, t0, t1, t_epoch0 = asyncio.run(record())
     length = t1 - t0
     mp4 = OUT / 'ilacses-tanitim.mp4'
     # Kareler yalnızca ekran değişince gelir: her kareyi bir sonrakine kadar ekranda tut
@@ -190,6 +317,13 @@ with tempfile.TemporaryDirectory() as vdir:
                     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', str(mp4)], check=True)
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', '19', '-i', str(mp4), '-frames:v', '1', '-q:v', '3',
                     str(OUT / 'ilacses-tanitim-kapak.jpg')], check=True)
+    if PIPER:
+        wav, tmp = Path(vdir) / 'ses.wav', Path(vdir) / 'sesli.mp4'
+        soundtrack(wav, spoken, tones, narr, t0, t_epoch0, length)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(mp4), '-i', str(wav), '-map', '0:v', '-map', '1:a',
+                        '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '96k',
+                        '-shortest', '-movflags', '+faststart', str(tmp)], check=True)
+        tmp.replace(mp4)
 
     cues = []
     for s in spoken:
@@ -208,6 +342,7 @@ with tempfile.TemporaryDirectory() as vdir:
         for x in parts:
             d = span * len(x) / total
             cues.append((a, a + d, x)); a += d
+    cues = sorted(cues + sound_cues(tones, t_epoch0, length))
     vtt = ['WEBVTT', '']
     for i, (a, b, text) in enumerate(cues, 1):
         vtt += [str(i), f'{ts(a)} --> {ts(b)}', text, '']
@@ -215,3 +350,5 @@ with tempfile.TemporaryDirectory() as vdir:
     print(f'{mp4} ({mp4.stat().st_size // 1024} KB, {length:.1f} sn), {len(cues)} altyazı')
     for a, b, text in cues:
         print(f'  {a:5.1f}-{b:5.1f}  {text}')
+    for tn, text in narr:
+        print(f'  {tn - t0:5.1f}  (anlatıcı) {text}')

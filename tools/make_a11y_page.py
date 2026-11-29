@@ -18,11 +18,11 @@ U, N, T = 'Uyuyor', 'Uygulanmaz', 'Telefonda doğrulanacak'
 # (no, ad, düzey, durum, nasıl doğrulandı)
 ROWS = [
  ('1.1.1', 'Metin dışı içerik', 'A', U, 'Bütün görsellerde açıklama, süs görselleri gizli; kamera görüntüsü ekran okuyucudan gizli, yerine sesli tarif. axe ve denetim aracı.'),
- ('1.2.1', 'Yalnız ses ve yalnız video', 'A', U, 'Sitedeki ses kanalsız tanıtım videosunun yazılı dökümü var: söylenenler ve ekranda olanlar.'),
- ('1.2.2', 'Altyazılar (kayıtlı)', 'A', U, 'Videoda ses yok; uygulamanın söyledikleri yine de Türkçe ve İngilizce alt yazıda.'),
- ('1.2.3', 'Sesli betimleme ya da alternatif', 'A', U, 'Yazılı döküm ekranda olanları da anlatıyor.'),
+ ('1.2.1', 'Yalnız ses ve yalnız video', 'A', N, 'Sitede yalnız sesten ya da yalnız görüntüden oluşan medya yok; tanıtım videosu sesli ve görüntülü.'),
+ ('1.2.2', 'Altyazılar (kayıtlı)', 'A', U, 'Videodaki her cümle ve önemli sesler (yön bulma bipleri, onay sesi) Türkçe ve İngilizce alt yazıda.'),
+ ('1.2.3', 'Sesli betimleme ya da alternatif', 'A', U, 'Videoda sesli betimleme var; yazılı döküm de ekranda olanları anlatıyor.'),
  ('1.2.4', 'Altyazılar (canlı)', 'AA', N, 'Canlı yayın yok.'),
- ('1.2.5', 'Sesli betimleme (kayıtlı)', 'AA', N, 'Sesli ve görüntülü eşzamanlı medya yok; video sessiz, dökümü var.'),
+ ('1.2.5', 'Sesli betimleme (kayıtlı)', 'AA', U, 'Konuşmanın anlatmadığı dokunuşları ve ekran geçişlerini, konuşma aralarında ayrı bir anlatıcı sesi betimliyor.'),
  ('1.3.1', 'Bilgi ve ilişkiler', 'A', U, 'Başlık düzeni, form etiketleri, fieldset/legend, tanım listeleri. axe.'),
  ('1.3.2', 'Anlamlı sıra', 'A', T, 'DOM sırası görsel sırayla aynı (kod incelemesi). TalkBack ve VoiceOver ile okuma sırası telefonda denenecek.'),
  ('1.3.3', 'Duyusal özellikler', 'A', U, 'Talimatlar düğmenin adını söylüyor ("Kutuyu okut"), boyutunu ya da yerini değil. Denetimde bulunup düzeltildi.'),

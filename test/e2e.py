@@ -503,6 +503,10 @@ with sync_playwright() as p:
       return { dur: v.duration, w: v.videoWidth, cues: t.cues ? t.cues.length : 0 };
     })()''')
     check('tanıtım videosu ve Türkçe alt yazı yüklenir', vid['dur'] > 25 and vid['w'] == 600 and vid['cues'] >= 5, str(vid))
+    import subprocess as _sp
+    streams = {v: _sp.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', f'video/{v}'],
+                          capture_output=True, text=True).stdout.split() for v in ['ilacses-tanitim.mp4', 'ilacses-tanitim-altyazili.mp4', 'ilacses-tanitim-altyazili-en.mp4']}
+    check('tanıtım videolarında ses var', all('audio' in x for x in streams.values()), str(streams))
     page.click('details.transcript summary')
     check('videonun yazılı dökümü açılır', page.locator('details.transcript li').count() >= 4 and page.is_visible('details.transcript li'))
     ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
