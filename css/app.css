@@ -1,6 +1,8 @@
 /*
   Palette: "Frost and slate" (bg #f7f9fa, surface #ecf0f2, ink #1f3038, muted #5d6b72, accent #0d7480)
-  Type: Red Hat Display (başlıklar) / Red Hat Text (metin)
+  Type: Red Hat Display 400 (başlıklar) / Red Hat Text 400-500 (metin)
+  Metin boyu 19px: az gören kullanıcılar için kuraldaki 16px'in bilinçli olarak üstünde.
+  Aralıklar yalnızca 4, 8, 12, 16, 24, 32, 48, 64 ölçeğinden.
   Radius: soft 8/12/20
   Durum renkleri (tehlike/uyarı/tamam) işlevsel; dekor için kullanılmaz.
   Yüksek karşıtlık teması: siyah üstüne sarı (az gören kullanıcılar için yaygın tercih).
@@ -9,6 +11,8 @@
 @font-face { font-family: 'Red Hat Text'; font-weight: 400; font-display: swap; src: url(../fonts/red-hat-text-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Red Hat Text'; font-weight: 500; font-display: swap; src: url(../fonts/red-hat-text-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 @font-face { font-family: 'Red Hat Text'; font-weight: 500; font-display: swap; src: url(../fonts/red-hat-text-latin-ext-500-normal.woff2) format('woff2'); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Red Hat Display'; font-weight: 400; font-display: swap; src: url(../fonts/red-hat-display-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'Red Hat Display'; font-weight: 400; font-display: swap; src: url(../fonts/red-hat-display-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Red Hat Display'; font-weight: 500; font-display: swap; src: url(../fonts/red-hat-display-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 @font-face { font-family: 'Red Hat Display'; font-weight: 500; font-display: swap; src: url(../fonts/red-hat-display-latin-ext-500-normal.woff2) format('woff2'); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
@@ -38,11 +42,13 @@ body {
   font-family: var(--font); font-size: 19px; line-height: 1.55; font-weight: 400;
   min-height: 100dvh; display: flex; flex-direction: column;
 }
-h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 12px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 12px; }
 h1 { font-size: 32px; } h2 { font-size: 24px; } h3 { font-size: 21px; }
 p { margin: 0 0 16px; }
 a { color: var(--accent); text-underline-offset: 3px; }
 :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+/* Ekran değişince başlığa programla verilen odak: ekran okuyucu için gerekli, gören kullanıcıya çerçeve gösterilmez */
+[tabindex="-1"]:focus { outline: none; }
 
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -51,9 +57,11 @@ a { color: var(--accent); text-underline-offset: 3px; }
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: calc(8px + env(safe-area-inset-top)) 16px 8px; max-width: 760px; width: 100%; margin: 0 auto;
 }
-.brand { display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-family: var(--display); font-weight: 500; font-size: 22px; min-height: 48px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font-family: var(--display); font-weight: 500; font-size: 22px; letter-spacing: -0.01em; min-height: 48px; }
+.brand__mark { color: var(--accent); flex: none; }
+.dialog__mark { color: var(--accent); display: block; margin-bottom: 16px; }
 .topnav { display: flex; gap: 4px; }
-.topnav a { color: var(--ink); text-decoration: none; padding: 12px 14px; border-radius: var(--r-sm); font-weight: 500; min-height: 48px; display: inline-flex; align-items: center; }
+.topnav a { color: var(--ink); text-decoration: none; padding: 12px 16px; border-radius: var(--r-sm); font-weight: 500; min-height: 48px; display: inline-flex; align-items: center; }
 .topnav a[aria-current="page"] { background: var(--surface); }
 
 main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 16px calc(32px + env(safe-area-inset-bottom)); }
@@ -75,12 +83,14 @@ main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 16px
 .btn--secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
 .btn--secondary:hover { background: color-mix(in srgb, var(--surface) 88%, var(--ink)); }
 .btn--quiet { background: transparent; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
-.btn--danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+.btn--danger { background: var(--surface); color: var(--danger); border-color: var(--line); }
+.btn--danger:hover { background: color-mix(in srgb, var(--surface) 88%, var(--ink)); }
 .btn--xl { min-height: 72px; font-size: 22px; width: 100%; }
 .file-btn { position: relative; }
 
 /* Büyük tarama düğmesi: ekranın yarısı */
 .scan-hero {
+  animation: rise .6s ease-out both;
   width: 100%; min-height: 46dvh; margin: 8px 0 24px; padding: 32px 24px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
   background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--r-lg);
@@ -89,22 +99,12 @@ main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 16px
 }
 .scan-hero:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
 .scan-hero:active { transform: scale(.985); }
-.scan-hero__icon {
-  width: 96px; height: 96px; border-radius: var(--r-md);
-  border: 6px solid currentColor; border-top-color: transparent; border-right-color: transparent;
-  position: relative;
-}
-.scan-hero__icon::after {
-  content: ''; position: absolute; inset: 14px 6px 6px 14px;
-  background:
-    linear-gradient(currentColor 0 0) 0 0 / 22% 22%, linear-gradient(currentColor 0 0) 50% 0 / 22% 22%,
-    linear-gradient(currentColor 0 0) 100% 33% / 22% 22%, linear-gradient(currentColor 0 0) 25% 50% / 22% 22%,
-    linear-gradient(currentColor 0 0) 75% 75% / 22% 22%, linear-gradient(currentColor 0 0) 0 100% / 22% 22%;
-  background-repeat: no-repeat;
-}
-.scan-hero__label { font-size: 40px; font-weight: 500; letter-spacing: -0.02em; }
+.scan-hero__icon { color: var(--accent-ink); }
+.scan-hero__label { font-size: 44px; font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; }
 .scan-hero__hint { font-family: var(--font); font-size: 19px; max-width: 26ch; opacity: .92; }
 
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.fact { color: var(--muted); font-size: 16px; margin: -8px 0 24px; text-align: center; }
 .home-actions { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
 .home-actions .btn--quiet { grid-column: 1 / -1; }
 .hint { color: var(--muted); margin-top: 16px; }
@@ -134,11 +134,11 @@ main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 16px
 .scan-controls .btn--xl { flex: 1; }
 
 /* Sonuç */
-.banner { border-radius: var(--r-md); padding: 16px 20px; font: 500 22px/1.3 var(--font); margin: 8px 0 20px; border: 2px solid; }
+.banner { border-radius: var(--r-md); padding: 16px 24px; font: 500 22px/1.3 var(--font); margin: 8px 0 20px; border: 2px solid; }
 .banner.is-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
 .banner.is-warning { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
 .banner.is-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
-.result__title { font-size: 38px; letter-spacing: -0.02em; margin-bottom: 4px; overflow-wrap: anywhere; }
+.result__title { font-size: 40px; letter-spacing: -0.025em; margin-bottom: 4px; overflow-wrap: anywhere; }
 .result__sub { color: var(--muted); font-size: 21px; }
 .facts { margin: 0 0 24px; display: grid; gap: 0; border-top: 1px solid var(--line); }
 .facts > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -150,7 +150,7 @@ main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 16px
 
 /* Dolap kartları */
 .cards { display: grid; gap: 16px; }
-.card { background: var(--surface); border-radius: var(--r-lg); padding: 20px 24px; }
+.card { background: var(--surface); border-radius: var(--r-lg); padding: 24px; }
 .card h2 { font-size: 23px; margin-bottom: 4px; }
 .card__name { color: var(--muted); margin-bottom: 12px; }
 .card__meta { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 4px; }
@@ -211,13 +211,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 input[type="number"] { font: 400 20px var(--font); color: var(--ink); background: var(--bg); width: 100%; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line); border-radius: var(--r-sm); }
 .toast {
   position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto;
-  background: var(--ink); color: var(--bg); padding: 16px 20px; border-radius: var(--r-md); font-weight: 500; z-index: 10; pointer-events: none;
+  background: var(--ink); color: var(--bg); padding: 16px 24px; border-radius: var(--r-md); font-weight: 500; z-index: 10; pointer-events: none;
 }
 
 @media (max-width: 420px) {
   .home-actions, .result-actions { grid-template-columns: 1fr; }
   .scan-hero__label { font-size: 34px; }
   .result__title { font-size: 32px; }
-  .facts > div { grid-template-columns: 1fr; gap: 2px; }
+  .facts > div { grid-template-columns: 1fr; gap: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

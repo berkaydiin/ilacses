@@ -1,15 +1,16 @@
 // Çevrimdışı çalışma: uygulama dosyaları ilk açılışta önbelleğe alınır.
 // Dosyalar değişince CACHE adındaki sürümü artır.
-const CACHE = 'ilacses-v1.3.0';
+const CACHE = 'ilacses-v1.4.0';
 const CORE = [
   './', 'index.html', 'demo.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/cabinet.js', 'js/db.js', 'js/decoder-worker.js', 'js/gs1.js', 'js/guidance.js',
   'js/scanner.js', 'js/sound.js', 'js/speak.js', 'js/tr.js', 'js/reminders.js',
   'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm',
   'data/demo.json', 'data/ilaclar.json', 'data/ilaclar-surum.json',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/mark.svg',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/mark.svg', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'tanitim.html',
   'fonts/red-hat-text-latin-400-normal.woff2', 'fonts/red-hat-text-latin-500-normal.woff2',
   'fonts/red-hat-text-latin-ext-400-normal.woff2', 'fonts/red-hat-text-latin-ext-500-normal.woff2',
+  'fonts/red-hat-display-latin-400-normal.woff2', 'fonts/red-hat-display-latin-ext-400-normal.woff2',
   'fonts/red-hat-display-latin-500-normal.woff2', 'fonts/red-hat-display-latin-ext-500-normal.woff2',
 ];
 

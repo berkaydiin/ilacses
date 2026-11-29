@@ -311,6 +311,12 @@ with sync_playwright() as p:
     check('internetsiz kod çözülür', True, spoken(page)[-1])
     ctx.set_offline(False)
 
+    # Tanıtım sayfası: erişilebilirlik ve yatay taşma
+    page.goto('http://localhost:8765/tanitim.html'); page.wait_for_timeout(800)
+    axe(page, 'tanıtım sayfası')
+    check('tanıtım sayfasında yatay taşma yok (390 px)', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+    check('tanıtım sayfasındaki görseller yüklenir', page.evaluate("Promise.all([...document.images].map(i => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0).catch(() => false)))).then(a => a.every(Boolean))"))
+
     # Demo sayfası
     page.goto('http://localhost:8765/demo.html'); page.wait_for_timeout(1500)
     page.screenshot(path=SHOTS / '13-demo.png', full_page=True)

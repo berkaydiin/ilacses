@@ -8,7 +8,7 @@ import { parseGs1 } from './gs1.js';
 import * as db from './db.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
@@ -106,6 +106,9 @@ async function renderHome() {
   $('#home-plan').hidden = plan.length === 0;
   $('#home-summary').hidden = items.length === 0 && plan.length === 0;
   const n = await db.count();
+  const fact = $('#home-fact');
+  fact.hidden = n < 1000;
+  fact.textContent = `${n.toLocaleString('tr-TR')} ilacın adını ve etken maddesini tanır. İnternet olmadan da çalışır.`;
   const hint = $('#db-hint');
   if (n === 0 && cabinet.isEmpty) {
     hint.hidden = false;
@@ -232,7 +235,11 @@ async function showResult(parsed) {
     const dd = Object.assign(document.createElement('dd'), { textContent: f.value, className: f.tone === 'danger' || f.tone === 'warning' ? `is-${f.tone}` : '' });
     d.append(dt, dd); return d;
   }));
-  $('#btn-taken').hidden = !ev.med || ev.flags.expired;
+  $('#btn-taken').hidden = !ev.med || ev.flags.expired || ev.flags.paoExpired;
+  // Ekranda tek ana düğme: doz bekleniyorsa "Aldım", değilse "Yeni kutu okut"
+  const takenFirst = !$('#btn-taken').hidden && (ev.flags.doseDue || !ev.med?.times.length);
+  $('#btn-taken').className = `btn btn--xl ${takenFirst ? 'btn--primary' : 'btn--secondary'}`;
+  $('#btn-again').className = `btn btn--xl ${takenFirst ? 'btn--secondary' : 'btn--primary'}`;
   $('#btn-undo').hidden = true;
   $('#btn-add').textContent = ev.med ? 'Bilgilerini düzenle' : 'Dolabıma ekle';
   $('#btn-opened').hidden = !(ev.flags.canOpen && ev.med);
@@ -407,7 +414,7 @@ function renderCabinet() {
     for (const l of medSummary(med)) ul.append(Object.assign(document.createElement('li'), { textContent: l.text, className: l.level ? `is-${l.level}` : '' }));
     card.append(ul);
     const actions = document.createElement('div'); actions.className = 'card__actions';
-    const taken = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--primary', textContent: 'Aldım' });
+    const taken = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--secondary', textContent: 'Aldım' });
     taken.setAttribute('aria-label', `${h.textContent}: aldım olarak kaydet`);
     taken.addEventListener('click', () => {
       cabinet.recordDose(med.gtin);

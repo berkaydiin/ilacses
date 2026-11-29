@@ -7,19 +7,28 @@
   <meta name="description" content="İlaç kutusundaki karekodu okur; ilacın adını, son kullanma tarihini ve doz durumunu sesli söyler. Görme engelliler için tasarlandı.">
   <meta name="theme-color" content="#0d7480">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta property="og:title" content="İlaçSes">
+  <meta property="og:description" content="İlaç kutusundaki karekodu okur; ilacın adını, etken maddesini, son kullanma tarihini ve doz durumunu sesli söyler.">
+  <meta property="og:image" content="https://berkaydiin.github.io/ilacses/icons/og.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="css/app.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="7 8 50 50"><path fill="currentColor" d="M12 8h5v5h-5zM12 13h5v5h-5zM12 18h5v5h-5zM12 23h5v5h-5zM12 28h5v5h-5zM12 33h5v5h-5zM12 38h5v5h-5zM12 43h5v5h-5zM17 43h5v5h-5zM22 8h5v5h-5zM22 18h5v5h-5zM22 28h5v5h-5zM22 33h5v5h-5zM22 43h5v5h-5zM27 18h5v5h-5zM27 43h5v5h-5zM32 8h5v5h-5zM32 23h5v5h-5zM32 28h5v5h-5zM32 43h5v5h-5zM37 18h5v5h-5zM37 33h5v5h-5zM37 43h5v5h-5zM42 8h5v5h-5zM42 43h5v5h-5zM47 13h5v5h-5zM47 23h5v5h-5zM47 33h5v5h-5zM47 43h5v5h-5zM12 48v10l12-10z"/></symbol>
+  </svg>
   <!-- Ekran okuyucu bildirimleri -->
   <div id="live-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
   <div id="live-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <header class="topbar">
     <a href="#/" class="brand" aria-label="İlaçSes ana sayfa">
-      <img src="icons/mark.svg" alt="" width="32" height="32">
+      <svg class="brand__mark" width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>
       <span>İlaçSes</span>
     </a>
     <nav aria-label="Ana menü" class="topnav">
@@ -33,10 +42,12 @@
     <section id="view-home" class="view" data-view="home" aria-labelledby="home-h">
       <h1 id="home-h" class="sr-only" tabindex="-1">İlaçSes</h1>
       <button id="btn-scan" class="scan-hero" type="button">
-        <span class="scan-hero__icon" aria-hidden="true"></span>
+        <svg class="scan-hero__icon" width="104" height="104" aria-hidden="true"><use href="#logo"/></svg>
         <span class="scan-hero__label">Kutuyu okut</span>
         <span class="scan-hero__hint">Telefonu ilaç kutusuna tut, adını ve tarihini söyleyeyim</span>
       </button>
+
+      <p id="home-fact" class="fact" hidden></p>
 
       <div id="home-summary" class="summary" hidden>
         <h2 class="summary__h">Bugün</h2>
@@ -225,7 +236,7 @@
         <summary>Tanılama</summary>
         <pre id="diag"></pre>
       </details>
-      <p class="field__help"><a href="demo.html">Demo karekodları</a> · Sürüm <span id="app-version"></span></p>
+      <p class="field__help"><a href="tanitim.html">İlaçSes hakkında</a> · <a href="demo.html">Demo karekodları</a> · Sürüm <span id="app-version"></span></p>
     </section>
 
     <!-- YARDIM -->
@@ -268,17 +279,19 @@
       <p>Dolabın, doz kayıtların ve ayarların yalnızca bu telefonda durur. Hiçbir sunucuya gönderilmez. Telefon değiştirirken Ayarlar'dan yedek al.</p>
       <h2>Neden karekod?</h2>
       <p>Türkiye'de her ilaç kutusunda İlaç Takip Sistemi'nin karekodu var. Bu kodda ilacın numarası, seri numarası, parti numarası ve son kullanma tarihi yazılı. Yazıyı fotoğraftan okumaya çalışmak hata yapabilir; karekod ise ya doğru okunur ya hiç okunmaz.</p>
+      <p><a href="tanitim.html">İlaçSes hakkında daha fazla bilgi</a></p>
       <h2>Önemli</h2>
       <p>İlaçSes doz önerisi vermez. Ne kadar ve ne zaman alacağını doktorun ve eczacın söyler. Uygulama yalnızca kutuda yazanı ve senin girdiğin saatleri okur.</p>
     </section>
   </main>
 
   <dialog id="first-run" aria-labelledby="fr-h">
-    <h2 id="fr-h">Hoş geldin</h2>
-    <p>Telefonunda ekran okuyucu (TalkBack ya da VoiceOver) açık mı?</p>
+    <svg class="dialog__mark" width="56" height="56" aria-hidden="true"><use href="#logo"/></svg>
+    <h2 id="fr-h">İlaçSes'e hoş geldin</h2>
+    <p>İlaç kutusunu telefona gösterdiğinde adını, etken maddesini ve son kullanma tarihini sesli söylerim. Başlamadan önce bir şey sormam gerekiyor: telefonunda ekran okuyucu (TalkBack ya da VoiceOver) açık mı?</p>
     <div class="form__actions">
-      <button class="btn btn--primary btn--xl" value="ekranokuyucu" type="button">Evet, açık</button>
       <button class="btn btn--primary btn--xl" value="ses" type="button">Hayır, uygulama konuşsun</button>
+      <button class="btn btn--secondary btn--xl" value="ekranokuyucu" type="button">Evet, ekran okuyucum açık</button>
     </div>
   </dialog>
 
