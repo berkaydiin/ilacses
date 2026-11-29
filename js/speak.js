@@ -55,7 +55,8 @@ export class Speaker {
 
     // Yalnızca en son önemli cümle "bitti" olayını tetikler; kesilen eski cümle tetiklemez
     const token = priority === 'low' ? this._token : (this._token = (this._token || 0) + 1);
-    const fireEnd = () => { if (priority !== 'low' && token === this._token) this.onend?.(); };
+    const fireEnd = () => { if (priority !== 'low' && token === this._token) { this.onbusy?.(false); this.onend?.(); } };
+    if (priority !== 'low') this.onbusy?.(true);
 
     if (this.mode === 'ekranokuyucu' || !this.supported) {
       this.#toLive(priority === 'high' ? this.liveAssertive : this.livePolite, text);
@@ -87,6 +88,7 @@ export class Speaker {
 
   stop() {
     this._token = (this._token || 0) + 1;   // durdurulan konuşma "bitti" saymaz
+    this.onbusy?.(false);
     if (this._delayed) { clearTimeout(this._delayed); this._delayed = null; }
     if (this.supported) speechSynthesis.cancel();
   }

@@ -123,13 +123,20 @@
             </li>
           </ol>
           <details class="transcript">
-            <summary>Transcript of the recording</summary>
+            <summary>Transcript: what the app says and what happens on screen</summary>
             <ol>
-              <li><span class="tr__t">0:03</span> Camera on.</li>
-              <li><span class="tr__t">0:05</span> I can't see a code. Turn the box slowly and try another side.</li>
-              <li><span class="tr__t">0:10</span> Move the phone a little to the left.</li>
-              <li><span class="tr__t">0:13</span> My blood pressure pills. Cromtol 5 milligram tablets, 28 tablets. Active ingredient: nebivolol hydrochloride. Expiry date 30 April 2028. 1 year 5 months left. Midday dose is due, 14:50. You haven't taken it yet. Press "Aldım" (Taken) once you take it.</li>
-              <li><span class="tr__t">0:25</span> Saved: my blood pressure pills, 14:51.</li>
+              <li class="tr--screen"><span class="tr__t">0:00</span> <span class="tr__who">On screen:</span> The home screen. Under today's doses, "My blood pressure pills" is marked as due.</li>
+              <li class="tr--screen"><span class="tr__t">0:02</span> <span class="tr__who">On screen:</span> The "Kutuyu okut" (Scan the box) button is pressed and the camera opens.</li>
+              <li><span class="tr__t">0:03</span> <span class="tr__who">App:</span> “Camera on.”</li>
+              <li class="tr--screen"><span class="tr__t">0:03</span> <span class="tr__who">On screen:</span> The camera shows the back of the box, with no code in view.</li>
+              <li><span class="tr__t">0:05</span> <span class="tr__who">App:</span> “I can't see a code. Turn the box slowly and try another side.”</li>
+              <li class="tr--screen"><span class="tr__t">0:08</span> <span class="tr__who">On screen:</span> The box is turned. The code appears on the left of the picture, blurred.</li>
+              <li><span class="tr__t">0:10</span> <span class="tr__who">App:</span> “Move the phone a little to the left.”</li>
+              <li class="tr--screen"><span class="tr__t">0:13</span> <span class="tr__who">On screen:</span> The code reaches the centre and is read. The result screen shows a green "dose due" banner, the drug name, expiry date and active ingredient.</li>
+              <li><span class="tr__t">0:13</span> <span class="tr__who">App:</span> “My blood pressure pills. Cromtol 5 milligram tablets, 28 tablets. Active ingredient: nebivolol hydrochloride. Expiry date 30 April 2028. 1 year 5 months left. Midday dose is due, 14:50. You haven't taken it yet. Press "Aldım" (Taken) once you take it.”</li>
+              <li class="tr--screen"><span class="tr__t">0:25</span> <span class="tr__who">On screen:</span> "Aldım" (Taken) is pressed. The banner changes to "Saved as taken".</li>
+              <li><span class="tr__t">0:25</span> <span class="tr__who">App:</span> “Saved: my blood pressure pills, 14:51.”</li>
+              <li class="tr--screen"><span class="tr__t">0:30</span> <span class="tr__who">On screen:</span> "Dolabım" (My cabinet) opens. The medicine's card shows its dose time and when it was last taken.</li>
             </ol>
           </details>
         </div>
@@ -211,7 +218,7 @@
         <ul class="measures">
           <li><strong>~1 MB</strong> compressed download including the drug list; after that it works offline</li>
           <li><strong>12/12</strong> synthetic box images where the code finder located the code, with no false alarm on a code-free image</li>
-          <li><strong>32</strong> unit tests and <strong>91</strong> end-to-end checks, with an automated accessibility scan on every screen</li>
+          <li><strong>32</strong> unit tests and <strong>96</strong> end-to-end checks, with an automated accessibility scan on every screen</li>
           <li><strong>~30 ms</strong> to decode one frame (test computer, real Chrome)</li>
         </ul>
         <p class="note">Testing on real phones and with blind users is under way. This section will be updated as results come in.</p>
@@ -246,7 +253,7 @@
           <p>The medicine cabinet, dose log and settings are stored only on the phone. There's no account and nothing is sent to a server. Drug names come from the public Licensed Human Medicinal Products List of TİTCK, Türkiye's medicines agency (27 November 2026) <a href="#s5" class="ref" aria-label="Source 5">[5]</a>.</p>
           <p>İlaçSes does not recommend doses. Doctors and pharmacists decide how much and when; the app only reads what's on the box and the times the user entered.</p>
           <h3>Accessibility</h3>
-          <p>The app and this page are designed to WCAG 2.1 AA and scanned automatically with axe on every release. If you get stuck using a screen reader, please let us know.</p>
+          <p>The app and this site were checked against all 50 WCAG 2.1 AA success criteria, one by one: 41 pass, 6 don't apply, and 3 stay open until they are verified with TalkBack and VoiceOver on real phones. Every release runs an automated audit of every screen in both themes, on a narrow screen and in landscape. <a href="erisilebilirlik.html" hreflang="tr">Full conformance report (in Turkish)</a></p>
         </div>
         <div class="pair">
           <div class="phone"><img src="img/ekran-dolap.webp" width="780" height="1688" loading="lazy" alt="Medicine cabinet screen in Turkish with two medicine cards."></div>
@@ -361,6 +368,7 @@
       <nav class="foot__links" aria-label="Links">
         <a href="index.html">The app</a>
         <a href="demo.html">Demo barcodes</a>
+        <a href="erisilebilirlik.html" hreflang="tr">Accessibility report (Turkish)</a>
         <a href="tanitim.html" lang="tr" hreflang="tr">Türkçe</a>
       </nav>
       <div class="foot__src">

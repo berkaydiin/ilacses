@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: uygulama dosyaları ilk açılışta önbelleğe alınır.
 // Dosyalar değişince CACHE adındaki sürümü artır.
-const CACHE = 'ilacses-v1.7.0';
+const CACHE = 'ilacses-v1.7.1';
 const CORE = [
   './', 'index.html', 'demo.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/cabinet.js', 'js/db.js', 'js/decoder-worker.js', 'js/gs1.js', 'js/guidance.js',

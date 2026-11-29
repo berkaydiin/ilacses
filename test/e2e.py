@@ -347,6 +347,16 @@ with sync_playwright() as p:
     page.click('#btn-say-slow'); page.wait_for_timeout(300)
     last = page.evaluate('window.__spoken.at(-1)')
     check('"Yavaş dinle" aynı metni daha yavaş okur', last['rate'] < 0.9 and 'Son kullanma' in last['text'], str(last['rate']))
+    # Uzun konuşma durdurulabilir (WCAG 1.4.2): düğme "Sustur" olur, basınca susar
+    page.evaluate("ilacses.speaker.say('x'.repeat(10), 'high')"); page.wait_for_timeout(1700)
+    page.click('#btn-say-again'); page.wait_for_timeout(100)
+    lbl = page.inner_text('#btn-say-again')
+    page.click('#btn-say-again'); page.wait_for_timeout(150)
+    check('konuşurken "Sustur" çıkar ve susturur', lbl == 'Sustur' and page.inner_text('#btn-say-again') == 'Tekrar dinle' and not page.evaluate('speechSynthesis.speaking'), lbl)
+    page.click('#btn-say-again'); page.wait_for_timeout(100); page.keyboard.press('Escape'); page.wait_for_timeout(150)
+    check('Escape konuşmayı susturur', not page.evaluate('speechSynthesis.speaking') and page.inner_text('#btn-say-again') == 'Tekrar dinle')
+    check('sonuç ekranının başlığı ilacın adı', page.title().endswith('· İlaçSes') and page.title() != 'Sonuç · İlaçSes', page.title())
+
     # Ekran okuyucu kipinde mikrofon açılmaz (ekran okuyucunun sesini komut sanmasın)
     page.evaluate("ilacses.settings.voiceCommands = true; ilacses.settings.mode = 'ekranokuyucu'; window.__srLog.length = 0; ilacses.listenCommands()")
     check('ekran okuyucu kipinde sesli komut dinlenmez', page.evaluate('window.__srLog.length') == 0 and page.is_hidden('#listen-ind'))
@@ -398,6 +408,13 @@ with sync_playwright() as p:
     if has_take: page.click('.plan__take')
     page.wait_for_timeout(300)
     check('ana sayfada "Aldım" dozu kaydeder', has_take and page.evaluate('ilacses.cabinet.dosesOf("02000000000046").length') == 1)
+
+    # Boş ilaç adında hata ekranda da yazar (WCAG 3.3.1)
+    page.goto(URL + '#/duzenle/02000000000046'); page.wait_for_selector('#view-edit:not([hidden])')
+    page.fill('#f-name', ''); page.click('#edit-form button[type=submit]'); page.wait_for_timeout(200)
+    check('boş ad hatası ekranda görünür', page.is_visible('#f-name-err') and page.get_attribute('#f-name', 'aria-invalid') == 'true')
+    page.goto(URL + '#/dolap'); page.wait_for_timeout(200)
+    check('her ekranın kendi başlığı', page.title() == 'İlaç dolabım · İlaçSes', page.title())
 
     # Yazı boyutu
     page.goto(URL + '#/ayarlar'); page.wait_for_selector('#view-settings:not([hidden])')

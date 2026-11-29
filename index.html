@@ -168,9 +168,10 @@
         <div class="field">
           <label for="f-name">İlacın adı</label>
           <div class="field__row">
-            <input id="f-name" name="name" type="text" autocomplete="off" required>
+            <input id="f-name" name="name" type="text" autocomplete="off" required aria-describedby="f-name-err">
             <button type="button" class="btn btn--secondary btn--dictate" data-dictate="f-name" hidden>Sesle yaz</button>
           </div>
+          <p id="f-name-err" class="field__error" hidden>İlacın adını yazmalısın.</p>
           <p class="field__help">Kutunun üstünde yazan ad. Listede varsa kendiliğinden gelir.</p>
           <p id="f-ing" class="field__help" hidden></p>
         </div>

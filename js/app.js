@@ -9,7 +9,7 @@ import { parseGs1, toGtin14, isValidGtin } from './gs1.js';
 import * as db from './db.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.7.0';
+export const VERSION = '1.7.1';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
@@ -30,7 +30,7 @@ const scanner = new Scanner({
   onState: () => {},
   onIdle: () => {
     scanner.stop();
-    speaker.say('İki dakikadır kod görmedim. Pil bitmesin diye kamerayı kapattım. Yeniden okutmak için büyük düğmeye bas.', 'high');
+    speaker.say('İki dakikadır kod görmedim. Pil bitmesin diye kamerayı kapattım. Yeniden okutmak için "Kutuyu okut" düğmesine bas.', 'high');
     location.hash = '#/';
   },
 });
@@ -73,9 +73,13 @@ function route() {
   show(view, arg);
 }
 
+// Her ekranın kendi başlığı olsun: ekran okuyucu ve sekme listesi nerede olunduğunu söyler (2.4.2)
+const TITLES = { home: 'İlaçSes: ilaç kutusunu sesli okuyan uygulama', scan: 'Tarama açık', result: 'Sonuç', cabinet: 'İlaç dolabım',
+  search: 'İlaç ara', history: 'Son okuttuklarım', edit: 'İlacı düzenle', settings: 'Ayarlar', help: 'Nasıl kullanılır?' };
 function show(view, arg) {
   if (view !== 'result') stopListening();
   currentView = view;
+  document.title = view === 'home' ? TITLES.home : `${TITLES[view]} · İlaçSes`;
   document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach((a) => {
     if (a.dataset.nav === ({ cabinet: 'dolap', settings: 'ayarlar' })[view]) a.setAttribute('aria-current', 'page');
@@ -313,10 +317,12 @@ async function showResult(parsed, { fromHistory = false } = {}) {
   $('#btn-box-done').textContent = box?.done ? 'Kutu bitmedi, geri al' : 'Bu kutu bitti';
 
   show('result');
+  document.title = `${ev.title} · İlaçSes`;
   if (location.hash !== '#/sonuc') history.pushState(null, '', '#/sonuc');
 
   speaker.onend = null;
   speaker.say(ev.speech, 'high');
+  setTalking($('#btn-say-again'));
 
   // Kamera bir süre açık kalsın, "Yeni kutu okut" hemen çalışsın
   clearTimeout(idleStopTimer);
@@ -355,9 +361,8 @@ $('#btn-taken').addEventListener('click', () => {
   banner.className = st?.doubleDose ? 'banner is-warning' : 'banner is-ok';
   if (dozDd) { dozDd.textContent = `alındı, ${clockText(new Date()).replace('saat ', '')}`; dozDd.className = ''; }
   $('#btn-taken').hidden = true;
+  // Süre sınırı yok (2.2.1): "Geri al" sonuç ekranından çıkılana kadar durur
   $('#btn-undo').hidden = false;
-  clearTimeout(undoTimer);
-  undoTimer = setTimeout(() => { $('#btn-undo').hidden = true; }, 30000);
 });
 $('#btn-undo').addEventListener('click', () => {
   if (lastScan && cabinet.undoLastDose(lastScan.parsed.gtin)) {
@@ -606,8 +611,10 @@ async function renderEdit(gtin) {
   $('#f-ing').textContent = editing.ingredient ? `Etken madde: ${editing.ingredient}` : '';
   $('#f-ing').hidden = !editing.ingredient;
   $('#edit-h').textContent = med ? 'İlacı düzenle' : 'İlacı dolaba ekle';
+  document.title = `${$('#edit-h').textContent} · İlaçSes`;
   $('#f-name').value = med?.name ? displayName(med.name) : product?.name ? displayName(product.name) : '';
   $('#f-nick').value = med?.nickname || '';
+  $('#f-name-err').hidden = true; $('#f-name').removeAttribute('aria-invalid');
   $('#f-note').value = med?.note || '';
   $('#f-owner').value = med?.owner || '';
   $('#f-pao').value = med?.paoDays || '';
@@ -627,7 +634,11 @@ const slotIndex = (t) => ['sabah', 'öğle', 'akşam', 'gece'].indexOf(slotName(
 $('#edit-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const name = $('#f-name').value.trim();
-  if (!name) { speaker.say('İlacın adını yazmalısın.', 'high'); $('#f-name').focus(); return; }
+  if (!name) {
+    $('#f-name-err').hidden = false; $('#f-name').setAttribute('aria-invalid', 'true');
+    speaker.say('İlacın adını yazmalısın.', 'high'); $('#f-name').focus(); return;
+  }
+  $('#f-name-err').hidden = true; $('#f-name').removeAttribute('aria-invalid');
   const times = [...document.querySelectorAll('#f-times .time')]
     .filter((r) => r.querySelector('input[type=checkbox]').checked)
     .map((r) => r.querySelector('input[type=time]').value).filter(Boolean);
@@ -844,7 +855,7 @@ function firstRun() {
     unlock();
     settings.mode = b.value; settings.onboarded = true; saveSettings();
     d.close();
-    speaker.say('Hazırım. Ekrandaki büyük düğmeye basınca kamera açılır.', 'high');
+    speaker.say('Hazırım. "Kutuyu okut" düğmesine basınca kamera açılır.', 'high');
   }));
   d.showModal();
 }
@@ -872,6 +883,27 @@ const bundleReady = db.ensureBundled((done, total) => {
   if (currentView === 'home') renderHome();
   if (n && currentView === 'settings') renderSettings();
 });
+
+// ---------- konuşmayı durdurma (WCAG 1.4.2) ----------
+// Uzun konuşmayı başlatan düğme konuşma sürerken "Sustur" olur; Escape tuşu da susturur.
+const SAY_BTNS = ['#btn-say-again', '#btn-say-slow', '#btn-summary-say', '#btn-help-say', '#btn-cab-say', '#btn-rp-say'];
+let talkingBtn = null;
+function setTalking(btn) {
+  if (talkingBtn && talkingBtn !== btn) talkingBtn.textContent = talkingBtn.dataset.label;
+  talkingBtn = settings.mode === 'ses' && speaker.supported ? btn : null;
+  if (talkingBtn) { talkingBtn.dataset.label ??= talkingBtn.textContent; talkingBtn.textContent = 'Sustur'; }
+}
+speaker.onbusy = (busy) => {
+  if (!busy && talkingBtn) { talkingBtn.textContent = talkingBtn.dataset.label; talkingBtn = null; }
+};
+for (const sel of SAY_BTNS) {
+  const b = $(sel);
+  b.dataset.label = b.textContent;
+  // Yakalama aşamasında: konuşuyorsa yalnızca sustur, düğmenin asıl işini yapma
+  b.addEventListener('click', (e) => { if (talkingBtn === b) { e.stopImmediatePropagation(); speaker.onend = null; speaker.stop(); } }, true);
+  b.addEventListener('click', () => { if (!talkingBtn) setTalking(b); });
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && talkingBtn) { speaker.onend = null; speaker.stop(); } });
 
 // Test ve otomasyon için küçük bir kapı
 globalThis.ilacses = { scanner, cabinet, speaker, db, showResult, settings, VERSION, listenCommands, get view() { return currentView; } };

@@ -1,0 +1,1538 @@
+{
+ "tarih": "2026-11-29 15:55",
+ "manifest_yon_ok": true,
+ "sonuclar": [
+  {
+   "ekran": "ilk açılış penceresi",
+   "ayar": "light/telefon",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 2,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ana sayfa",
+   "ayar": "light/telefon",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (dolaptaki ilaç)",
+   "ayar": "light/telefon",
+   "baslik": "Baş ağrısı ilacım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (tarihi geçmiş)",
+   "ayar": "light/telefon",
+   "baslik": "Metformin 1000 mg 60 film tablet · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 9,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç dolabı",
+   "ayar": "light/telefon",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 13,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç arama",
+   "ayar": "light/telefon",
+   "baslik": "İlaç ara · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 18,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "son okutulanlar",
+   "ayar": "light/telefon",
+   "baslik": "Son okuttuklarım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç düzenleme",
+   "ayar": "light/telefon",
+   "baslik": "İlacı düzenle · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 21,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ayarlar",
+   "ayar": "light/telefon",
+   "baslik": "Ayarlar · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 25,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "yardım",
+   "ayar": "light/telefon",
+   "baslik": "Nasıl kullanılır? · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 5,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "doz raporu penceresi",
+   "ayar": "light/telefon",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "hatırlatıcı penceresi",
+   "ayar": "light/telefon",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tarama",
+   "ayar": "light/telefon",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "metin_araligi": []
+  },
+  {
+   "ekran": "kamera izni rehberi",
+   "ayar": "light/telefon",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ana sayfa",
+   "ayar": "light/320px",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (dolaptaki ilaç)",
+   "ayar": "light/320px",
+   "baslik": "Baş ağrısı ilacım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (tarihi geçmiş)",
+   "ayar": "light/320px",
+   "baslik": "Metformin 1000 mg 60 film tablet · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 9,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç dolabı",
+   "ayar": "light/320px",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 13,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç arama",
+   "ayar": "light/320px",
+   "baslik": "İlaç ara · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 18,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "son okutulanlar",
+   "ayar": "light/320px",
+   "baslik": "Son okuttuklarım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç düzenleme",
+   "ayar": "light/320px",
+   "baslik": "İlacı düzenle · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 21,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ayarlar",
+   "ayar": "light/320px",
+   "baslik": "Ayarlar · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 25,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "yardım",
+   "ayar": "light/320px",
+   "baslik": "Nasıl kullanılır? · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 5,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "doz raporu penceresi",
+   "ayar": "light/320px",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "hatırlatıcı penceresi",
+   "ayar": "light/320px",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tarama",
+   "ayar": "light/320px",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "metin_araligi": []
+  },
+  {
+   "ekran": "kamera izni rehberi",
+   "ayar": "light/320px",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ana sayfa",
+   "ayar": "light/yatay",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (dolaptaki ilaç)",
+   "ayar": "light/yatay",
+   "baslik": "Baş ağrısı ilacım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (tarihi geçmiş)",
+   "ayar": "light/yatay",
+   "baslik": "Metformin 1000 mg 60 film tablet · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 9,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç dolabı",
+   "ayar": "light/yatay",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 13,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç arama",
+   "ayar": "light/yatay",
+   "baslik": "İlaç ara · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 18,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "son okutulanlar",
+   "ayar": "light/yatay",
+   "baslik": "Son okuttuklarım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç düzenleme",
+   "ayar": "light/yatay",
+   "baslik": "İlacı düzenle · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 21,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ayarlar",
+   "ayar": "light/yatay",
+   "baslik": "Ayarlar · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 25,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "yardım",
+   "ayar": "light/yatay",
+   "baslik": "Nasıl kullanılır? · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 5,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "doz raporu penceresi",
+   "ayar": "light/yatay",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "hatırlatıcı penceresi",
+   "ayar": "light/yatay",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tarama",
+   "ayar": "light/yatay",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "metin_araligi": []
+  },
+  {
+   "ekran": "kamera izni rehberi",
+   "ayar": "light/yatay",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilk açılış penceresi",
+   "ayar": "contrast/telefon",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 2,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ana sayfa",
+   "ayar": "contrast/telefon",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (dolaptaki ilaç)",
+   "ayar": "contrast/telefon",
+   "baslik": "Baş ağrısı ilacım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (tarihi geçmiş)",
+   "ayar": "contrast/telefon",
+   "baslik": "Metformin 1000 mg 60 film tablet · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 9,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç dolabı",
+   "ayar": "contrast/telefon",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 13,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç arama",
+   "ayar": "contrast/telefon",
+   "baslik": "İlaç ara · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 18,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "son okutulanlar",
+   "ayar": "contrast/telefon",
+   "baslik": "Son okuttuklarım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç düzenleme",
+   "ayar": "contrast/telefon",
+   "baslik": "İlacı düzenle · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 21,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ayarlar",
+   "ayar": "contrast/telefon",
+   "baslik": "Ayarlar · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 25,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "yardım",
+   "ayar": "contrast/telefon",
+   "baslik": "Nasıl kullanılır? · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 5,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "doz raporu penceresi",
+   "ayar": "contrast/telefon",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "hatırlatıcı penceresi",
+   "ayar": "contrast/telefon",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tarama",
+   "ayar": "contrast/telefon",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "metin_araligi": []
+  },
+  {
+   "ekran": "kamera izni rehberi",
+   "ayar": "contrast/telefon",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ana sayfa",
+   "ayar": "contrast/320px",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (dolaptaki ilaç)",
+   "ayar": "contrast/320px",
+   "baslik": "Baş ağrısı ilacım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (tarihi geçmiş)",
+   "ayar": "contrast/320px",
+   "baslik": "Metformin 1000 mg 60 film tablet · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 9,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç dolabı",
+   "ayar": "contrast/320px",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 13,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç arama",
+   "ayar": "contrast/320px",
+   "baslik": "İlaç ara · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 18,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "son okutulanlar",
+   "ayar": "contrast/320px",
+   "baslik": "Son okuttuklarım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç düzenleme",
+   "ayar": "contrast/320px",
+   "baslik": "İlacı düzenle · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 21,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ayarlar",
+   "ayar": "contrast/320px",
+   "baslik": "Ayarlar · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 25,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "yardım",
+   "ayar": "contrast/320px",
+   "baslik": "Nasıl kullanılır? · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 5,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "doz raporu penceresi",
+   "ayar": "contrast/320px",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "hatırlatıcı penceresi",
+   "ayar": "contrast/320px",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tarama",
+   "ayar": "contrast/320px",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "metin_araligi": []
+  },
+  {
+   "ekran": "kamera izni rehberi",
+   "ayar": "contrast/320px",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ana sayfa",
+   "ayar": "contrast/yatay",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (dolaptaki ilaç)",
+   "ayar": "contrast/yatay",
+   "baslik": "Baş ağrısı ilacım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 11,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "sonuç (tarihi geçmiş)",
+   "ayar": "contrast/yatay",
+   "baslik": "Metformin 1000 mg 60 film tablet · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 9,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç dolabı",
+   "ayar": "contrast/yatay",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 13,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç arama",
+   "ayar": "contrast/yatay",
+   "baslik": "İlaç ara · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 18,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "son okutulanlar",
+   "ayar": "contrast/yatay",
+   "baslik": "Son okuttuklarım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ilaç düzenleme",
+   "ayar": "contrast/yatay",
+   "baslik": "İlacı düzenle · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 21,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "ayarlar",
+   "ayar": "contrast/yatay",
+   "baslik": "Ayarlar · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 25,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "yardım",
+   "ayar": "contrast/yatay",
+   "baslik": "Nasıl kullanılır? · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 5,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "doz raporu penceresi",
+   "ayar": "contrast/yatay",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "hatırlatıcı penceresi",
+   "ayar": "contrast/yatay",
+   "baslik": "İlaç dolabım · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 3,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tarama",
+   "ayar": "contrast/yatay",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "metin_araligi": []
+  },
+  {
+   "ekran": "kamera izni rehberi",
+   "ayar": "contrast/yatay",
+   "baslik": "Tarama açık · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tanıtım (TR)",
+   "ayar": "site/masaüstü",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [
+    "a 'İçeriğe geç' 88x29"
+   ],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 50,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tanıtım (EN)",
+   "ayar": "site/masaüstü",
+   "baslik": "İlaçSes: an app that reads medicine boxes aloud",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [
+    "a 'Skip to content' 122x29"
+   ],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 50,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "demo karekodları",
+   "ayar": "site/masaüstü",
+   "baslik": "İlaçSes demo karekodları",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 2,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "erişilebilirlik raporu",
+   "ayar": "site/masaüstü",
+   "baslik": "Erişilebilirlik uygunluk raporu · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [
+    "a 'İçeriğe geç' 88x29"
+   ],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tanıtım (TR)",
+   "ayar": "site/telefon",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [
+    "a 'İçeriğe geç' 88x29"
+   ],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 42,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tanıtım (EN)",
+   "ayar": "site/telefon",
+   "baslik": "İlaçSes: an app that reads medicine boxes aloud",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [
+    "a 'Skip to content' 122x29"
+   ],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 42,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "demo karekodları",
+   "ayar": "site/telefon",
+   "baslik": "İlaçSes demo karekodları",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 2,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "erişilebilirlik raporu",
+   "ayar": "site/telefon",
+   "baslik": "Erişilebilirlik uygunluk raporu · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [
+    "a 'İçeriğe geç' 88x29"
+   ],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "klavye": {
+    "odaklanabilir": 6,
+    "ulasilamayan": [],
+    "cerceve_yok": []
+   },
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tanıtım (TR)",
+   "ayar": "site/320px",
+   "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [
+    "a 'İçeriğe geç' 88x29"
+   ],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "metin_araligi": []
+  },
+  {
+   "ekran": "tanıtım (EN)",
+   "ayar": "site/320px",
+   "baslik": "İlaçSes: an app that reads medicine boxes aloud",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [
+    "a 'Skip to content' 122x29"
+   ],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "metin_araligi": []
+  },
+  {
+   "ekran": "demo karekodları",
+   "ayar": "site/320px",
+   "baslik": "İlaçSes demo karekodları",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "metin_araligi": []
+  },
+  {
+   "ekran": "erişilebilirlik raporu",
+   "ayar": "site/320px",
+   "baslik": "Erişilebilirlik uygunluk raporu · İlaçSes",
+   "axe": [],
+   "hedef_24_alti": [],
+   "hedef_44_alti": [
+    "a 'İçeriğe geç' 88x29"
+   ],
+   "akis": [],
+   "adsiz": [],
+   "kenar_karsitligi": [],
+   "metin_araligi": []
+  }
+ ]
+}

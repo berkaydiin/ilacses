@@ -150,13 +150,20 @@
             </li>
           </ol>
           <details class="transcript">
-            <summary>Kaydın yazılı dökümü</summary>
+            <summary>Kaydın yazılı dökümü: söylenenler ve ekranda olanlar</summary>
             <ol>
-              <li><span class="tr__t">0:03</span> Kamera açık.</li>
-              <li><span class="tr__t">0:05</span> Kod görünmüyor. Kutuyu yavaşça çevir, başka bir yüzünü dene.</li>
-              <li><span class="tr__t">0:10</span> Telefonu biraz sola kaydır.</li>
-              <li><span class="tr__t">0:13</span> Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hidroklorür. Son kullanma tarihi 30 Nisan 2028. 1 yıl 5 ay var. Öğle dozu zamanı, 14:50. Henüz almadın. Alınca "Aldım" düğmesine bas.</li>
-              <li><span class="tr__t">0:25</span> Kaydettim: Tansiyon ilacım, saat 14:51.</li>
+              <li class="tr--screen"><span class="tr__t">0:00</span> <span class="tr__who">Ekranda:</span> Ana sayfa açık. Bugünkü dozlarda "Tansiyon ilacım" için "Zamanı geldi" yazıyor.</li>
+              <li class="tr--screen"><span class="tr__t">0:02</span> <span class="tr__who">Ekranda:</span> "Kutuyu okut" düğmesine basılıyor, kamera açılıyor.</li>
+              <li><span class="tr__t">0:03</span> <span class="tr__who">Uygulama:</span> “Kamera açık.”</li>
+              <li class="tr--screen"><span class="tr__t">0:03</span> <span class="tr__who">Ekranda:</span> Kamerada kutunun arka yüzü var; karekod görünmüyor.</li>
+              <li><span class="tr__t">0:05</span> <span class="tr__who">Uygulama:</span> “Kod görünmüyor. Kutuyu yavaşça çevir, başka bir yüzünü dene.”</li>
+              <li class="tr--screen"><span class="tr__t">0:08</span> <span class="tr__who">Ekranda:</span> Kutu çevriliyor; karekod görüntünün solunda, bulanık.</li>
+              <li><span class="tr__t">0:10</span> <span class="tr__who">Uygulama:</span> “Telefonu biraz sola kaydır.”</li>
+              <li class="tr--screen"><span class="tr__t">0:13</span> <span class="tr__who">Ekranda:</span> Kod ortaya geliyor ve okunuyor. Sonuç ekranı: yeşil "Doz zamanı" şeridi, ilacın adı, son kullanma tarihi, etken madde.</li>
+              <li><span class="tr__t">0:13</span> <span class="tr__who">Uygulama:</span> “Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hidroklorür. Son kullanma tarihi 30 Nisan 2028. 1 yıl 5 ay var. Öğle dozu zamanı, 14:50. Henüz almadın. Alınca "Aldım" düğmesine bas.”</li>
+              <li class="tr--screen"><span class="tr__t">0:25</span> <span class="tr__who">Ekranda:</span> "Aldım" düğmesine basılıyor. Şerit "Alındı olarak kaydedildi" oluyor.</li>
+              <li><span class="tr__t">0:25</span> <span class="tr__who">Uygulama:</span> “Kaydettim: Tansiyon ilacım, saat 14:51.”</li>
+              <li class="tr--screen"><span class="tr__t">0:30</span> <span class="tr__who">Ekranda:</span> "Dolabım" açılıyor: ilacın kartında doz saati ve en son alındığı saat görünüyor.</li>
             </ol>
           </details>
         </div>
@@ -253,7 +260,7 @@
         <ul class="measures">
           <li><strong>~1 MB</strong> sıkıştırılmış indirme, ilaç listesi dahil; sonra internetsiz çalışır</li>
           <li><strong>12/12</strong> sentetik kutu görüntüsünde kod bulucu kodun yerini buldu; kodsuz görüntüde yanlış alarm vermedi</li>
-          <li><strong>32</strong> birim testi ve <strong>91</strong> uçtan uca kontrol; her ekranda otomatik erişilebilirlik taraması</li>
+          <li><strong>32</strong> birim testi ve <strong>96</strong> uçtan uca kontrol; WCAG 2.1 AA denetimi 14 ekranda, iki temada, dar ve yatay ekranda</li>
           <li><strong>~30 ms</strong> bir karenin çözülme süresi (test bilgisayarında, gerçek Chrome)</li>
         </ul>
         <p class="note">Gerçek telefonlarda ve görme engelli kullanıcılarla test sürüyor. Sonuçlar geldikçe bu bölüm güncellenecek.</p>
@@ -296,7 +303,7 @@
           <p>İlaç dolabı, doz kayıtları ve ayarlar yalnızca telefonda durur. Hesap açılmaz, hiçbir sunucuya gönderilmez. İlaç adları TİTCK'nin herkese açık Ruhsatlı Beşeri Tıbbi Ürünler Listesi'nden gelir (27 Kasım 2026) <a href="#k5" class="ref" aria-label="Kaynak 5">[5]</a>.</p>
           <p>İlaçSes doz önermez. Ne kadar ve ne zaman alınacağını doktor ve eczacı söyler; uygulama yalnızca kutuda yazanı ve kullanıcının girdiği saatleri okur.</p>
           <h3>Erişilebilirlik</h3>
-          <p>Uygulama ve bu sayfa WCAG 2.1 AA ölçütlerine göre tasarlandı ve her sürümde axe ile otomatik taranıyor. Ekran okuyucuyla kullanırken takıldığın bir yer olursa lütfen bildir.</p>
+          <p>Uygulama ve bu site WCAG 2.1 AA'nın 50 ölçütüne göre ölçüt ölçüt denetlendi: 41'i uyuyor, 6'sı uygulanmıyor, 3'ü gerçek telefonda TalkBack ve VoiceOver ile doğrulanana kadar açık. Her sürümde bütün ekranlar iki temada, dar ekranda ve yatay telefonda otomatik denetleniyor. <a href="erisilebilirlik.html">Uygunluk raporunun tamamı</a></p>
         </div>
         <div class="pair">
           <div class="phone"><img src="img/ekran-dolap.webp" width="780" height="1688" loading="lazy" alt="İlaç dolabı ekranı: Baş ağrısı ilacım ve Tansiyon ilacım kartları."></div>
@@ -415,6 +422,7 @@
       <nav class="foot__links" aria-label="Bağlantılar">
         <a href="index.html">Uygulama</a>
         <a href="demo.html">Demo karekodları</a>
+        <a href="erisilebilirlik.html">Erişilebilirlik raporu</a>
         <a href="en.html" lang="en" hreflang="en">English</a>
       </nav>
       <div class="foot__src">

@@ -6,7 +6,6 @@
   "start_url": "./#/",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0d7480",
   "theme_color": "#0d7480",
   "categories": ["health", "medical", "accessibility"],

@@ -120,10 +120,15 @@ Bulunan bölgenin merkezi ve boyutu "sola kaydır", "yaklaştır" gibi tariflere
 node --test test/unit.test.mjs          # 32 birim testi: GS1, konuşma sırası, Türkçe okunuş, doz pencereleri, günlük plan, 7 günlük uyum, açıldıktan sonraki süre, FEFO, stok, etken madde, takvim dosyası, Excel sütun bulma
 node test/eval_scenes.mjs               # 13 sentetik kutu sahnesinde bulucu ve çözücü (12/12 bulundu, 12/12 okundu, kodsuz sahnede yanlış alarm yok)
 python3 -m http.server 8765 &
-python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 91 kontrol
+python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 96 kontrol
+python3 test/a11y_audit.py && python3 tools/make_a11y_page.py   # WCAG 2.1 AA denetimi, erisilebilirlik.html raporunu yeniden üretir
 ```
 
 Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, aynı kutunun hemen yeniden okunması, "Aldım" sonrası çift doz uyarısı, yakına gönderme, "Bu kutu bitti", takvim dosyası, tarihi geçmiş kutuda alarm, TİTCK listesinin ilk açılışta yüklenmesi ve gerçek bir barkodda adın ve etken maddenin söylenmesi, günlük plan, 7 günlük rapor, sahip ve açılış tarihi, sesli komutla doz kaydı (konuşma tanıma taklit edilerek), adla arama, son okutulanlar, çok büyük yazıda kesilen öğe olmaması, iki dilli tanıtım sitesi ve canlı deneme, Excel içe aktarma, internetsiz açılma ve kod çözme, geçmişten açmanın yeni kayıt eklememesi, "Yavaş dinle", ekran okuyucu kipinde mikrofonun açılmaması, barkod numarasıyla arama, kamera izni rehberi, boşta kalan kameranın kapanması, güncelleme şeridi, silinen listenin geri gelmemesi ve düğmeyle geri yüklenmesi, "Bütün verileri sil", tanıtım videosu ve alt yazısı, jüri kiti dosyaları, 404 sayfası. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
+
+## Erişilebilirlik
+
+`test/a11y_audit.py` uygulamanın 14 ekranını ve penceresini açık ve yüksek karşıtlık temasında, 390 px, 320 px ve yatay telefonda; siteyi masaüstü, telefon ve 320 px'de denetler. axe-core'un yanında axe'ın ölçmediği şeylere de bakar: 320 px'de taşma (1.4.10), metin aralığı (1.4.12), Tab ile her öğeye ulaşma ve her durakta odak çerçevesi (2.1.1, 2.4.7), çerçeve ve kutu kenarı karşıtlığı (1.4.11), adsız öğe (4.1.2), ekran başlıkları (2.4.2), yön kilidi (1.3.4). İlk çalıştırmada 89 birleşimin 20'si temizdi; şimdi 92/92. `erisilebilirlik.html` 50 ölçütün her biri için durumu ve nasıl doğrulandığını yazar. Üç ölçüt (1.3.2, 4.1.2, 4.1.3) gerçek telefonda TalkBack ve VoiceOver ile denenene kadar açık; protokolü aynı sayfada.
 
 ## Bilinen sınırlar
 
