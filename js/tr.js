@@ -63,6 +63,17 @@ const WORDS = [
  *   "PAROL 500 MG 20 TB"            -> "Parol 500 miligram 20 tablet"
  *   "IBUCOLD 100 MG/5 ML 150 ML SR" -> "Ibucold her 5 mililitrede 100 miligram, 150 mililitre şurup"
  */
+// Etken madde adındaki kimya kısaltmaları ses motorunda harf harf okunur ("h c l"); açarak söyle
+const ING_ABBR = [
+  [/\bhc[li]\b/gi, 'hidroklorür'], [/\bhbr\b/gi, 'hidrobromür'], [/\bvit\.?(?=\s|$)/gi, 'vitamin'],
+  [/\bmg\b/gi, 'miligram'], [/\bmcg\b|\bµg\b/gi, 'mikrogram'], [/\biu\b/gi, 'ünite'],
+];
+export function speakableIngredient(raw) {
+  let s = String(raw || '').trim();
+  for (const [re, w] of ING_ABBR) s = s.replace(re, w);
+  return s.replace(/\s*\+\s*/g, ' ve ').replace(/\s+/g, ' ');
+}
+
 export function speakableName(raw) {
   if (!raw) return '';
   let s = upper(String(raw))

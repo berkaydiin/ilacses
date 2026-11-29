@@ -61,3 +61,20 @@ boxes.forEach((b) => b.addEventListener('click', () => {
   }, 300);
 }));
 $('#demo-stop')?.addEventListener('click', stop);
+
+// Jüri kiti: tanıtım metnini panoya kopyala
+document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+  const text = document.getElementById(b.dataset.copy)?.textContent.trim() || '';
+  const ok = b.parentElement.querySelector('.kit__ok');
+  const en = document.documentElement.lang === 'en';
+  try {
+    await navigator.clipboard.writeText(text);
+    if (ok) ok.textContent = en ? 'Copied.' : 'Kopyalandı.';
+  } catch {
+    // Pano izni yoksa metni seçili bırak; kullanıcı kendisi kopyalasın
+    const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copy));
+    getSelection().removeAllRanges(); getSelection().addRange(r);
+    if (ok) ok.textContent = en ? 'Text selected. Press Ctrl+C to copy.' : 'Metin seçildi. Kopyalamak için Ctrl+C.';
+  }
+  setTimeout(() => { if (ok) ok.textContent = ''; }, 4000);
+}));

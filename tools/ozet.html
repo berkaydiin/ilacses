@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>İlaçSes proje özeti</title>
+<!-- tools/make_kit.py bu sayfayı A4 PDF'e çevirir: kit/ilacses-proje-ozeti.pdf -->
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff; }
+  body { font-size: 10.6pt; line-height: 1.45; }
+  .page { width: 210mm; height: 297mm; padding: 14mm 16mm 12mm; display: grid; grid-template-rows: auto 1fr auto; gap: 7mm; overflow: hidden; }
+  header { display: grid; grid-template-columns: auto 1fr auto; gap: 5mm; align-items: center; padding-bottom: 5mm; border-bottom: 2px solid var(--ink); }
+  header svg { color: var(--accent); }
+  h1 { font-size: 25pt; line-height: 1.05; letter-spacing: -0.02em; }
+  .meta { color: var(--muted); font-size: 9.6pt; margin-top: 2mm; }
+  .qr { width: 26mm; height: 26mm; }
+  main { display: grid; grid-template-columns: 1.08fr .92fr; gap: 8mm; align-content: start; }
+  h2 { font: 500 12.5pt/1.2 'Red Hat Display', sans-serif; letter-spacing: -0.005em; margin: 0 0 1.6mm; color: var(--accent); }
+  section + section { margin-top: 4.6mm; }
+  p { max-width: none; }
+  ul { margin: 0; padding-left: 4.2mm; }
+  li { margin: 1.1mm 0; }
+  .shot { width: 100%; border: 1.6mm solid var(--ink); border-radius: 6mm; display: block; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-bottom: 4.6mm; }
+  .num { font: 400 15pt/1 'Red Hat Display', sans-serif; color: var(--ink); margin-right: 1.5mm; }
+  footer { border-top: 1px solid var(--line); padding-top: 3mm; font-size: 8.6pt; color: var(--muted); display: grid; gap: 1mm; }
+  a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <svg width="58" height="58" viewBox="7 8 50 50" aria-hidden="true"><path fill="currentColor" d="M12 8h5v5h-5zM12 13h5v5h-5zM12 18h5v5h-5zM12 23h5v5h-5zM12 28h5v5h-5zM12 33h5v5h-5zM12 38h5v5h-5zM12 43h5v5h-5zM17 43h5v5h-5zM22 8h5v5h-5zM22 18h5v5h-5zM22 28h5v5h-5zM22 33h5v5h-5zM22 43h5v5h-5zM27 18h5v5h-5zM27 43h5v5h-5zM32 8h5v5h-5zM32 23h5v5h-5zM32 28h5v5h-5zM32 43h5v5h-5zM37 18h5v5h-5zM37 33h5v5h-5zM37 43h5v5h-5zM42 8h5v5h-5zM42 43h5v5h-5zM47 13h5v5h-5zM47 23h5v5h-5zM47 33h5v5h-5zM47 43h5v5h-5zM12 48v10l12-10z"/></svg>
+    <div>
+      <h1>İlaçSes: ilaç kutusunu sesli okuyan uygulama</h1>
+      <p class="meta">CSFest 2027 · Engelsiz Yaşam İçin Teknoloji · Mustafa Berk Aydın, Üsküdar Amerikan Lisesi · {{TARIH}}</p>
+    </div>
+    <img class="qr" src="../img/qr-uygulama.svg" alt="">
+  </header>
+
+  <main>
+    <div>
+      <section>
+        <h2>Sorun</h2>
+        <p>Son kullanma tarihi kutunun kenarına küçük harflerle basılır, aynı boydaki iki kutu da elle ayırt edilemez. Türkiye'de Ulusal Engelli Veri Sistemi'nde 281.439 görme engelli kayıtlı [1]. Görme bozukluğu olanların çoğu 50 yaşın üstünde, yani en çok ilaç kullanan yaş grubunda [2]. Görmeyen biri kutuda ne yazdığını öğrenmek için çoğu zaman bir yakınını bekliyor.</p>
+      </section>
+      <section>
+        <h2>Çözüm</h2>
+        <p>Telefon kutuya tutulur. İlaçSes kutudaki İlaç Takip Sistemi karekodunu okur ve ilacın adını, etken maddesini, son kullanma tarihini Türkçe söyler. Kullanıcı kendi ilaçlarını bir kez eklerse okuttuğu kutuyu bunlarla karşılaştırır ve karışıklığa yol açabilecek durumu her şeyden önce söyler: tarihi geçmiş kutu, az önce alınmış doz, aynı etken maddeyi içeren ikinci ilaç, başka birine ait kutu.</p>
+      </section>
+      <section>
+        <h2>Neden yazı değil de karekod</h2>
+        <p>Fotoğraftan yazı okumak buruşuk kutuda ve kötü ışıkta yanılabilir. Karekodda hata düzeltme var, ürün numarasının kontrol hanesi de doğrulanıyor. Kontrolü geçmeyen okuma atılır; kullanıcıya yanlış tarih söylenmez.</p>
+      </section>
+      <section>
+        <h2>Ekrana bakmadan kullanmak için</h2>
+        <ul>
+          <li>Kod görününce bip sesleri başlar, kod ortaya geldikçe sıklaşır. Arada "sola kaydır", "yaklaştır" gibi tarifler gelir.</li>
+          <li>TalkBack ya da VoiceOver kullananlar için ayrı kip: uygulama susar, mesajlar ekran okuyucuya gider.</li>
+          <li>Titreşim dili, sesli komut ("aldım", "tekrar", "yavaş"), yüksek karşıtlık teması, üç yazı boyu.</li>
+          <li>Kamera izni yoksa telefona göre adım adım yardım; kamera olmadan fotoğraftan okuma.</li>
+        </ul>
+      </section>
+    </div>
+    <div>
+      <div class="shots">
+        <img class="shot" src="../img/ekran-sonuc.png" alt="">
+        <img class="shot" src="../img/ekran-tehlike.png" alt="">
+      </div>
+      <section>
+        <h2>Teknik</h2>
+        <p>Tarayıcıda çalışan bir web uygulaması; mağaza da hesap da gerekmez. Kod çözücü zxing-wasm ayrı bir iş parçacığında çalışır. Kodun yerini bulan ve yön tarifi üreten görüntü işleme kodu bu proje için yazıldı. TİTCK'nin 23.041 ilaçlık listesi telefonda durur; sunucu yok, veri telefondan çıkmaz.</p>
+      </section>
+      <section>
+        <h2>Test durumu</h2>
+        <p><span class="num">{{BIRIM}}</span>birim testi, <span class="num">{{UCTAN}}</span>uçtan uca kontrol (gerçek Chrome, sahte kamera), her ekranda otomatik erişilebilirlik taraması. Sırada gerçek telefonlarda deneme ve görme engelli kullanıcılarla test var.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div>Uygulama: <a href="https://berkaydiin.github.io/ilacses/">berkaydiin.github.io/ilacses</a> · Tanıtım ve video: <a href="https://berkaydiin.github.io/ilacses/tanitim.html">berkaydiin.github.io/ilacses/tanitim.html</a> · Kaynak kod: <a href="https://github.com/berkaydiin/ilacses">github.com/berkaydiin/ilacses</a></div>
+    <div>[1] Aile ve Sosyal Hizmetler Bakanlığı, Ulusal Engelli Veri Sistemi verileri, Ocak 2020. [2] Dünya Sağlık Örgütü, Blindness and vision impairment bilgi notu.</div>
+  </footer>
+</div>
+</body>
+</html>

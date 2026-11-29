@@ -31,7 +31,7 @@ const fakeSynth = {
   getVoices() { return [{ name: 'Test Türkçe', lang: 'tr-TR' }]; },
   addEventListener() {}, cancel() { this._q = []; this.speaking = false; },
   speak(u) {
-    window.__spoken.push({ t: performance.now(), text: u.text });
+    window.__spoken.push({ t: performance.now(), text: u.text, rate: u.rate });
     this.speaking = true;
     setTimeout(() => { this.speaking = false; u.onend && u.onend(); }, Math.min(1500, 40 * u.text.length));
   },
@@ -276,7 +276,7 @@ with sync_playwright() as p:
     page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/gercek-gtin-cromtol.png'))
     page.wait_for_function('window.__spoken.length && /Cromtol/.test(window.__spoken.at(-1).text)', timeout=15000)
     r_real = spoken(page)[-1]
-    check('gerçek barkod: ad ve etken madde', r_real.startswith('Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hcl.'), r_real)
+    check('gerçek barkod: ad ve etken madde', r_real.startswith('Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hidroklorür.'), r_real)
     page.screenshot(path=SHOTS / '16-gercek-liste.png', full_page=True)
 
     # Uygulama arka plana geçince kamera durur, dönünce yeniden açılır
@@ -342,10 +342,57 @@ with sync_playwright() as p:
     page.click('#hist-list li:first-child button')
     page.wait_for_selector('#view-result:not([hidden])')
     check('geçmişten sonuç yeniden okunur', wait_new(page, r'Son kullanma', n0, 8))
+    n_hist2 = page.evaluate("JSON.parse(localStorage.getItem('ilacses.gecmis.v1')).length")
+    check('geçmişten açmak yeni kayıt eklemez', n_hist2 == n_hist, f'{n_hist} -> {n_hist2}')
+    page.click('#btn-say-slow'); page.wait_for_timeout(300)
+    last = page.evaluate('window.__spoken.at(-1)')
+    check('"Yavaş dinle" aynı metni daha yavaş okur', last['rate'] < 0.9 and 'Son kullanma' in last['text'], str(last['rate']))
+    # Ekran okuyucu kipinde mikrofon açılmaz (ekran okuyucunun sesini komut sanmasın)
+    page.evaluate("ilacses.settings.voiceCommands = true; ilacses.settings.mode = 'ekranokuyucu'; window.__srLog.length = 0; ilacses.listenCommands()")
+    check('ekran okuyucu kipinde sesli komut dinlenmez', page.evaluate('window.__srLog.length') == 0 and page.is_hidden('#listen-ind'))
+    page.evaluate("ilacses.settings.voiceCommands = false; ilacses.settings.mode = 'ses'")
+
+    # Barkod numarasıyla arama
+    page.goto(URL + '#/ara'); page.wait_for_selector('#view-search:not([hidden])')
+    page.fill('#q', '8699821190094')
+    page.wait_for_function("document.querySelectorAll('#search-results li').length === 1", timeout=8000)
+    check('barkod numarasıyla arama', page.inner_text('#search-results li .res__name').startswith('Acnegen'), page.inner_text('#search-results li .res__name'))
+    page.fill('#q', '8699821190095'); page.wait_for_timeout(600)
+    check('hatalı barkod numarası söylenir', 'geçerli değil' in page.inner_text('#search-status'), page.inner_text('#search-status'))
+
+    # Kamera izni verilmezse rehber çıkar
+    page.goto(URL + '#/'); page.wait_for_timeout(300)
+    page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('izin yok', 'NotAllowedError')); }")
+    page.click('#btn-scan'); page.wait_for_timeout(600)
+    check('kamera izni yoksa adım adım rehber', page.is_visible('#cam-help') and page.locator('#cam-help-steps li').count() == 3 and page.is_visible('#btn-cam-retry'))
+    page.screenshot(path=SHOTS / '20-kamera-izni.png')
+    axe(page, 'kamera izni rehberi')
+    check('rehberde fotoğraftan okuma seçeneği', page.locator('#cam-help input[type=file]').count() == 1)
+    page.click('#btn-stop'); page.wait_for_timeout(300)
+
+    # Hiç kod görünmezse kamera kendiliğinden kapanır (testte 4 saniye)
+    page.evaluate('''(() => {
+      const c = document.createElement('canvas'); c.width = 640; c.height = 480; const g = c.getContext('2d');
+      setInterval(() => { g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, 640, 480); g.fillStyle = '#7d7d7d'; g.fillRect(Math.random() * 600, 0, 4, 4); }, 100);
+      navigator.mediaDevices.getUserMedia = async () => c.captureStream(10);
+      ilacses.scanner.idleStop = 4000;
+    })()''')
+    n0 = len(spoken(page))
+    page.click('#btn-scan')
+    stopped = wait_new(page, r'İki dakikadır kod görmedim', n0, 15)
+    page.wait_for_timeout(400)
+    check('boşta kalan kamera kendiliğinden kapanır', stopped and not page.evaluate('ilacses.scanner.running') and page.evaluate('ilacses.view') == 'home')
+    page.reload(); page.wait_for_selector('#btn-scan')
+
+    # Güncelleme şeridi (yeni servis çalışanı devreye girince)
+    page.evaluate("navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))")
+    check('yeni sürüm şeridi görünür', page.is_visible('#update-bar'))
+    page.reload(); page.wait_for_selector('#btn-scan')
 
     # Ana sayfada zamanı gelen doza "Aldım"
     page.evaluate('''(() => { const d = new Date(); const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       ilacses.cabinet.upsertMed({ gtin: '02000000000046', name: 'IBUPROFEN 100 MG/5 ML 150 ML SURUP', nickname: 'Ateş şurubu', times: [hh] }); })()''')
+    page.goto(URL + '#/dolap'); page.wait_for_timeout(200)
     page.goto(URL + '#/'); page.wait_for_timeout(400)
     has_take = page.locator('.plan__take').count()
     if has_take: page.click('.plan__take')
@@ -365,6 +412,22 @@ with sync_playwright() as p:
     page.goto(URL + '#/ayarlar'); page.wait_for_selector('#view-settings:not([hidden])')
     page.check('input[name="s-size"][value="1"]')
 
+    # Listeyi silince açılışta kendiliğinden geri gelmez, düğmeyle geri yüklenir
+    page.goto(URL + '#/ayarlar'); page.wait_for_selector('#view-settings:not([hidden])')
+    page.once('dialog', lambda d: d.accept())
+    page.click('#btn-clear-db'); page.wait_for_timeout(500)
+    page.reload(); page.wait_for_selector('#view-settings:not([hidden])'); page.wait_for_timeout(1500)
+    check('silinen liste açılışta geri gelmez', page.evaluate('ilacses.db.count()') == 0 and page.is_visible('#btn-restore-db'))
+    page.click('#btn-restore-db')
+    page.wait_for_function('/ilaç yüklendi/.test(document.querySelector("#db-status").textContent)', timeout=40000)
+    check('hazır liste geri yüklenir', page.evaluate('ilacses.db.count()') > 20000, page.inner_text('#db-status'))
+
+    # Bütün verileri sil: geçmiş de silinir
+    page.once('dialog', lambda d: d.accept())
+    page.click('#btn-reset'); page.wait_for_timeout(1500)
+    check('"Bütün verileri sil" geçmişi de siler', page.evaluate("JSON.parse(localStorage.getItem('ilacses.gecmis.v1') || '[]').length") == 0
+          and page.evaluate('ilacses.cabinet.meds.length') == 0)
+
     # Tanıtım sayfası: erişilebilirlik ve yatay taşma
     page.goto('http://localhost:8765/tanitim.html'); page.wait_for_timeout(800)
     axe(page, 'tanıtım sayfası')
@@ -374,6 +437,26 @@ with sync_playwright() as p:
     page.click('.menu-btn'); page.wait_for_timeout(200)
     check('telefonda menü açılır', page.is_visible('#menu a[href="#sss"]'))
     page.keyboard.press('Escape')
+    # Video, alt yazı, jüri kiti
+    vid = page.evaluate('''(async () => {
+      const v = document.querySelector('#nasil video'); v.preload = 'auto'; v.load();
+      await new Promise((r, j) => { v.addEventListener('loadedmetadata', r, { once: true }); setTimeout(() => j('zaman aşımı'), 8000); });
+      const t = v.textTracks[0]; t.mode = 'showing';
+      await new Promise((r) => setTimeout(r, 800));
+      return { dur: v.duration, w: v.videoWidth, cues: t.cues ? t.cues.length : 0 };
+    })()''')
+    check('tanıtım videosu ve Türkçe alt yazı yüklenir', vid['dur'] > 25 and vid['w'] == 600 and vid['cues'] >= 5, str(vid))
+    page.click('details.transcript summary')
+    check('videonun yazılı dökümü açılır', page.locator('details.transcript li').count() >= 4 and page.is_visible('details.transcript li'))
+    ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+    page.click('[data-copy="kit-metin"]'); page.wait_for_timeout(300)
+    clip = page.evaluate('navigator.clipboard.readText()')
+    check('jüri kiti metni kopyalanır', clip.startswith('İlaçSes, görme engelli') and 'Kopyalandı' in page.inner_text('#basin .kit__ok'))
+    bad = page.evaluate('''Promise.all([...document.querySelectorAll('.downloads a')].map(a => fetch(a.href, { method: 'HEAD' }).then(r => r.ok ? null : a.getAttribute('href'))))
+      .then(a => a.filter(Boolean))''')
+    check('jüri kitindeki bütün dosyalar indirilebilir', not bad, str(bad))
+    ld = page.evaluate("JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent)['@type']")
+    check('arama motoru verisi (JSON-LD) geçerli', ld == 'SoftwareApplication')
     check('tanıtım sayfasındaki görseller yüklenir', page.evaluate("Promise.all([...document.images].map(i => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0).catch(() => false)))).then(a => a.every(Boolean))"))
 
     # İngilizce sayfa
@@ -382,6 +465,17 @@ with sync_playwright() as p:
     check('İngilizce sayfada yatay taşma yok', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
     page.click('.box[data-case="ayni"]'); page.wait_for_timeout(400)
     check('İngilizce sayfada canlı deneme ve açıklama', 'same active ingredient' in page.inner_text('#demo-voice'))
+
+    page.click('#press .kit .btn'); page.wait_for_timeout(300)
+    check('İngilizce kit metni kopyalanır', page.evaluate('navigator.clipboard.readText()').startswith('İlaçSes is a web app'))
+    check('İngilizce alt yazı varsayılan', page.evaluate("document.querySelector('#how video track[default]').srclang") == 'en')
+
+    # 404 sayfası (GitHub Pages bunu /ilacses/ altında sunar; yerelde kendi adresinden aç)
+    n_err = len(errors)
+    page.goto('http://localhost:8765/404.html'); page.wait_for_timeout(400)
+    check('404 sayfası uygulamaya ve tanıtıma yönlendirir', page.locator('a[href="/ilacses/index.html"]').count() == 1 and page.locator('a[href="/ilacses/tanitim.html"]').count() == 1)
+    axe(page, '404 sayfası')
+    del errors[n_err:]   # yerelde /ilacses/ kökü yok; stil dosyası 404 verir, yayında vermez
 
     # Demo sayfası
     page.goto('http://localhost:8765/demo.html'); page.wait_for_timeout(1500)

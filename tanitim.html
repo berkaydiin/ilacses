@@ -13,7 +13,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="canonical" href="https://berkaydiin.github.io/ilacses/tanitim.html">
   <link rel="stylesheet" href="css/site.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "İlaçSes", "url": "https://berkaydiin.github.io/ilacses/index.html", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS", "inLanguage": "tr", "isAccessibleForFree": true, "description": "Görme engelli ve az gören kişiler için ilaç kutusundaki karekodu okuyup ilacın adını, etken maddesini ve son kullanma tarihini sesli söyleyen web uygulaması.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "author": {"@type": "Person", "name": "Mustafa Berk Aydın"}, "image": "https://berkaydiin.github.io/ilacses/icons/og.png", "screenshot": "https://berkaydiin.github.io/ilacses/img/ekran-sonuc.png", "accessibilityFeature": ["highContrastDisplay", "largePrint", "captions", "transcript"], "accessibilityHazard": "none", "accessMode": ["auditory", "visual"], "subjectOf": {"@type": "VideoObject", "name": "İlaçSes: bir okutma, baştan sona", "description": "Uygulamanın gerçek kaydı, Türkçe alt yazılı.", "thumbnailUrl": "https://berkaydiin.github.io/ilacses/video/ilacses-tanitim-kapak.jpg", "contentUrl": "https://berkaydiin.github.io/ilacses/video/ilacses-tanitim.mp4", "uploadDate": "2026-11-29", "duration": "PT34S"}}</script>
+
 </head>
 <body>
   <a class="skip" href="#ana">İçeriğe geç</a>
@@ -31,6 +34,7 @@
         <a href="#nasil">Nasıl çalışır</a>
         <a href="#ozellikler">Özellikler</a>
         <a href="#teknik">Teknik</a>
+        <a href="#basin">Jüri kiti</a>
         <a href="#sss">SSS</a>
         <a href="en.html" lang="en" hreflang="en">English</a>
         <a class="btn btn--secondary" href="index.html">Uygulamayı aç</a>
@@ -119,28 +123,43 @@
 
     <!-- NASIL ÇALIŞIR -->
     <section id="nasil" class="band band--surface" aria-labelledby="h-nasil">
-      <div class="wrap">
-        <div class="head">
-          <h2 id="h-nasil">Üç adımda ilacı tanımak</h2>
-          <p>Ekrana bakmak gerekmez. Uygulama sesle, bip sesleriyle ve titreşimle yol gösterir.</p>
+      <div class="wrap split split--video">
+        <div class="phone phone--video">
+          <video controls playsinline muted preload="none" width="600" height="1298" poster="video/ilacses-tanitim-kapak.jpg" aria-describedby="video-desc">
+            <source src="video/ilacses-tanitim.mp4" type="video/mp4">
+            <track kind="captions" srclang="tr" label="Türkçe" src="video/ilacses-tanitim.vtt" default>
+          </video>
         </div>
-        <ol class="steps">
-          <li class="step">
-            <div class="phone"><img src="img/ekran-tarama.webp" width="780" height="1688" loading="lazy" alt="Tarama ekranı: kamera görüntüsünün altında 'Telefonu biraz sola kaydır' yazıyor."></div>
-            <h3>Kutuyu kameraya göster</h3>
-            <p>Karekod görününce bip sesleri başlar ve kod ortaya geldikçe sıklaşır. Arada "telefonu sola kaydır", "yaklaştır" gibi tarifler duyarsın.</p>
-          </li>
-          <li class="step">
-            <div class="phone"><img src="img/ekran-tehlike.webp" width="780" height="1688" loading="lazy" alt="Sonuç ekranı: kırmızı uyarı 'Son kullanma tarihi geçmiş. Kullanma.', ilaç Metformin 1000 mg 60 film tablet."></div>
-            <h3>Sonucu dinle</h3>
-            <p>Ad, etken madde ve son kullanma tarihi okunur. Tarihi geçmiş kutuda alarm çalar ve bu uyarı her şeyden önce söylenir.</p>
-          </li>
-          <li class="step">
-            <div class="phone"><img src="img/ekran-ana-sayfa.webp" width="780" height="1688" loading="lazy" alt="Ana sayfa: büyük 'Kutuyu okut' düğmesi ve altında bugünkü dozlar."></div>
-            <h3>İlaç dolabını kur</h3>
-            <p>Kendi ilaçlarını bir kez eklersen (bunu bir yakının da yapabilir) okuttuğunda dozun alınıp alınmadığını ve kutunun sana ait olup olmadığını da söyler.</p>
-          </li>
-        </ol>
+        <div>
+          <div class="head">
+            <h2 id="h-nasil">Üç adımda ilacı tanımak</h2>
+            <p id="video-desc">Ekrana bakmak gerekmez; uygulama sesle, bip sesleriyle ve titreşimle yol gösterir. Yandaki 34 saniyelik kayıt uygulamanın kendisinden alındı. Kamera yerine hazırlanmış bir kutu görüntüsü kullanıldı, uygulamanın söylediği her cümle alt yazıda.</p>
+          </div>
+          <ol class="steps steps--list">
+            <li class="step">
+              <h3>Kutuyu kameraya göster</h3>
+              <p>Karekod görününce bip sesleri başlar ve kod ortaya geldikçe sıklaşır. Arada "telefonu sola kaydır", "yaklaştır" gibi tarifler duyarsın.</p>
+            </li>
+            <li class="step">
+              <h3>Sonucu dinle</h3>
+              <p>Ad, etken madde ve son kullanma tarihi okunur. Tarihi geçmiş kutuda alarm çalar ve bu uyarı her şeyden önce söylenir.</p>
+            </li>
+            <li class="step">
+              <h3>İlaç dolabını kur</h3>
+              <p>Kendi ilaçlarını bir kez eklersen (bunu bir yakının da yapabilir) okuttuğunda dozun alınıp alınmadığını ve kutunun sana ait olup olmadığını da söyler.</p>
+            </li>
+          </ol>
+          <details class="transcript">
+            <summary>Kaydın yazılı dökümü</summary>
+            <ol>
+              <li><span class="tr__t">0:03</span> Kamera açık.</li>
+              <li><span class="tr__t">0:05</span> Kod görünmüyor. Kutuyu yavaşça çevir, başka bir yüzünü dene.</li>
+              <li><span class="tr__t">0:10</span> Telefonu biraz sola kaydır.</li>
+              <li><span class="tr__t">0:13</span> Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hidroklorür. Son kullanma tarihi 30 Nisan 2028. 1 yıl 5 ay var. Öğle dozu zamanı, 14:50. Henüz almadın. Alınca "Aldım" düğmesine bas.</li>
+              <li><span class="tr__t">0:25</span> Kaydettim: Tansiyon ilacım, saat 14:51.</li>
+            </ol>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -158,7 +177,7 @@
               <caption class="vh">Örnek karekodun içindeki alanlar</caption>
               <thead><tr><th scope="col">Alan</th><th scope="col">Kodda</th><th scope="col">Uygulamanın söylediği</th></tr></thead>
               <tbody>
-                <tr><th scope="row">(01)</th><td>08699536011097</td><td>Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol</td></tr>
+                <tr><th scope="row">(01)</th><td>08699536011097</td><td>Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hidroklorür</td></tr>
                 <tr><th scope="row">(17)</th><td>280430</td><td>Son kullanma tarihi 30 Nisan 2028</td></tr>
                 <tr><th scope="row">(10)</th><td>T2611</td><td>Parti numarası</td></tr>
                 <tr><th scope="row">(21)</th><td>TESTK7Q2M9</td><td>Seri numarası: aynı kutu iki kez sayılmaz</td></tr>
@@ -204,7 +223,7 @@
             <ul>
               <li>TalkBack ve VoiceOver ile kullanılabilir</li>
               <li>Titreşim dili ve titreşimle yönlendirme</li>
-              <li>Sesli komut: "aldım", "tekrar", "yeni"</li>
+              <li>Sesli komut: "aldım", "tekrar", "yavaş", "yeni"</li>
               <li>Siyah üstüne sarı yüksek karşıtlık teması</li>
               <li>Üç kademe yazı boyutu</li>
               <li>Evde birden çok kişi varsa kimin ilacı olduğunu söyleme</li>
@@ -234,7 +253,7 @@
         <ul class="measures">
           <li><strong>~1 MB</strong> sıkıştırılmış indirme, ilaç listesi dahil; sonra internetsiz çalışır</li>
           <li><strong>12/12</strong> sentetik kutu görüntüsünde kod bulucu kodun yerini buldu; kodsuz görüntüde yanlış alarm vermedi</li>
-          <li><strong>30</strong> birim testi ve <strong>64</strong> uçtan uca kontrol; her ekranda otomatik erişilebilirlik taraması</li>
+          <li><strong>32</strong> birim testi ve <strong>91</strong> uçtan uca kontrol; her ekranda otomatik erişilebilirlik taraması</li>
           <li><strong>~30 ms</strong> bir karenin çözülme süresi (test bilgisayarında, gerçek Chrome)</li>
         </ul>
         <p class="note">Gerçek telefonlarda ve görme engelli kullanıcılarla test sürüyor. Sonuçlar geldikçe bu bölüm güncellenecek.</p>
@@ -302,6 +321,72 @@
       </div>
     </section>
 
+    <!-- YOL HARİTASI -->
+    <section id="yol" class="band" aria-labelledby="h-yol">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-yol">Sırada ne var</h2>
+          <p>Uygulamanın bugün yaptıkları, üzerinde çalışılanlar ve sonraki adımlar. Kullanıcı testlerinden gelen geri bildirim bu listenin sırasını değiştirebilir.</p>
+        </div>
+        <div class="features road">
+          <div>
+            <h3>Hazır</h3>
+            <ul>
+              <li>Karekod ve barkod okuma, sesli yön tarifi</li>
+              <li>23.041 ilaçlık TİTCK listesi, internetsiz</li>
+              <li>İlaç dolabı, doz saatleri, 7 günlük rapor</li>
+              <li>Ekran okuyucu kipi, sesli komut, titreşim dili</li>
+              <li>Kamera izni yoksa adım adım yardım, fotoğraftan okuma</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Sürüyor</h3>
+            <ul>
+              <li>Android ve iPhone'larda gerçek kutularla deneme</li>
+              <li>Görme engelli kullanıcılarla test ve görüşme</li>
+              <li>Test sonuçlarına göre yönlendirme cümlelerinin düzeltilmesi</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Planlanan</h3>
+            <ul>
+              <li>TİTCK listesinin her hafta kendiliğinden güncellenmesi</li>
+              <li>Doz kaçırılınca bir yakına haber verme (kullanıcı isterse)</li>
+              <li>Google Play'de uygulama olarak yayımlama</li>
+              <li>Kullanma talimatının önemli bölümlerini sesli okuma</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JÜRİ VE BASIN -->
+    <section id="basin" class="band band--surface" aria-labelledby="h-basin">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-basin">Jüri ve basın için</h2>
+          <p>Kısa tanıtım metni, bir sayfalık proje özeti, video, logo ve ekran görüntüleri. Proje hakkında yazarken serbestçe kullanabilirsin.</p>
+        </div>
+        <div class="kit">
+          <div class="kit__text">
+            <span class="out__label">Kısa tanıtım (67 kelime)</span>
+            <p id="kit-metin">İlaçSes, görme engelli ve az gören kişiler için ilaç kutusunu sesli okuyan bir web uygulaması. Telefon kutuya tutulduğunda İlaç Takip Sistemi karekodunu okur; ilacın adını, etken maddesini ve son kullanma tarihini Türkçe söyler. Kutunun tarihi geçmişse, aynı ilaç kısa süre önce alındıysa ya da dolaptaki başka bir ilaçla aynı etken madde varsa önce bunu söyler. TİTCK listesindeki 23.041 ilacı tanır, internetsiz çalışır ve hiçbir veri telefondan çıkmaz.</p>
+            <div class="kit__copy">
+              <button class="btn btn--secondary" type="button" data-copy="kit-metin">Metni kopyala</button>
+              <span class="kit__ok" role="status"></span>
+            </div>
+          </div>
+          <ul class="downloads">
+            <li><a href="kit/ilacses-proje-ozeti.pdf" download><span class="dl__name">Proje özeti, tek sayfa</span><span class="dl__meta">PDF</span></a></li>
+            <li><a href="video/ilacses-tanitim.mp4" download><span class="dl__name">Tanıtım videosu, 34 saniye</span><span class="dl__meta">MP4</span></a></li>
+            <li><a href="video/ilacses-tanitim.vtt" download><span class="dl__name">Videonun alt yazısı</span><span class="dl__meta">VTT</span></a></li>
+            <li><a href="kit/ilacses-logo.zip" download><span class="dl__name">Logo paketi</span><span class="dl__meta">ZIP · SVG, PNG</span></a></li>
+            <li><a href="kit/ilacses-ekranlar.zip" download><span class="dl__name">Ekran görüntüleri</span><span class="dl__meta">ZIP · 7 ekran</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- SSS -->
     <section id="sss" class="band" aria-labelledby="h-sss">
       <div class="wrap">
@@ -311,7 +396,7 @@
           <details><summary>Hangi telefonlarda çalışır?</summary><p>Güncel Chrome olan Android telefonlarda ve Safari'li iPhone'larda. Kamera için sayfanın https adresinden açılması gerekir; yayımlanan adres zaten öyle.</p></details>
           <details><summary>Ekran okuyucuyla kullanılabilir mi?</summary><p>Evet. İlk açılışta TalkBack ya da VoiceOver kullanıp kullanmadığın sorulur. Kullanıyorsan uygulama kendi sesini kapatır, bütün mesajlar ekran okuyucuna gider; aynı cümleyi iki kez duymazsın.</p></details>
           <details><summary>İlaç listesi ne kadar güncel?</summary><p>TİTCK listeyi her hafta yayımlıyor. Uygulamadaki sürüm 27 Kasım 2026 tarihli. Yeni liste eklendiğinde telefonlar bir sonraki açılışta kendiliğinden günceller.</p></details>
-          <details><summary>Kutuda karekod bulamazsam ne olur?</summary><p>Uygulama "kutuyu yavaşça çevir, başka bir yüzünü dene" der. Çizgili barkodu da okur, ama o barkodda tarih olmadığı için tarihi söyleyemez.</p></details>
+          <details><summary>Kutuda karekod bulamazsam ne olur?</summary><p>Uygulama "kutuyu yavaşça çevir, başka bir yüzünü dene" der; birkaç denemeden sonra karekodun çoğu kutuda dar yan yüzde durduğunu hatırlatır. Çizgili barkodu da okur, ama o barkodda tarih olmadığı için tarihi söyleyemez. İki dakika boyunca hiç kod görmezse pil bitmesin diye kamerayı kapatır.</p></details>
           <details><summary>Doz önerir mi?</summary><p>Hayır. Uygulama yalnızca kutuda yazanı ve senin girdiğin doz saatlerini okur. Ne kadar ve ne zaman alacağını doktorun ve eczacın söyler.</p></details>
           <details><summary>Verilerim nereye gidiyor?</summary><p>Hiçbir yere. Dolabın, doz kayıtların ve ayarların yalnızca telefonda durur. Telefon değiştirirken Ayarlar'dan yedek alıp yeni telefona yükleyebilirsin.</p></details>
           <details><summary>Ücretli mi?</summary><p>Hayır. Reklam da yok.</p></details>

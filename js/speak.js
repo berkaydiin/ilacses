@@ -48,14 +48,18 @@ export class Speaker {
    *   'normal' sıraya girer
    *   'low'    yönlendirme: bir şey konuşuluyorsa atlanır
    */
-  say(text, priority = 'normal') {
+  say(text, priority = 'normal', { rate } = {}) {
     if (!text) return;
     if (this.status) this.status.textContent = text;
     if (priority !== 'low') this.lastImportant = text;
 
+    // Yalnızca en son önemli cümle "bitti" olayını tetikler; kesilen eski cümle tetiklemez
+    const token = priority === 'low' ? this._token : (this._token = (this._token || 0) + 1);
+    const fireEnd = () => { if (priority !== 'low' && token === this._token) this.onend?.(); };
+
     if (this.mode === 'ekranokuyucu' || !this.supported) {
       this.#toLive(priority === 'high' ? this.liveAssertive : this.livePolite, text);
-      if (priority !== 'low') setTimeout(() => this.onend?.(), Math.min(9000, 600 + text.length * 55));
+      if (priority !== 'low') setTimeout(fireEnd, Math.min(9000, 600 + text.length * 55));
       return;
     }
     const busy = speechSynthesis.speaking || speechSynthesis.pending || !!this._delayed;
@@ -67,11 +71,11 @@ export class Speaker {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'tr-TR';
     if (this.voice) u.voice = this.voice;
-    u.rate = this.rate;
+    u.rate = rate || this.rate;
     u.onstart = () => { this.speaking = true; };
     u.onend = u.onerror = () => {
       this.speaking = speechSynthesis.speaking;
-      if (priority !== 'low' && !speechSynthesis.pending) this.onend?.();
+      if (!speechSynthesis.pending) fireEnd();
     };
     // iOS Safari'de cancel() hemen ardından gelen konuşmayı yutabiliyor; kısa bir ara ver
     if (priority === 'high' && busy) {
@@ -82,6 +86,7 @@ export class Speaker {
   repeat() { if (this.lastImportant) this.say(this.lastImportant, 'high'); }
 
   stop() {
+    this._token = (this._token || 0) + 1;   // durdurulan konuşma "bitti" saymaz
     if (this._delayed) { clearTimeout(this._delayed); this._delayed = null; }
     if (this.supported) speechSynthesis.cancel();
   }

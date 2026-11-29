@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://berkaydiin.github.io/ilacses/sitemap.xml

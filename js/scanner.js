@@ -14,10 +14,12 @@ const NO_CODE_FIRST = 3000;      // kod hiç görünmezse ilk uyarı
 const NO_CODE_REPEAT = 7000;
 const SAME_BOX_COOLDOWN = 8000;  // sürekli taramada aynı kutuyu tekrar okumama süresi
 const BARCODE_WAIT = 1500;       // çizgili barkod bulununca karekodu bekleme süresi
+const IDLE_STOP = 120000;        // iki dakika hiç kod görünmezse kamera kapanır (pil)
+const SIDE_HINT = 'Karekod genellikle kutunun dar yan yüzünde, küçük bir kare olarak durur. Kutuyu yan çevir.';
 
 export class Scanner {
-  constructor({ video, overlay, speaker, sound, onResult, onState, settings }) {
-    Object.assign(this, { video, overlay, speaker, sound, onResult, onState, settings });
+  constructor({ video, overlay, speaker, sound, onResult, onState, onIdle, settings }) {
+    Object.assign(this, { video, overlay, speaker, sound, onResult, onState, onIdle, settings });
     this.stream = null; this.track = null;
     this.running = false; this.paused = false;
     this.worker = null; this.workerBusy = false; this.workerReady = false; this.reqId = 0; this.pending = new Map();
@@ -36,6 +38,7 @@ export class Scanner {
     this.ctxFull = this.cvsFull.getContext('2d', { willReadFrequently: true });
     this.grayBuf = null; this.grayHalfBuf = null;
     this.decodeToggle = 0;
+    this.idleStop = IDLE_STOP;
   }
 
   // ---------- çözücü ----------
@@ -73,8 +76,15 @@ export class Scanner {
   }
 
   // ---------- kamera ----------
-  async start() {
-    if (this.running) return;
+  /** Aynı anda iki kez çağrılırsa ikincisi birincisini bekler */
+  start() {
+    if (this.running) return Promise.resolve();
+    if (!this._starting) this._starting = this.#start().finally(() => { this._starting = null; });
+    return this._starting;
+  }
+
+  async #start() {
+    this._abort = false;
     if (!window.isSecureContext) throw Object.assign(new Error('insecure'), { name: 'InsecureContext' });
     if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('nocam'), { name: 'NotSupportedError' });
     this.#ensureWorker();
@@ -82,6 +92,8 @@ export class Scanner {
       audio: false,
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
     });
+    // Kamera açılırken durdurulduysa (ekran kapandı, kullanıcı geri döndü) akışı hemen bırak
+    if (this._abort) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; return; }
     this.track = this.stream.getVideoTracks()[0];
     this.video.srcObject = this.stream;
     this.video.setAttribute('playsinline', '');
@@ -125,6 +137,7 @@ export class Scanner {
   }
 
   stop() {
+    this._abort = true;
     this.running = false;
     this.sound.stopProximity();
     if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
@@ -257,8 +270,14 @@ export class Scanner {
     let text = null;
     if (g.key === 'yok' || g.key === 'karanlik') {
       const since = now - Math.max(this.lastSeen, this.startedAt);
+      if (since > this.idleStop && this.onIdle) { this.onIdle(); return; }
       const gap = L.lastNoCode ? NO_CODE_REPEAT : NO_CODE_FIRST;
-      if (since > NO_CODE_FIRST && now - L.said > gap) { text = GUIDE_TEXT[g.key]; L.lastNoCode = now; }
+      if (since > NO_CODE_FIRST && now - L.said > gap) {
+        // Üçüncü uyarıdan sonra kodun yerini anlat; çoğu kişi ön yüzde arar
+        L.noCodeCount = (L.noCodeCount || 0) + 1;
+        text = g.key === 'yok' && L.noCodeCount % 3 === 0 ? SIDE_HINT : GUIDE_TEXT[g.key];
+        L.lastNoCode = now;
+      }
     } else {
       L.lastNoCode = 0;
       const sameAsLast = L.saidKey === g.key;

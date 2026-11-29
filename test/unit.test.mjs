@@ -318,3 +318,29 @@ test('sahip: konuşmada söylenir; farklı kişilerin ilaçları etken madde ça
   c.upsertMed({ gtin: G1, name: 'MINOSET 500 MG 30 TABLET', owner: 'Annem', ingredient: 'paracetamol' });
   assert.ok(evaluateScan(parseGs1(`(01)${G1}(17)281231`, { now: NOW }), null, c, NOW).flags.sameIngredient);
 });
+
+// ---------- konuşma katmanı ----------
+import { Speaker } from '../js/speak.js';
+test('kesilen cümle "bitti" olayını tetiklemez, yalnızca sonuncusu tetikler', async () => {
+  const region = () => ({ textContent: '' });
+  const sp = new Speaker({ liveAssertive: region(), livePolite: region(), status: region() });
+  sp.mode = 'ekranokuyucu';
+  let ends = 0;
+  sp.onend = () => { ends++; };
+  sp.say('birinci cümle', 'high');
+  sp.say('ikinci', 'high');
+  sp.say('yönlendirme', 'low');
+  await new Promise((r) => setTimeout(r, 1300));
+  assert.equal(ends, 1);
+  sp.say('üçüncü', 'high');
+  sp.stop();
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.equal(ends, 1, 'durdurulan konuşma bitti saymaz');
+});
+
+import { speakableIngredient } from '../js/tr.js';
+test('etken madde kısaltmaları sesli okunacak hale gelir', () => {
+  assert.equal(speakableIngredient('nebivolol hcl'), 'nebivolol hidroklorür');
+  assert.equal(speakableIngredient('dekstrometorfan HBr + guaifenesin'), 'dekstrometorfan hidrobromür ve guaifenesin');
+  assert.equal(speakableIngredient('amlodipin besilat'), 'amlodipin besilat');
+});

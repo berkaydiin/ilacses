@@ -2,7 +2,7 @@
 // Tarama sonucunu değerlendirip ne söyleneceğine burada karar verilir.
 // Bu dosya tarayıcıya bağımlı değildir; Node'da test edilebilir.
 
-import { expiryText, spanText, durationText, clockText, slotName, speakableName, displayName, AYLAR } from './tr.js';
+import { expiryText, spanText, durationText, clockText, slotName, speakableName, speakableIngredient, displayName, AYLAR } from './tr.js';
 
 const KEY = 'ilacses.dolap.v1';
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -450,10 +450,10 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
     if (clashes.length) {
       flags.sameIngredient = true; bump('warning');
       const names = clashes.map((m) => m.nickname || speakableName(m.name)).join(' ve ');
-      ingredientSentence = `Dikkat. Bu ilaç, dolabındaki ${names} ile aynı etken maddeyi içeriyor: ${ingredient}. İkisini birlikte kullanmadan önce eczacına ya da doktoruna sor.`;
+      ingredientSentence = `Dikkat. Bu ilaç, dolabındaki ${names} ile aynı etken maddeyi içeriyor: ${speakableIngredient(ingredient)}. İkisini birlikte kullanmadan önce eczacına ya da doktoruna sor.`;
       facts.push({ label: 'Aynı etken madde', value: clashes.map((m) => m.nickname || displayName(m.name)).join(', '), tone: 'warning' });
     } else {
-      ingredientSentence = `Etken madde: ${ingredient}.`;
+      ingredientSentence = `Etken madde: ${speakableIngredient(ingredient)}.`;
     }
   }
 

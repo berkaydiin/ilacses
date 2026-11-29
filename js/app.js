@@ -5,11 +5,11 @@ import { Scanner } from './scanner.js';
 import { Cabinet, evaluateScan, boxKey, planSpeech, adherenceText } from './cabinet.js';
 import { shareOrDownloadIcs, googleCalendarLinks, resultShareText, shareText } from './reminders.js';
 import { addScan, listScans, clearScans } from './history.js';
-import { parseGs1 } from './gs1.js';
+import { parseGs1, toGtin14, isValidGtin } from './gs1.js';
 import * as db from './db.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.6.0';
+export const VERSION = '1.7.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
@@ -28,6 +28,11 @@ const scanner = new Scanner({
   video: $('#video'), overlay: $('#overlay'), speaker, sound, settings,
   onResult: (p) => showResult(p),
   onState: () => {},
+  onIdle: () => {
+    scanner.stop();
+    speaker.say('İki dakikadır kod görmedim. Pil bitmesin diye kamerayı kapattım. Yeniden okutmak için büyük düğmeye bas.', 'high');
+    location.hash = '#/';
+  },
 });
 
 function applySettings() {
@@ -164,6 +169,7 @@ async function startScan({ auto = false } = {}) {
   if (!auto) scanner.resetCooldown();
   show('scan');
   if (location.hash !== '#/tara') history.replaceState(null, '', '#/tara');
+  setCamHelp(null);
   $('#guide-text').textContent = 'Kamera açılıyor';
   try {
     if (!scanner.running) await scanner.start();
@@ -180,9 +186,45 @@ async function startScan({ auto = false } = {}) {
   } catch (err) {
     const msg = cameraError(err);
     $('#guide-text').textContent = msg;
-    speaker.say(msg, 'high');
+    setCamHelp(err);
+    speaker.say(`${msg} ${$('#cam-help-steps').textContent ? 'Ekranda adımlar var. ' : ''}Kamera olmadan da kutunun fotoğrafını seçebilirsin.`, 'high');
   }
 }
+
+// Kamera izni verilmediyse ne yapılacağını telefona göre anlat
+function camHelpSteps(err) {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (err?.name !== 'NotAllowedError' && err?.name !== 'SecurityError') return [];
+  if (ios) return [
+    'Ayarlar uygulamasını aç, aşağı kaydırıp Safari\'ye gir.',
+    '"Kamera" satırına dokun ve "İzin Ver" ya da "Sor" seç.',
+    'Bu sayfaya dön ve "Tekrar dene"ye bas.',
+  ];
+  if (/Android/.test(ua)) return [
+    'Adres çubuğunun solundaki simgeye (kilit ya da ayar simgesi) dokun.',
+    '"İzinler" ya da "Site ayarları"na gir, "Kamera"yı aç.',
+    'Bu sayfaya dön ve "Tekrar dene"ye bas.',
+  ];
+  return [
+    'Adres çubuğundaki kilit simgesine tıkla.',
+    'Kamera iznini "İzin ver" yap.',
+    '"Tekrar dene"ye bas.',
+  ];
+}
+function setCamHelp(err) {
+  const box = $('#cam-help');
+  $('#view-scan').classList.toggle('has-help', !!err);
+  box.hidden = !err;
+  $('#btn-stop').textContent = err ? 'Ana sayfaya dön' : 'Taramayı durdur';
+  $('#btn-stop').className = `btn btn--xl ${err ? 'btn--secondary' : 'btn--primary'}`;
+  if (!err) return;
+  $('#cam-help-msg').textContent = cameraError(err);
+  $('#cam-help-steps').replaceChildren(...camHelpSteps(err).map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  $('#cam-help-steps').hidden = !$('#cam-help-steps').children.length;
+  setTimeout(() => $('#cam-help-h').focus?.(), 50);
+}
+$('#btn-cam-retry').addEventListener('click', () => startScan());
 
 function cameraError(err) {
   switch (err?.name) {
@@ -195,7 +237,7 @@ function cameraError(err) {
 }
 
 $('#btn-scan').addEventListener('click', () => { location.hash = '#/tara'; });
-$('#btn-stop').addEventListener('click', () => { scanner.stop(); speaker.say('Tarama durdu.', 'high'); location.hash = '#/'; });
+$('#btn-stop').addEventListener('click', () => { const wasRunning = scanner.running; scanner.stop(); if (wasRunning) speaker.say('Tarama durdu.', 'high'); location.hash = '#/'; });
 $('#btn-repeat-guide').addEventListener('click', () => speaker.repeat());
 $('#btn-torch').addEventListener('click', async () => {
   const on = !scanner.torchOn;
@@ -209,7 +251,7 @@ $('#btn-torch').addEventListener('click', async () => {
 new MutationObserver(() => { if (currentView === 'scan') $('#guide-text').textContent = $('#status').textContent; })
   .observe($('#status'), { childList: true, characterData: true, subtree: true });
 
-$('#file-photo').addEventListener('change', async (e) => {
+async function onPhoto(e) {
   const f = e.target.files?.[0];
   e.target.value = '';
   if (!f) return;
@@ -220,20 +262,23 @@ $('#file-photo').addEventListener('change', async (e) => {
     .sort((a, b) => (a.kind === 'gs1' ? -1 : 1) - (b.kind === 'gs1' ? -1 : 1))[0];
   if (!parsed) { speaker.say('Bu fotoğrafta karekod bulamadım. Kodu yakından ve net çekmeyi dene.', 'high'); toast('Fotoğrafta karekod bulunamadı'); return; }
   showResult(parsed);
-});
+}
+$('#file-photo').addEventListener('change', onPhoto);
+$('#file-photo-2').addEventListener('change', onPhoto);
 
 // ---------- sonuç ----------
 let lastScan = null;
 let undoTimer = null;
 
-async function showResult(parsed) {
+async function showResult(parsed, { fromHistory = false } = {}) {
   // İlk açılışta liste hâlâ yazılıyorsa birkaç saniye bekle; yoksa ilaç "listede yok" sanılır
   await Promise.race([bundleReady, new Promise((r) => setTimeout(r, 8000))]);
   const product = await db.lookup(parsed.gtin);
   const ev = evaluateScan(parsed, product, cabinet, new Date());
   if (ev.med) cabinet.addBox(parsed.gtin, parsed);
   lastScan = { parsed, product, ev };
-  addScan({ raw: parsed.raw, gtin: parsed.gtin, title: ev.title, level: ev.level, expiry: parsed.expiry?.iso });
+  // Geçmişten açılan kayıt yeni bir okutma değildir
+  if (!fromHistory) addScan({ raw: parsed.raw, gtin: parsed.gtin, title: ev.title, level: ev.level, expiry: parsed.expiry?.iso });
 
   if (ev.level === 'danger') sound.danger(); else if (ev.level === 'warning') sound.warning(); else sound.success();
 
@@ -282,13 +327,16 @@ async function showResult(parsed) {
       speaker.onend = null;
       setTimeout(() => { if (currentView === 'result') { history.replaceState(null, '', '#/tara'); startScan({ auto: true }); } }, 1800);
     };
-  } else if (settings.voiceCommands && SR) {
+  } else if (settings.voiceCommands && SR && settings.mode !== 'ekranokuyucu') {
     speaker.onend = () => { speaker.onend = null; listenCommands(); };
   }
 }
 
 $('#btn-again').addEventListener('click', () => { speaker.onend = null; history.replaceState(null, '', '#/tara'); startScan(); });
 $('#btn-say-again').addEventListener('click', () => { if (lastScan) speaker.say(lastScan.ev.speech, 'high'); });
+// Tarih ve uyarıları kaçıran biri için aynı metin daha yavaş
+const sayslow = () => { if (lastScan) speaker.say(lastScan.ev.speech, 'high', { rate: Math.max(0.55, (settings.rate || 1) * 0.72) }); };
+$('#btn-say-slow').addEventListener('click', sayslow);
 $('#btn-taken').addEventListener('click', () => {
   if (!lastScan?.ev.med) return;
   const { parsed, ev } = lastScan;
@@ -299,6 +347,13 @@ $('#btn-taken').addEventListener('click', () => {
   if (st?.doubleDose) msg += ' Dikkat, bu ilacı kısa süre önce de almıştın.';
   speaker.say(msg, 'high');
   toast(`Alındı olarak kaydedildi (${clockText(new Date()).replace('saat ', '')})`);
+  // Ekrandaki "doz zamanı / alınmadı" bilgisi artık yanlış: güncelle, geri alınırsa eskisine dön
+  const banner = $('#result-banner');
+  const dozDd = [...document.querySelectorAll('#result-facts dt')].find((dt) => dt.textContent === 'Doz')?.nextElementSibling;
+  lastScan.before = { banner: banner.textContent, cls: banner.className, doz: dozDd?.textContent, dozCls: dozDd?.className };
+  banner.textContent = `Alındı olarak kaydedildi, ${clockText(new Date())}.`;
+  banner.className = st?.doubleDose ? 'banner is-warning' : 'banner is-ok';
+  if (dozDd) { dozDd.textContent = `alındı, ${clockText(new Date()).replace('saat ', '')}`; dozDd.className = ''; }
   $('#btn-taken').hidden = true;
   $('#btn-undo').hidden = false;
   clearTimeout(undoTimer);
@@ -307,6 +362,12 @@ $('#btn-taken').addEventListener('click', () => {
 $('#btn-undo').addEventListener('click', () => {
   if (lastScan && cabinet.undoLastDose(lastScan.parsed.gtin)) {
     speaker.say('Son kaydı sildim.', 'high');
+    const b = lastScan.before;
+    if (b) {
+      $('#result-banner').textContent = b.banner; $('#result-banner').className = b.cls;
+      const dozDd = [...document.querySelectorAll('#result-facts dt')].find((dt) => dt.textContent === 'Doz')?.nextElementSibling;
+      if (dozDd) { dozDd.textContent = b.doz; dozDd.className = b.dozCls; }
+    }
     $('#btn-undo').hidden = true; $('#btn-taken').hidden = false;
   }
 });
@@ -346,7 +407,20 @@ async function runSearch() {
   const status = $('#search-status'), list = $('#search-results');
   if (q.length < 2) { list.replaceChildren(); status.textContent = q ? 'En az iki harf yaz.' : ''; return; }
   status.textContent = 'Aranıyor';
-  const res = await db.search(q, 30);
+  let res;
+  const digits = q.replace(/\s+/g, '');
+  if (/^\d{8,14}$/.test(digits)) {
+    // Kutunun üstündeki barkod numarası yazıldıysa doğrudan o ilacı bul
+    const g = toGtin14(digits);
+    const p = g && isValidGtin(g) ? await db.lookup(g) : null;
+    res = p ? [p] : [];
+    if (seq !== searchSeq) return;
+    if (!p) {
+      list.replaceChildren();
+      status.textContent = g && isValidGtin(g) ? 'Bu barkod numarası listede yok.' : 'Bu barkod numarası geçerli değil. Rakamları kontrol et.';
+      return;
+    }
+  } else res = await db.search(q, 30);
   if (seq !== searchSeq) return;
   status.textContent = res.length ? `${res.length === 30 ? '30 ya da daha fazla' : res.length} sonuç. Eklemek istediğine dokun.` : 'Sonuç yok. Adı farklı yazmayı ya da etken maddeyle aramayı dene.';
   list.replaceChildren(...res.map((p) => {
@@ -378,7 +452,7 @@ function renderHistory() {
       Object.assign(document.createElement('span'), { className: 'res__name', textContent: x.title }),
       Object.assign(document.createElement('span'), { className: 'res__sub', textContent: `Okutulma: ${when}${x.level === 'danger' ? ' · uyarı vardı' : ''}` }),
     );
-    b.addEventListener('click', () => { const p = parseGs1(x.raw); if (p.ok) showResult(p); });
+    b.addEventListener('click', () => { const p = parseGs1(x.raw); if (p.ok) showResult(p, { fromHistory: true }); });
     li.append(b);
     return li;
   }));
@@ -604,6 +678,7 @@ const SETTING_BOXES = [['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-hap
 let rec = null;
 const COMMANDS = [
   { re: /\bald[ıi]m\b|\baldım\b|kaydet/, btn: '#btn-taken', again: true },
+  { re: /yavaş/, run: () => sayslow(), again: true },
   { re: /tekrar|bir daha|anlamad/, run: () => lastScan && speaker.say(lastScan.ev.speech, 'high'), again: true },
   { re: /\byeni\b|okut|tara|başka/, btn: '#btn-again' },
   { re: /bitti/, btn: '#btn-box-done', again: true },
@@ -617,7 +692,7 @@ function stopListening() {
   if (ind) ind.hidden = true;
 }
 function listenCommands() {
-  if (!SR || !settings.voiceCommands || currentView !== 'result') return;
+  if (!SR || !settings.voiceCommands || settings.mode === 'ekranokuyucu' || currentView !== 'result') return;
   stopListening();
   rec = new SR();
   rec.lang = 'tr-TR'; rec.interimResults = false; rec.maxAlternatives = 3; rec.continuous = false;
@@ -662,6 +737,8 @@ async function renderSettings() {
   $('#s-rate').value = settings.rate; $('#s-rate-out').textContent = settings.rate.toFixed(1);
   for (const [id, key] of SETTING_BOXES) $('#' + id).checked = !!settings[key];
   $('#s-voice-row').hidden = !SR;
+  $('#s-voice-note').hidden = !SR || settings.mode !== 'ekranokuyucu';
+  $('#btn-restore-db').hidden = !db.bundleDisabled();
   $('#voice-info').textContent = !speaker.supported ? 'Bu tarayıcı konuşamıyor. Ekran okuyucu seçeneğini kullan.'
     : speaker.hasTurkishVoice ? `Ses: ${speaker.voice.name}` : 'Telefonda Türkçe ses bulunamadı. Telefonun ayarlarından "Metin okuma" (TTS) için Türkçe ses paketi indir.';
   const n = await db.count();
@@ -687,7 +764,11 @@ function renderDiag() {
   ].join('\n');
 }
 
-document.querySelectorAll('input[name="s-mode"]').forEach((r) => r.addEventListener('change', () => { settings.mode = r.value; saveSettings(); speaker.say(r.value === 'ses' ? 'Bundan sonra ben konuşacağım.' : 'Bundan sonra ekran okuyucun okuyacak.', 'high'); }));
+document.querySelectorAll('input[name="s-mode"]').forEach((r) => r.addEventListener('change', () => {
+  settings.mode = r.value; saveSettings();
+  $('#s-voice-note').hidden = !SR || settings.mode !== 'ekranokuyucu';
+  speaker.say(r.value === 'ses' ? 'Bundan sonra ben konuşacağım.' : 'Bundan sonra ekran okuyucun okuyacak.', 'high');
+}));
 document.querySelectorAll('input[name="s-theme"]').forEach((r) => r.addEventListener('change', () => { settings.theme = r.value; saveSettings(); }));
 document.querySelectorAll('input[name="s-size"]').forEach((r) => r.addEventListener('change', () => { settings.textScale = +r.value; saveSettings(); }));
 $('#s-rate').addEventListener('input', (e) => { settings.rate = +e.target.value; $('#s-rate-out').textContent = settings.rate.toFixed(1); saveSettings(); });
@@ -722,8 +803,18 @@ $('#btn-demo-db').addEventListener('click', async () => {
 });
 $('#btn-clear-db').addEventListener('click', async () => {
   if (!confirm('Yüklü ilaç listesi silinsin mi? Dolabın etkilenmez.')) return;
-  await db.clearProducts(); renderSettings();
-  speaker.say('İlaç listesini sildim.', 'high');
+  await db.clearProducts(); db.setBundleEnabled(false); renderSettings();
+  speaker.say('İlaç listesini sildim. Uygulamayla gelen listeyi istersen geri yükleyebilirsin.', 'high');
+});
+$('#btn-restore-db').addEventListener('click', async () => {
+  db.setBundleEnabled(true);
+  const st = $('#db-status');
+  st.textContent = 'Liste yükleniyor';
+  await db.clearProducts();
+  const n = await db.ensureBundled((d, t) => { st.textContent = `Liste yükleniyor: ${Math.round(100 * d / t)}%`; });
+  st.textContent = n ? `${n.toLocaleString('tr-TR')} ilaç yüklendi.` : 'Liste yüklenemedi. İnternet bağlantını kontrol et.';
+  speaker.say(st.textContent, 'high');
+  renderSettings();
 });
 $('#btn-export').addEventListener('click', () => {
   const blob = new Blob([cabinet.exportJson()], { type: 'application/json' });
@@ -739,8 +830,8 @@ $('#file-backup').addEventListener('change', async (e) => {
 });
 $('#btn-reset').addEventListener('click', async () => {
   if (!confirm('Dolap, doz kayıtları, ilaç listesi ve ayarlar silinsin mi? Bu geri alınamaz.')) return;
-  cabinet.clear(); await db.clearProducts();
-  try { localStorage.removeItem(SETTINGS_KEY); } catch { /* yok */ }
+  cabinet.clear(); clearScans(); await db.clearProducts(); db.setBundleEnabled(true);
+  try { localStorage.removeItem(SETTINGS_KEY); sessionStorage.clear(); } catch { /* yok */ }
   location.hash = '#/'; location.reload();
 });
 
@@ -760,25 +851,15 @@ function firstRun() {
 
 // ---------- servis çalışanı (çevrimdışı) ----------
 if ('serviceWorker' in navigator && isSecureContext) {
+  // Sayfa açıkken yeni sürüm gelirse (ilk kurulum değil) haber ver; tarama sırasında yenileme yapılmaz
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    $('#update-bar').hidden = false;
+  });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-
-// Test ve otomasyon için küçük bir kapı
-globalThis.ilacses = { scanner, cabinet, speaker, db, showResult, settings, VERSION, listenCommands, get view() { return currentView; } };
-
-route();
-firstRun();
-let wasScanning = false;
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    wasScanning = scanner.running && currentView === 'scan';
-    if (scanner.running) scanner.stop();
-    speaker.stop();
-  } else if (wasScanning && currentView === 'scan') {
-    wasScanning = false;
-    startScan({ auto: true });
-  }
-});
+$('#btn-update').addEventListener('click', () => location.reload());
 
 const bundleReady = db.ensureBundled((done, total) => {
   const hint = $('#db-hint');
@@ -791,3 +872,23 @@ const bundleReady = db.ensureBundled((done, total) => {
   if (currentView === 'home') renderHome();
   if (n && currentView === 'settings') renderSettings();
 });
+
+// Test ve otomasyon için küçük bir kapı
+globalThis.ilacses = { scanner, cabinet, speaker, db, showResult, settings, VERSION, listenCommands, get view() { return currentView; } };
+
+route();
+firstRun();
+let wasScanning = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    wasScanning = (scanner.running || !!scanner._starting) && currentView === 'scan';
+    if (scanner.running || scanner._starting) scanner.stop();
+    speaker.stop();
+  } else if (wasScanning && currentView === 'scan') {
+    wasScanning = false;
+    startScan({ auto: true });
+  } else if (currentView === 'home') renderHome();
+});
+// Ana sayfa açık kalırsa doz durumu ("Bekliyor" → "Zamanı geldi") kendiliğinden güncellensin
+setInterval(() => { if (currentView === 'home' && !document.hidden) renderHome(); }, 60000);
+

@@ -159,6 +159,7 @@ export async function ensureBundled(onProgress) {
   try {
     let have = null;
     try { have = localStorage.getItem(BUNDLE_KEY); } catch { /* yok */ }
+    if (have === 'kapali') return 0;           // kullanıcı listeyi kendisi sildi
     if (have) {
       try {
         const v = await (await fetch(new URL('../data/ilaclar-surum.json', import.meta.url))).json();
@@ -185,7 +186,10 @@ export async function ensureBundled(onProgress) {
   } catch { return 0; }
 }
 
-export function bundledVersion() { try { return localStorage.getItem(BUNDLE_KEY); } catch { return null; } }
+export function bundledVersion() { try { const v = localStorage.getItem(BUNDLE_KEY); return v === 'kapali' ? null : v; } catch { return null; } }
+/** Kullanıcı listeyi sildiyse uygulama açılışta geri yüklemesin */
+export function setBundleEnabled(on) { try { if (on) localStorage.removeItem(BUNDLE_KEY); else localStorage.setItem(BUNDLE_KEY, 'kapali'); } catch { /* yok */ } }
+export function bundleDisabled() { try { return localStorage.getItem(BUNDLE_KEY) === 'kapali'; } catch { return false; } }
 
 // ---- Adla arama: kutusu elde olmayan ilacı (ör. reçeteden) dolaba eklemek için ----
 const fold = (t) => String(t || '').toLocaleLowerCase('tr-TR')
