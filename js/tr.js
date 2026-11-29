@@ -5,15 +5,21 @@
 export const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
   'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
-// Listelerde ilaç adları çoğunlukla büyük harfle ve uluslararası yazımla geçer: "METFORMIN".
-// Türkçe küçültme bunu "metformın" yapar. Metinde hiç "İ" yoksa I'yı i kabul ederiz;
-// "İ" varsa yazım Türkçe kurallara göredir, o zaman I gerçekten ı'dır.
-const lower = (s, trCase = /[İı]/.test(s)) => (trCase ? s : s.replace(/I/g, 'i')).toLocaleLowerCase('tr-TR');
+// Listelerde ilaç adları büyük harfle ve karışık yazılır: "ECOPIRIN 100 MG ENTERİK KAPLI TABLET".
+// Aynı satırda marka uluslararası yazımla (I = i), Türkçe kelimeler "İ" ile geçebilir.
+// Bu yüzden karar kelime kelime verilir: kelimede "İ" ya da "ı" varsa Türkçe kural,
+// yoksa I harfi i sayılır. Büyük harfle yazılınca ı'sı kaybolan yaygın kelimeler ayrıca düzeltilir.
+const TR_DOTLESS = { KAPLI: 'kaplı', SALIMLI: 'salımlı', DAĞILAN: 'dağılan', AĞIZDA: 'ağızda', 'AĞIZ': 'ağız', SIVI: 'sıvı', 'ŞIRINGA': 'şırınga', KARIŞIM: 'karışım', 'ŞIŞE': 'şişe', DIŞ: 'dış', KULLANIMA: 'kullanıma', AÇILIŞ: 'açılış' };
+const lowerWord = (w) => {
+  if (TR_DOTLESS[w]) return TR_DOTLESS[w];
+  return (/[İı]/.test(w) ? w : w.replace(/I/g, 'i')).toLocaleLowerCase('tr-TR');
+};
+const lower = (s) => String(s).split(/(\s+|[,/()+-])/).map(lowerWord).join('');
 const upper = (s) => s.toLocaleUpperCase('tr-TR');
 
 /** Türkçe kurallarına göre her kelimenin ilk harfini büyütür (i/İ, ı/I doğru). */
-export function titleCaseTr(s, trCase) {
-  return lower(s, trCase).replace(/(^|[\s\-/(])([a-zçğıöşü])/g, (m, p, c) => p + upper(c));
+export function titleCaseTr(s) {
+  return lower(s).replace(/(^|[\s\-/(])([a-zçğıöşü])/g, (m, p, c) => p + upper(c));
 }
 
 // Birimin yalın hali ve "-de/-da" bulunma hali (5 mg/ml -> "her mililitrede 5 miligram")
@@ -97,16 +103,12 @@ export function displayName(raw) {
   if (!raw) return '';
   // Küçük harf içeriyorsa zaten düzenlenmiş (ör. kullanıcının dolaba yazdığı ad): olduğu gibi bırak
   if (/[a-zçğıöşü]/.test(String(raw))) return String(raw).replace(/\s{2,}/g, ' ').trim();
-  const trCase = /[İı]/.test(String(raw));
   let s = upper(String(raw)).replace(/[*#]+/g, ' ').replace(/\((PSI|ITHAL|İTHAL)\)/g, ' ');
   s = s.replace(/(\d)\s?(MCG|MG|ML|GR|IU|G)\b/g, (m, n, u) => `${n} ${u}`);
   for (const [re, w] of WORDS) s = s.replace(re, w);
-  return s.split(/\s+/).filter(Boolean).map((tok) => {
-    if (/^(MCG|MG|ML|GR|G|IU|L)$/.test(tok)) return lower(tok);
-    if (/^(?:\d+|MCG|MG|ML|GR|G|IU|L|DOZ)(?:\/(?:\d+|MCG|MG|ML|GR|G|L|DOZ))+$/.test(tok)) return lower(tok);
-    if (tok === upper(tok) && /[A-ZÇĞİÖŞÜ]/.test(tok)) return titleCaseTr(tok, trCase);
-    return tok;
-  }).join(' ').replace(/\s+,/g, ',');
+  // Marka (ilk kelime) büyük harfle, gerisi küçük: "Ecopirin 100 mg enterik kaplı tablet, 90 adet"
+  const t = lower(s).replace(/\s{2,}/g, ' ').replace(/\s+,/g, ',').trim();
+  return t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1);
 }
 
 /** "Mart 2027" ya da "15 Mart 2027" */

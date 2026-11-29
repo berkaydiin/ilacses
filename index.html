@@ -111,6 +111,7 @@
             <button type="button" class="btn btn--secondary btn--dictate" data-dictate="f-name" hidden>Sesle yaz</button>
           </div>
           <p class="field__help">Kutunun üstünde yazan ad. Listede varsa kendiliğinden gelir.</p>
+          <p id="f-ing" class="field__help" hidden></p>
         </div>
         <div class="field">
           <label for="f-nick">Ne için kullanıyorsun? (isteğe bağlı)</label>
@@ -180,7 +181,7 @@
       <section class="field" aria-labelledby="db-h">
         <h2 id="db-h">İlaç listesi</h2>
         <p id="db-count" class="field__help"></p>
-        <p class="field__help">İlacın adını söyleyebilmem için barkod ve ilaç adı içeren bir liste gerekir. TİTCK'nin sitesinde yayımlanan ilaç listesini (Excel) indirip buradan yükleyebilirsin. Sütunları kendim bulurum.</p>
+        <p class="field__help">Uygulama TİTCK'nin ruhsatlı ilaç listesiyle birlikte gelir. Daha yeni bir liste ya da başka bir Excel/CSV yüklemek istersen buradan yükleyebilirsin; barkod, ilaç adı ve etken madde sütunlarını kendim bulurum.</p>
         <label class="btn btn--secondary file-btn">
           Excel ya da CSV yükle
           <input id="file-db" type="file" accept=".xlsx,.xls,.csv,.json" class="sr-only">
@@ -225,6 +226,8 @@
         <li>Dozun zamanı gelmiş mi, bugün almış mısın.</li>
         <li>Aynı ilacı kısa süre önce aldıysan uyarı.</li>
       </ul>
+      <h2>Aynı etken madde</h2>
+      <p>Farklı markalar aynı etken maddeyi taşıyabilir. Örneğin iki ayrı ağrı kesicinin ikisinde de parasetamol olabilir. Okuttuğun ilaç dolabındaki başka bir ilaçla aynı etken maddeyi içeriyorsa seni uyarırım. Birlikte kullanmadan önce eczacına ya da doktoruna sor.</p>
       <h2>Hatırlatıcı</h2>
       <p>Doz saati girdiğin ilaçlar için Dolabım ekranında "Takvime hatırlatıcı ekle" düğmesi var. Saatler telefonun takvimine her gün tekrarlanan alarm olarak eklenir.</p>
       <h2>Kutu bitince</h2>

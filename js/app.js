@@ -8,7 +8,7 @@ import { parseGs1 } from './gs1.js';
 import * as db from './db.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName } from './tr.js';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, guidance: true, beeps: true, haptics: true, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
@@ -410,7 +410,9 @@ async function renderEdit(gtin) {
   const med = cabinet.get(gtin);
   const fromScan = lastScan?.parsed.gtin === gtin ? lastScan : null;
   const product = fromScan?.product || await db.lookup(gtin);
-  editing = { gtin, parsed: fromScan?.parsed || null };
+  editing = { gtin, parsed: fromScan?.parsed || null, ingredient: product?.ingredient || med?.ingredient || '' };
+  $('#f-ing').textContent = editing.ingredient ? `Etken madde: ${editing.ingredient}` : '';
+  $('#f-ing').hidden = !editing.ingredient;
   $('#edit-h').textContent = med ? 'İlacı düzenle' : 'İlacı dolaba ekle';
   $('#f-name').value = med?.name ? displayName(med.name) : product?.name ? displayName(product.name) : '';
   $('#f-nick').value = med?.nickname || '';
@@ -433,7 +435,7 @@ $('#edit-form').addEventListener('submit', (e) => {
   const times = [...document.querySelectorAll('#f-times .time')]
     .filter((r) => r.querySelector('input[type=checkbox]').checked)
     .map((r) => r.querySelector('input[type=time]').value).filter(Boolean);
-  const med = cabinet.upsertMed({ gtin: editing.gtin, name, nickname: $('#f-nick').value, times, note: $('#f-note').value });
+  const med = cabinet.upsertMed({ gtin: editing.gtin, name, nickname: $('#f-nick').value, times, note: $('#f-note').value, ingredient: editing.ingredient || undefined });
   if (editing.parsed) cabinet.addBox(editing.gtin, editing.parsed);
   location.hash = '#/dolap';
   if (med.times.length) {
@@ -482,7 +484,9 @@ async function renderSettings() {
   $('#voice-info').textContent = !speaker.supported ? 'Bu tarayıcı konuşamıyor. Ekran okuyucu seçeneğini kullan.'
     : speaker.hasTurkishVoice ? `Ses: ${speaker.voice.name}` : 'Telefonda Türkçe ses bulunamadı. Telefonun ayarlarından "Metin okuma" (TTS) için Türkçe ses paketi indir.';
   const n = await db.count();
-  $('#db-count').textContent = n ? `Yüklü listede ${n.toLocaleString('tr-TR')} ilaç var.` : 'Henüz ilaç listesi yüklenmedi.';
+  const bv = db.bundledVersion();
+  const bvText = bv ? ` Uygulamayla gelen liste: TİTCK Ruhsatlı Beşeri Tıbbi Ürünler Listesi, ${new Date(bv).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}.` : '';
+  $('#db-count').textContent = n ? `Yüklü listede ${n.toLocaleString('tr-TR')} ilaç var.${bvText}` : 'Henüz ilaç listesi yüklenmedi.';
   $('#app-version').textContent = VERSION;
   renderDiag();
 }
@@ -578,4 +582,14 @@ globalThis.ilacses = { scanner, cabinet, speaker, db, showResult, settings, VERS
 
 route();
 firstRun();
-db.ensureBundled().then((n) => { if (n && currentView === 'home') renderHome(); });
+db.ensureBundled((done, total) => {
+  const hint = $('#db-hint');
+  if (currentView === 'home') { hint.hidden = false; hint.textContent = `İlaç listesi hazırlanıyor: ${Math.round(100 * done / total)}%`; }
+}).then(async (n) => {
+  // Dolaptaki eski kayıtlara listeden etken madde ekle (aynı etken madde uyarısı için)
+  for (const m of cabinet.meds) {
+    if (!m.ingredient) { const p = await db.lookup(m.gtin); if (p?.ingredient) cabinet.setIngredient(m.gtin, p.ingredient); }
+  }
+  if (currentView === 'home') renderHome();
+  if (n && currentView === 'settings') renderSettings();
+});

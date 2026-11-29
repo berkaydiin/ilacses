@@ -33,12 +33,55 @@ const boxEnd = (b) => new Date(b.expiry.year, b.expiry.month - 1, b.expiry.day, 
  * İlaç adından kutudaki adet: "PAROL 500 MG 20 TB" -> 20, "Parasetamol 500 mg 20 tablet" -> 20.
  * Sıvı ve krem gibi sayılamayan ürünlerde null döner (stok tahmini yapılmaz).
  */
+const COUNTABLE = 'F\\.?\\s?TB|FTB|FİLM\\s*(?:KAPLI\\s*)?(?:TB|TABLET)|EFF\\.?\\s?TB|EFERVESAN\\s*TABLET|TABLET|TBL|TAB|TB|KAPSÜL|KAPSUL|KAPS|KAP|KPS|DRAJE|SAŞE|SASE|FİTİL|FITIL|SUPP?|PASTİL|PASTIL|AMPUL|AMP';
+const RE_TAIL = new RegExp(`[,(]\\s*(\\d{1,3})\\s*(?:ADET|${COUNTABLE})\\b`);
+const RE_FORM = new RegExp(`(?:${COUNTABLE})\\b`);
+const RE_INLINE = new RegExp(`(\\d{1,3})\\s*(?:ADET\\s*)?(?:${COUNTABLE})\\b`);
+
 export function packCount(name) {
   const s = String(name || '').toLocaleUpperCase('tr-TR');
-  const m = s.match(/(\d{1,3})\s*(?:ADET\s*)?(?:F\.?\s?TB|FTB|FİLM\s*(?:KAPLI\s*)?(?:TB|TABLET)|EFF\.?\s?TB|TABLET|TBL|TAB|TB|KAPSÜL|KAPSUL|KAPS|KAP|KPS|DRAJE|SAŞE|SASE|FİTİL|FITIL|SUPP?|PASTİL|PASTIL|AMPUL|AMP)\b/);
+  if (!RE_FORM.test(s)) return null;                 // şurup, krem, solüsyon: sayılamaz
+  const m = s.match(RE_TAIL) || s.match(RE_INLINE);
   if (!m) return null;
   const n = +m[1];
   return n >= 1 && n <= 500 ? n : null;
+}
+
+// ---- Etken madde karşılaştırma ----
+// Listelerde aynı madde farklı yazılabiliyor: "dekzametazon" / "dexamethasone", "parasetamol" / "paracetamol".
+// Her iki tarafı aynı kaba yazıma çevirip tuz adlarını (hidroklorür, besilat...) atıyoruz.
+const SALT_WORDS = (('hcl hidroklorur hidroklorid hydrochloride hidrobromur hydrobromide sodyum sodium disodyum potasyum potassium dipotasyum ' +
+  'kalsiyum calcium magnezyum magnesium mesilat mesylate besilat besylate maleat maleate tartarat tartrate fumarat fumarate hemifumarat ' +
+  'suksinat succinate sitrat citrate asetat acetate fosfat phosphate sulfat sulphate sulfate bromur bromide klorur chloride nitrat nitrate ' +
+  'monohidrat monohydrate dihidrat dihydrate trihidrat trihydrate hemihidrat seskihidrat anhidr anhidrus anhydrous tuzu olarak baz base esdeger ' +
+  'trometamol lizin arjinin').split(' '));
+
+function canon(w) {
+  let s = w.toLocaleLowerCase('tr-TR')
+    .replace(/ı/g, 'i').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/[âà]/g, 'a').replace(/î/g, 'i')
+    .replace(/[^a-z]/g, '');
+  s = s.replace(/ph/g, 'f').replace(/th/g, 't').replace(/x/g, 'ks').replace(/qu/g, 'kv')
+    .replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/z/g, 's').replace(/y/g, 'i').replace(/w/g, 'v');
+  if (s.length > 4) s = s.replace(/e$/, '');
+  return s.replace(/(.)\1+/g, '$1');
+}
+
+// Tuz adları da aynı kaba yazıma çevrilerek karşılaştırılır ("hcl" -> "hkl")
+const SALTS = new Set(SALT_WORDS.map(canon));
+
+/** "Linagliptin, Metformin hidroklorür" -> Set{"linagliptin", "metformin"} */
+export function ingredientKeys(text) {
+  const keys = new Set();
+  for (const part of String(text || '').split(/,|\+|\/|;|\s+ve\s+|\s+and\s+/i)) {
+    const words = part.split(/\s+/).map(canon).filter((w) => w.length >= 3 && !SALTS.has(w));
+    if (words.length) keys.add(words.join(' '));
+  }
+  return keys;
+}
+
+export function sharedIngredients(a, b) {
+  const kb = ingredientKeys(b);
+  return [...ingredientKeys(a)].filter((k) => kb.has(k));
 }
 
 const toMin = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return h * 60 + (m || 0); };
@@ -69,16 +112,24 @@ export class Cabinet {
   get isEmpty() { return Object.keys(this.state.meds).length === 0; }
   get(gtin) { return this.state.meds[gtin] || null; }
 
-  upsertMed({ gtin, name, nickname = '', times = [], note = '' }) {
+  upsertMed({ gtin, name, nickname = '', times = [], note = '', ingredient }) {
     const now = Date.now();
     const prev = this.state.meds[gtin];
     this.state.meds[gtin] = {
       gtin, name: name || prev?.name || '', nickname: nickname.trim(), note: note.trim(),
+      ingredient: ingredient ?? prev?.ingredient ?? '',
       times: [...new Set(times)].filter((t) => /^\d{1,2}:\d{2}$/.test(t)).sort((a, b) => toMin(a) - toMin(b)),
       boxes: prev?.boxes || {}, createdAt: prev?.createdAt || now, updatedAt: now,
     };
     this.save();
     return this.state.meds[gtin];
+  }
+
+  /** Eski kayıtlara listeden etken madde eklemek için */
+  setIngredient(gtin, ingredient) {
+    const med = this.state.meds[gtin];
+    if (med && ingredient && med.ingredient !== ingredient) { med.ingredient = ingredient; this.save(); return true; }
+    return false;
   }
 
   removeMed(gtin) {
@@ -258,7 +309,7 @@ const medLabel = (med, product) => med?.nickname || '';
 export function evaluateScan(parsed, product, cabinet, now = new Date()) {
   const med = cabinet.get(parsed.gtin);
   const rawName = med?.name || product?.name || '';
-  const flags = { expired: false, nearExpiry: false, notInCabinet: false, unknownName: !rawName, doubleDose: false, doseDue: false, useOtherFirst: false, runningLow: false, lowConfidence: parsed.confidence === 'low' };
+  const flags = { expired: false, nearExpiry: false, notInCabinet: false, unknownName: !rawName, doubleDose: false, doseDue: false, useOtherFirst: false, runningLow: false, sameIngredient: false, lowConfidence: parsed.confidence === 'low' };
   const speech = [];
   const facts = [];
   let level = 'ok';
@@ -302,6 +353,22 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
   if (!cabinet.isEmpty && !med) {
     flags.notInCabinet = true; bump('warning');
     cabinetSentence = 'Bu ilaç dolabında kayıtlı değil. Senin ilaçlarından biri olmayabilir.';
+  }
+
+  // 3b) Etken madde: dolapta aynı etken maddeli başka bir ilaç var mı? (aynı ilacı iki kez alma riski)
+  const ingredient = product?.ingredient || med?.ingredient || '';
+  let ingredientSentence = '';
+  if (ingredient) {
+    facts.push({ label: 'Etken madde', value: ingredient, tone: 'ok' });
+    const clashes = cabinet.meds.filter((m) => m.gtin !== parsed.gtin && m.ingredient && sharedIngredients(ingredient, m.ingredient).length);
+    if (clashes.length) {
+      flags.sameIngredient = true; bump('warning');
+      const names = clashes.map((m) => m.nickname || speakableName(m.name)).join(' ve ');
+      ingredientSentence = `Dikkat. Bu ilaç, dolabındaki ${names} ile aynı etken maddeyi içeriyor: ${ingredient}. İkisini birlikte kullanmadan önce eczacına ya da doktoruna sor.`;
+      facts.push({ label: 'Aynı etken madde', value: clashes.map((m) => m.nickname || displayName(m.name)).join(', '), tone: 'warning' });
+    } else {
+      ingredientSentence = `Etken madde: ${ingredient}.`;
+    }
   }
 
   // 4) Doz, kutu sırası, stok
@@ -369,6 +436,7 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
   if (flags.expired) speech.push(expirySentence);
   if (flags.doubleDose) speech.push(doseSentence);
   speech.push(nameSentence);
+  if (ingredientSentence) speech.push(ingredientSentence);
   if (cabinetSentence) speech.push(cabinetSentence);
   if (!flags.expired && expirySentence) speech.push(expirySentence);
   if (!flags.doubleDose && doseSentence) speech.push(doseSentence);

@@ -59,13 +59,13 @@ const norm = (s) => String(s ?? '').toLocaleUpperCase('tr-TR')
  */
 export function rowsToProducts(rows, source = 'içe aktarma') {
   const isCode = (v) => /^\d{8,14}$/.test(String(v ?? '').replace(/\s/g, '').replace(/\.0$/, ''));
-  let headerRow = -1, codeCol = -1, nameCol = -1;
+  let headerRow = -1, codeCol = -1, nameCol = -1, ingCol = -1;
   for (let r = 0; r < Math.min(rows.length, 30); r++) {
     const row = rows[r] || [];
     const cells = row.map(norm);
     const c = cells.findIndex((x) => /BARKOD|GTIN|BARCODE/.test(x));
     const n = cells.findIndex((x, i) => i !== c && /(ILAC|URUN|PREPARAT|ITEM|PRODUCT).*(ADI?\b|ISIM|NAME)|^ADI?$|^ILAC$|^URUN$|^ISIM$/.test(x));
-    if (c >= 0 && n >= 0) { headerRow = r; codeCol = c; nameCol = n; break; }
+    if (c >= 0 && n >= 0) { headerRow = r; codeCol = c; nameCol = n; ingCol = cells.findIndex((x) => /ETKIN MADDE|ETKEN MADDE|ACTIVE/.test(x)); break; }
   }
   if (headerRow < 0) {
     const sample = rows.slice(0, 200);
@@ -96,9 +96,10 @@ export function rowsToProducts(rows, source = 'içe aktarma') {
     if (!isCode(code) || !name) { skipped++; continue; }
     const gtin = toGtin14(code);
     if (!isValidGtin(gtin)) { skipped++; continue; }
-    if (!out.has(gtin)) out.set(gtin, { gtin, name, source });
+    const ingredient = ingCol >= 0 ? String(row[ingCol] ?? '').trim() : '';
+    if (!out.has(gtin)) out.set(gtin, { gtin, name, ingredient, source });
   }
-  return { products: [...out.values()], skipped, columns: { codeCol, nameCol, headerRow } };
+  return { products: [...out.values()], skipped, columns: { codeCol, nameCol, ingCol, headerRow } };
 }
 
 let xlsxLoading = null;
@@ -148,17 +149,33 @@ export async function loadDemo() {
 }
 
 /**
- * Uygulamayla birlikte gelen liste (data/ilaclar.json) varsa ilk açılışta yüklenir.
- * Bu dosya tools/build_db.py ile TİTCK Excel listesinden üretilir. Yoksa sessizce geçilir.
+ * Uygulamayla birlikte gelen liste (data/ilaclar.json) ilk açılışta, sonra da liste sürümü
+ * değiştiğinde IndexedDB'ye yazılır. Dosya tools/build_db.py ile TİTCK listesinden üretilir.
+ * onProgress(yazılan, toplam) ile ilerleme bildirilir.
  */
-export async function ensureBundled() {
+const BUNDLE_KEY = 'ilacses.paketListe';
+export async function ensureBundled(onProgress) {
   try {
-    if ((await count()) > 0) return 0;
+    let have = null;
+    try { have = localStorage.getItem(BUNDLE_KEY); } catch { /* yok */ }
     const r = await fetch(new URL('../data/ilaclar.json', import.meta.url));
     if (!r.ok) return 0;
     const j = await r.json();
-    const list = (Array.isArray(j) ? j : j.products).map((p) => ({ gtin: p.gtin, name: p.name, source: j.source || 'paket' }));
-    await putMany(list);
+    const version = j.version || j.built || '';
+    if (version && have === version && (await count()) > 0) return 0;
+    const src = j.source || 'paket';
+    const list = j.rows
+      ? j.rows.map(([gtin, name, ingredient]) => ({ gtin, name, ingredient: ingredient || '', source: src }))
+      : (Array.isArray(j) ? j : j.products || []).map((p) => ({ gtin: p.gtin, name: p.name, ingredient: p.ingredient || '', source: src }));
+    if (!list.length) return 0;
+    const chunk = 4000;
+    for (let i = 0; i < list.length; i += chunk) {
+      await putMany(list.slice(i, i + chunk));
+      onProgress?.(Math.min(list.length, i + chunk), list.length);
+    }
+    try { localStorage.setItem(BUNDLE_KEY, version); } catch { /* yok */ }
     return list.length;
   } catch { return 0; }
 }
+
+export function bundledVersion() { try { return localStorage.getItem(BUNDLE_KEY); } catch { return null; } }

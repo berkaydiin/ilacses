@@ -81,8 +81,8 @@ test('ekran adı', () => {
   assert.equal(displayName('PAROL 500 MG 20 TB'), 'Parol 500 mg 20 tablet');
   assert.equal(displayName('METFORMIN 1000 MG 60 FTB'), 'Metformin 1000 mg 60 film tablet');
   assert.equal(displayName('IBUPROFEN 100 MG/5 ML 150 ML SURUP'), 'İbuprofen 100 mg/5 ml 150 ml şurup');
-  assert.equal(displayName('DIAZEPAM DESITIN 10MG REKTAL TUP (PSI)'), 'Diazepam Desitin 10 mg Rektal tüp');
-  assert.equal(displayName('İSTANBUL ILAC'), 'İstanbul Ilac');
+  assert.equal(displayName('DIAZEPAM DESITIN 10MG REKTAL TUP (PSI)'), 'Diazepam desitin 10 mg rektal tüp');
+  assert.equal(displayName('ECOPIRIN 100 MG ENTERİK KAPLI TABLET, 90 ADET'), 'Ecopirin 100 mg enterik kaplı tablet, 90 adet');
   assert.equal(displayName(displayName('PAROL 500 MG 20 TB')), 'Parol 500 mg 20 tablet');
 });
 
@@ -236,4 +236,30 @@ test('takvim dosyası: her doz saati için günlük tekrarlanan alarm', () => {
   for (const line of ics.split('\r\n')) assert.ok(new TextEncoder().encode(line).length <= 75, line);
   const links = googleCalendarLinks(med, NOW);
   assert.equal(links.length, 2); assert.match(links[0].url, /recur=RRULE%3AFREQ%3DDAILY/);
+});
+
+import { sharedIngredients, ingredientKeys } from '../js/cabinet.js';
+test('etken madde eşleştirme: yazım farkları ve tuz adları', () => {
+  assert.deepEqual(sharedIngredients('dekzametazon', 'dexamethasone'), ['deksametason']);
+  assert.deepEqual(sharedIngredients('paracetamol', 'parasetamol'), ['parasetamol']);
+  assert.deepEqual(sharedIngredients('metformin hcl', 'Linagliptin, Metformin hidroklorür'), ['metformin']);
+  assert.deepEqual(sharedIngredients('amlodipin besilat', 'valsartan'), []);
+  assert.deepEqual([...ingredientKeys('Linagliptin, Metformin hidroklorür')], ['linagliptin', 'metformin']);
+});
+
+test('tarama: dolapta aynı etken maddeli başka ilaç varsa uyarı', () => {
+  const c = new Cabinet(memStore());
+  const G2 = '0200000000002' + gtinCheckDigit('0200000000002');
+  c.upsertMed({ gtin: G2, name: 'PAROL 500 MG 20 TB', nickname: 'Baş ağrısı ilacım', ingredient: 'parasetamol' });
+  const ev = evaluateScan(parseGs1(`(01)${G1}(17)281231`, { now: NOW }), { name: 'MINOSET 500 MG 30 TABLET', ingredient: 'paracetamol' }, c, NOW);
+  assert.ok(ev.flags.sameIngredient); assert.equal(ev.level, 'warning');
+  assert.match(ev.speech, /Dikkat\. Bu ilaç, dolabındaki Baş ağrısı ilacım ile aynı etken maddeyi içeriyor: paracetamol\./);
+  const ok = evaluateScan(parseGs1(`(01)${G1}(17)281231`, { now: NOW }), { name: 'X 5 MG 30 TABLET', ingredient: 'amlodipin besilat' }, c, NOW);
+  assert.ok(!ok.flags.sameIngredient); assert.match(ok.speech, /Etken madde: amlodipin besilat\./);
+});
+
+test('gerçek liste adlarında kutu adedi', () => {
+  assert.equal(packCount('TAGLİN 50 MG TABLET, 180 ADET'), 180);
+  assert.equal(packCount('Lernipin 10 mg Film Kaplı Tablet (30 adet)'), 30);
+  assert.equal(packCount('DESRINAL 2.5 MG/5ML 150 ML SURUP'), null);
 });

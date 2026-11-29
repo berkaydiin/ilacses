@@ -10,6 +10,7 @@ Telefonda tarayıcıdan açılır, ana ekrana uygulama gibi eklenebilir. İlk a�
 - Kod okununca ilacın adını ve son kullanma tarihini söyler: "Parol 500 miligram 20 tablet. Son kullanma tarihi Mart 2027. 4 ay var."
 - Tarihi geçmiş kutuda alarm çalar ve bunu her şeyden önce söyler.
 - İlaç dolabı: kullanıcı (ya da bir yakını) ilaçlarını bir kez ekler. Sonra okutulan kutu dolapta yoksa "Bu ilaç dolabında kayıtlı değil" der. Doz saati girildiyse dozun alınıp alınmadığını söyler. Aynı ilaç kısa süre önce alındıysa "Dikkat, bu ilacı 50 dakika önce aldın" uyarısı verir.
+- Etken maddeyi de söyler. Okutulan ilaç, dolaptaki başka bir ilaçla aynı etken maddeyi içeriyorsa uyarır (örneğin iki farklı markanın ikisinde de parasetamol varsa). Listelerdeki yazım farkları ("dekzametazon" / "dexamethasone") ve tuz adları ("metformin hidroklorür") eşleştirmede hesaba katılır.
 - Aynı ilaçtan birden çok kutu varsa tarihi en yakın olanı önce kullanmayı söyler ("Önce o kutuyu kullan"). Depolardaki FEFO (first expired, first out) kuralının evdeki karşılığı.
 - Kutudaki adedi ilacın adından ("20 tablet"), günlük doz sayısını doz saatlerinden alıp stok tahmini yapar. İlaç bir haftadan kısa sürede bitecekse "reçeteni yenilemeyi unutma" der.
 - Doz saatlerini telefonun takvimine her gün tekrarlanan alarm olarak ekler (.ics dosyası ya da Google Takvim bağlantısı). Uygulama kapalıyken de hatırlatma çalışır.
@@ -42,12 +43,17 @@ Telefonda denemek için uygulamayı https ile yayımlamak gerekiyor. En kolayı 
 3. Birkaç dakika sonra `https://<kullanıcı-adı>.github.io/<depo-adı>/` adresinde açılır.
 4. Telefonda Chrome ile aç, menüden "Ana ekrana ekle".
 
-## İlaç listesini yüklemek
+## İlaç listesi
 
-Uygulama liste olmadan da tarihi okur, ama ilacın adını söyleyemez. İki yol var:
+Uygulama, TİTCK'nin herkese açık "Ruhsatlı Beşeri Tıbbi Ürünler Listesi"yle birlikte gelir (titck.gov.tr > Önemli Listeler > Ruhsatlı Ürünler Listesi; haftalık XLSX). Şu anki sürüm 27 Kasım 2026 tarihli: 23.041 ilaç; her birinde barkod, ad ve etken madde var. Listede kontrol hanesi tutmayan 111 barkod atlandı; bunlar kutudaki karekodla zaten eşleşemez. Liste ilk açılışta telefona yazılır, sonra internetsiz çalışır (sıkıştırılmış hâli yaklaşık 420 KB).
 
-- **Telefondan:** TİTCK sitesinden ilaç listesini (Excel) indir. Uygulamada Ayarlar > İlaç listesi > "Excel ya da CSV yükle". Barkod ve ilaç adı sütunlarını başlıklardan kendisi bulur.
-- **Uygulamaya gömmek:** `python3 tools/build_db.py liste.xlsx` komutu `data/ilaclar.json` dosyasını üretir. Bu dosyayla yayımlanırsa uygulamayı açan herkes listeye ilk açılışta sahip olur.
+Listeyi güncellemek için yeni Excel'i indirip:
+
+```bash
+python3 tools/build_db.py Ruhsatli_Beseri_Tibbi_Urunler_Listesi_GG.AA.YYYY.xlsx
+```
+
+`data/ilaclar.json` yenilenir. Yayımlandığında uygulama yeni sürümü fark edip telefondaki listeyi kendisi günceller. Kullanıcı isterse Ayarlar'dan başka bir Excel/CSV de yükleyebilir.
 
 Sunum için Ayarlar'da "Demo listesini yükle" düğmesi ve `demo.html` sayfasında yazdırılabilir demo karekodları var. Demo kodlarının tarihleri her açılışta bugüne göre üretilir: biri geçmiş, biri 16 gün sonra doluyor. Demo GTIN'leri `02` önekli; GS1'de bu önek dahili kullanıma ayrılmış, gerçek bir ürünle çakışmaz.
 
@@ -80,13 +86,13 @@ Bulunan bölgenin merkezi ve boyutu "sola kaydır", "yaklaştır" gibi tariflere
 ## Testler
 
 ```bash
-node --test test/unit.test.mjs          # 23 birim testi: GS1, Türkçe okunuş, doz mantığı, FEFO, stok, takvim dosyası, Excel sütun bulma
+node --test test/unit.test.mjs          # 26 birim testi: GS1, Türkçe okunuş, doz mantığı, FEFO, stok, etken madde eşleştirme, takvim dosyası, Excel sütun bulma
 node test/eval_scenes.mjs               # 13 sentetik kutu sahnesinde bulucu ve çözücü (12/12 bulundu, 12/12 okundu, kodsuz sahnede yanlış alarm yok)
 python3 -m http.server 8765 &
-python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 39 kontrol
+python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 41 kontrol
 ```
 
-Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, aynı kutunun hemen yeniden okunması, "Aldım" sonrası çift doz uyarısı, yakına gönderme, "Bu kutu bitti", takvim dosyası, tarihi geçmiş kutuda alarm, Excel içe aktarma, internetsiz açılma ve kod çözme. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
+Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, aynı kutunun hemen yeniden okunması, "Aldım" sonrası çift doz uyarısı, yakına gönderme, "Bu kutu bitti", takvim dosyası, tarihi geçmiş kutuda alarm, TİTCK listesinin ilk açılışta yüklenmesi ve gerçek bir barkodda adın ve etken maddenin söylenmesi, Excel içe aktarma, internetsiz açılma ve kod çözme. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
 
 ## Bilinen sınırlar
 

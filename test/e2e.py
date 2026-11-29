@@ -198,6 +198,17 @@ with sync_playwright() as p:
     page.goto(URL + '#/yardim'); page.wait_for_timeout(300)
     axe(page, 'yardım')
 
+    # Uygulamayla gelen TİTCK listesi: gerçek bir GTIN'in adı ve etken maddesi söylenir
+    page.wait_for_function('localStorage.getItem("ilacses.paketListe")', timeout=30000)
+    n_db = page.evaluate('ilacses.db.count()')
+    check('TİTCK listesi ilk açılışta yüklenir', n_db > 20000, f'{n_db} ilaç')
+    page.goto(URL + '#/'); page.wait_for_selector('#view-home:not([hidden])')
+    page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/gercek-gtin-cromtol.png'))
+    page.wait_for_function('window.__spoken.length && /Cromtol/.test(window.__spoken.at(-1).text)', timeout=15000)
+    r_real = spoken(page)[-1]
+    check('gerçek barkod: ad ve etken madde', r_real.startswith('Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hcl.'), r_real)
+    page.screenshot(path=SHOTS / '16-gercek-liste.png', full_page=True)
+
     # Excel içe aktarma (TİTCK benzeri dosya)
     page.goto(URL + '#/ayarlar'); page.wait_for_timeout(300)
     page.set_input_files('#file-db', str(ROOT / 'test/fixtures/titck_ornek.xlsx'))
