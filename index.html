@@ -83,6 +83,8 @@
         <button id="btn-again" class="btn btn--primary btn--xl" type="button">Yeni kutu okut</button>
         <button id="btn-say-again" class="btn btn--secondary" type="button">Tekrar dinle</button>
         <button id="btn-add" class="btn btn--secondary" type="button">Dolabıma ekle</button>
+        <button id="btn-share" class="btn btn--secondary" type="button">Yakınıma gönder</button>
+        <button id="btn-box-done" class="btn btn--secondary" type="button" hidden>Bu kutu bitti</button>
         <a class="btn btn--quiet" href="#/">Ana sayfa</a>
       </div>
     </section>
@@ -223,6 +225,19 @@
         <li>Dozun zamanı gelmiş mi, bugün almış mısın.</li>
         <li>Aynı ilacı kısa süre önce aldıysan uyarı.</li>
       </ul>
+      <h2>Hatırlatıcı</h2>
+      <p>Doz saati girdiğin ilaçlar için Dolabım ekranında "Takvime hatırlatıcı ekle" düğmesi var. Saatler telefonun takvimine her gün tekrarlanan alarm olarak eklenir.</p>
+      <h2>Kutu bitince</h2>
+      <p>Boş kutuyu atmadan önce okut ve "Bu kutu bitti"ye bas. Böylece hangi kutuyu önce kullanman gerektiğini ve ilacın ne zaman biteceğini doğru hesaplarım.</p>
+      <h2>Titreşim dili</h2>
+      <p>Sesi duyamadığın ortamlar için sonuç titreşimle de bildirilir:</p>
+      <ul>
+        <li>İki kısa titreşim: kutu okundu, sorun yok.</li>
+        <li>İki uzun titreşim: dikkat (tarih yaklaşıyor, dolabında yok ya da önce başka kutu kullanılmalı).</li>
+        <li>Üç uzun titreşim: tehlike (tarihi geçmiş ya da kısa süre önce alınmış).</li>
+      </ul>
+      <h2>Gizlilik</h2>
+      <p>Dolabın, doz kayıtların ve ayarların yalnızca bu telefonda durur. Hiçbir sunucuya gönderilmez. Telefon değiştirirken Ayarlar'dan yedek al.</p>
       <h2>Neden karekod?</h2>
       <p>Türkiye'de her ilaç kutusunda İlaç Takip Sistemi'nin karekodu var. Bu kodda ilacın numarası, seri numarası, parti numarası ve son kullanma tarihi yazılı. Yazıyı fotoğraftan okumaya çalışmak hata yapabilir; karekod ise ya doğru okunur ya hiç okunmaz.</p>
       <h2>Önemli</h2>
@@ -236,6 +251,17 @@
     <div class="form__actions">
       <button class="btn btn--primary btn--xl" value="ekranokuyucu" type="button">Evet, açık</button>
       <button class="btn btn--primary btn--xl" value="ses" type="button">Hayır, uygulama konuşsun</button>
+    </div>
+  </dialog>
+
+  <dialog id="remind-dialog" aria-labelledby="rd-h">
+    <h2 id="rd-h">Takvime hatırlatıcı ekle</h2>
+    <p id="rd-text">Doz saatleri telefonunun takvimine her gün tekrarlanan alarm olarak eklenir. Uygulama kapalıyken de çalar.</p>
+    <div class="form__actions">
+      <button id="btn-rd-ics" class="btn btn--primary btn--xl" type="button">Takvim dosyasını aç</button>
+      <p class="field__help">iPhone'da ve çoğu takvim uygulamasında çalışır. Açılan menüden takvim uygulamanı seç.</p>
+      <div id="rd-google" class="rd-links"></div>
+      <button id="btn-rd-close" class="btn btn--secondary" type="button">Kapat</button>
     </div>
   </dialog>
 

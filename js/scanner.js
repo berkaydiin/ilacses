@@ -137,6 +137,9 @@ export class Scanner {
   }
 
   pause() { this.paused = true; this.sound.stopProximity(); this.#drawOverlay(null); }
+
+  /** Kullanıcı taramayı kendisi başlattıysa aynı kutuyu hemen yeniden okuyabilmeli */
+  resetCooldown() { this.lastAccepted = { key: null, at: 0, gtin: null }; this.pendingBarcode = null; }
   resume() {
     this.paused = false; this.smooth = null; this.lastSeen = 0; this.startedAt = performance.now();
     this.lastGuide = { key: null, at: 0, said: performance.now(), streak: 0 };

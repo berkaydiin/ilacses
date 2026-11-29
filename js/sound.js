@@ -37,11 +37,11 @@ export class Sound {
 
   vibrate(pattern) { if (this.haptics && navigator.vibrate) { try { navigator.vibrate(pattern); } catch { /* yok */ } } }
 
-  success() { [660, 880, 1100].forEach((f, i) => this.tone(f, 110, 0.22, 'sine', i * 0.11)); this.vibrate([60, 40, 60]); }
-  warning() { this.tone(520, 180, 0.25, 'triangle'); this.tone(390, 260, 0.25, 'triangle', 0.22); this.vibrate([200, 100, 200]); }
+  success() { [660, 880, 1100].forEach((f, i) => this.tone(f, 110, 0.22, 'sine', i * 0.11)); this.vibrate([80, 120, 80]); }
+  warning() { this.tone(520, 180, 0.25, 'triangle'); this.tone(390, 260, 0.25, 'triangle', 0.22); this.vibrate([450, 200, 450]); }
   danger() {
     for (let i = 0; i < 3; i++) { this.tone(880, 160, 0.3, 'square', i * 0.36); this.tone(600, 160, 0.3, 'square', i * 0.36 + 0.18); }
-    this.vibrate([400, 150, 400, 150, 400]);
+    this.vibrate([500, 200, 500, 200, 500]);
   }
   tick() { this.tone(1400, 25, 0.06, 'sine'); }
 

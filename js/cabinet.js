@@ -22,6 +22,25 @@ function safeStorage() {
   } catch { return memoryStorage(); }
 }
 
+/** Kutunun dolaptaki anahtarı: seri numarası (her kutuda tekil) ya da parti + tarih */
+export function boxKey(parsed) {
+  return parsed.serial || `parti-${parsed.batch || ''}-${parsed.expiry?.iso || ''}`;
+}
+
+const boxEnd = (b) => new Date(b.expiry.year, b.expiry.month - 1, b.expiry.day, 23, 59, 59);
+
+/**
+ * İlaç adından kutudaki adet: "PAROL 500 MG 20 TB" -> 20, "Parasetamol 500 mg 20 tablet" -> 20.
+ * Sıvı ve krem gibi sayılamayan ürünlerde null döner (stok tahmini yapılmaz).
+ */
+export function packCount(name) {
+  const s = String(name || '').toLocaleUpperCase('tr-TR');
+  const m = s.match(/(\d{1,3})\s*(?:ADET\s*)?(?:F\.?\s?TB|FTB|FİLM\s*(?:KAPLI\s*)?(?:TB|TABLET)|EFF\.?\s?TB|TABLET|TBL|TAB|TB|KAPSÜL|KAPSUL|KAPS|KAP|KPS|DRAJE|SAŞE|SASE|FİTİL|FITIL|SUPP?|PASTİL|PASTIL|AMPUL|AMP)\b/);
+  if (!m) return null;
+  const n = +m[1];
+  return n >= 1 && n <= 500 ? n : null;
+}
+
 const toMin = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return h * 60 + (m || 0); };
 const atMinutes = (base, min) => { const d = new Date(base); d.setHours(0, 0, 0, 0); d.setMinutes(min); return d; };
 
@@ -72,7 +91,7 @@ export class Cabinet {
   addBox(gtin, parsed) {
     const med = this.state.meds[gtin];
     if (!med) return;
-    const key = parsed.serial || `parti-${parsed.batch || ''}-${parsed.expiry?.iso || ''}`;
+    const key = boxKey(parsed);
     if (!med.boxes[key]) {
       med.boxes[key] = {
         serial: parsed.serial || null, batch: parsed.batch || null,
@@ -81,6 +100,37 @@ export class Cabinet {
       };
       this.save();
     }
+  }
+
+  /** "Bu kutu bitti": kutu dolapta kalır ama FEFO, stok ve tarih uyarılarına girmez */
+  setBoxDone(gtin, key, done = true) {
+    const box = this.state.meds[gtin]?.boxes[key];
+    if (!box) return false;
+    box.done = done; box.doneAt = done ? Date.now() : null;
+    this.save();
+    return true;
+  }
+
+  activeBoxes(gtin) {
+    const med = this.state.meds[gtin];
+    return med ? Object.entries(med.boxes).filter(([, b]) => !b.done).map(([key, b]) => ({ key, ...b })) : [];
+  }
+
+  /**
+   * Stok tahmini: aktif kutu sayısı x kutudaki adet - ilk aktif kutu eklendiğinden beri kaydedilen dozlar.
+   * Günde kaç doz alındığı doz saatlerinden gelir. Hepsi tahmin; kullanıcıya da "yaklaşık" diye söylenir.
+   */
+  stockStatus(gtin, now = new Date()) {
+    const med = this.get(gtin);
+    if (!med) return null;
+    const perBox = packCount(med.name);
+    const boxes = this.activeBoxes(gtin);
+    if (!perBox || !boxes.length) return null;
+    const since = Math.min(...boxes.map((b) => b.addedAt));
+    const used = this.dosesOf(gtin).filter((e) => e.ts >= since).length;
+    const remaining = Math.max(0, perBox * boxes.length - used);
+    const perDay = med.times.length || null;
+    return { perBox, boxes: boxes.length, used, remaining, perDay, daysLeft: perDay ? Math.floor(remaining / perDay) : null };
   }
 
   removeBox(gtin, key) {
@@ -164,13 +214,19 @@ export class Cabinet {
     const out = [];
     for (const med of Object.values(this.state.meds)) {
       for (const [key, box] of Object.entries(med.boxes)) {
-        if (!box.expiry) continue;
-        const end = new Date(box.expiry.year, box.expiry.month - 1, box.expiry.day, 23, 59, 59);
+        if (!box.expiry || box.done) continue;
+        const end = boxEnd(box);
         const left = end - now;
         if (left < days * DAY) out.push({ med, key, box, left, expired: left < 0 });
       }
     }
     return out.sort((a, b) => a.left - b.left);
+  }
+
+  /** Yakında bitecek ilaçlar (tahmini 7 gün ya da daha az) */
+  runningLow(now = new Date(), days = 7) {
+    return this.meds.map((m) => ({ med: m, st: this.stockStatus(m.gtin, now) }))
+      .filter((x) => x.st && x.st.daysLeft !== null && x.st.daysLeft <= days);
   }
 
   /** Şu an zamanı gelmiş ve alınmamış dozlar */
@@ -202,7 +258,7 @@ const medLabel = (med, product) => med?.nickname || '';
 export function evaluateScan(parsed, product, cabinet, now = new Date()) {
   const med = cabinet.get(parsed.gtin);
   const rawName = med?.name || product?.name || '';
-  const flags = { expired: false, nearExpiry: false, notInCabinet: false, unknownName: !rawName, doubleDose: false, doseDue: false, lowConfidence: parsed.confidence === 'low' };
+  const flags = { expired: false, nearExpiry: false, notInCabinet: false, unknownName: !rawName, doubleDose: false, doseDue: false, useOtherFirst: false, runningLow: false, lowConfidence: parsed.confidence === 'low' };
   const speech = [];
   const facts = [];
   let level = 'ok';
@@ -215,7 +271,7 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
     const when = expiryText(parsed.expiry);
     if (left < 0) {
       flags.expired = true; bump('danger');
-      expirySentence = `Dikkat. Bu kutunun son kullanma tarihi geçmiş. Tarih ${when}, ${spanText(left)} önce doldu. Bu ilacı kullanma.`;
+      expirySentence = `Dikkat. Bu kutunun son kullanma tarihi geçmiş. Tarih ${when}, ${spanText(left)} önce doldu. Bu ilacı kullanma. Çöpe ya da lavaboya atma; eczacına sor, bazı eczaneler ve belediyeler atık ilaç topluyor.`;
       facts.push({ label: 'Son kullanma', value: `${when} (geçmiş)`, tone: 'danger' });
     } else if (left < NEAR_EXPIRY_DAYS * DAY) {
       flags.nearExpiry = true; bump('warning');
@@ -248,8 +304,8 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
     cabinetSentence = 'Bu ilaç dolabında kayıtlı değil. Senin ilaçlarından biri olmayabilir.';
   }
 
-  // 4) Doz
-  let doseSentence = '';
+  // 4) Doz, kutu sırası, stok
+  let doseSentence = '', fefoSentence = '', stockSentence = '';
   if (med) {
     const st = cabinet.doseStatus(med.gtin, now);
     if (st?.doubleDose && st.last) {
@@ -275,6 +331,36 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
       doseSentence = `En son ${durationText(now - st.last.ts)} önce aldın.`;
     }
     if (med.note) facts.push({ label: 'Not', value: med.note, tone: 'ok' });
+
+    // FEFO: aynı ilacın birden çok kutusu varsa tarihi en yakın olan önce kullanılır
+    if (parsed.expiry && !flags.expired) {
+      const key = boxKey(parsed);
+      const others = cabinet.activeBoxes(med.gtin).filter((b) => b.key !== key && b.expiry && boxEnd(b) >= now);
+      if (others.length) {
+        const soonest = others.sort((a, b) => boxEnd(a) - boxEnd(b))[0];
+        const diffDays = (parsed.expiry.date - boxEnd(soonest)) / DAY;
+        if (diffDays > 7) {
+          flags.useOtherFirst = true; bump('warning');
+          fefoSentence = `Dolabında bu ilacın tarihi daha yakın bir kutusu var: ${expiryText(soonest.expiry)}. Önce o kutuyu kullan.`;
+          facts.push({ label: 'Hangi kutu önce', value: `Diğer kutu (${expiryText(soonest.expiry)})`, tone: 'warning' });
+        } else if (diffDays < -7) {
+          fefoSentence = `Bu ilaçtan ${others.length + 1} kutun var. Tarihi en yakın olan bu, önce bunu kullan.`;
+          facts.push({ label: 'Hangi kutu önce', value: 'Bu kutu', tone: 'ok' });
+        }
+      }
+    }
+
+    // Stok: yakında bitecekse reçete hatırlatması
+    const stock = cabinet.stockStatus(med.gtin, now);
+    if (stock) {
+      facts.push({ label: 'Tahmini kalan', value: `${stock.remaining} adet${stock.daysLeft !== null ? `, yaklaşık ${stock.daysLeft} gün` : ''}`, tone: stock.daysLeft !== null && stock.daysLeft <= 7 ? 'warning' : 'ok' });
+      if (stock.daysLeft !== null && stock.daysLeft <= 7) {
+        flags.runningLow = true;
+        stockSentence = stock.daysLeft === 0
+          ? 'Kayıtlara göre bu ilaç bitmek üzere. Reçeteni yenilemeyi unutma.'
+          : `Kayıtlara göre bu ilaç yaklaşık ${stock.daysLeft} gün sonra bitecek. Reçeteni yenilemeyi unutma.`;
+      }
+    }
   }
 
   if (parsed.batch) facts.push({ label: 'Parti no', value: parsed.batch, tone: 'muted' });
@@ -286,6 +372,8 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
   if (cabinetSentence) speech.push(cabinetSentence);
   if (!flags.expired && expirySentence) speech.push(expirySentence);
   if (!flags.doubleDose && doseSentence) speech.push(doseSentence);
+  if (fefoSentence) speech.push(fefoSentence);
+  if (stockSentence) speech.push(stockSentence);
   if (med?.note) speech.push(`Not: ${med.note}.`);
   if (flags.unknownName && cabinet.isEmpty) speech.push('Bir yakının ilacı bir kez dolaba eklerse, sonraki okutuşlarda adını söylerim.');
 

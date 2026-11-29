@@ -10,7 +10,12 @@ Telefonda tarayıcıdan açılır, ana ekrana uygulama gibi eklenebilir. İlk a�
 - Kod okununca ilacın adını ve son kullanma tarihini söyler: "Parol 500 miligram 20 tablet. Son kullanma tarihi Mart 2027. 4 ay var."
 - Tarihi geçmiş kutuda alarm çalar ve bunu her şeyden önce söyler.
 - İlaç dolabı: kullanıcı (ya da bir yakını) ilaçlarını bir kez ekler. Sonra okutulan kutu dolapta yoksa "Bu ilaç dolabında kayıtlı değil" der. Doz saati girildiyse dozun alınıp alınmadığını söyler. Aynı ilaç kısa süre önce alındıysa "Dikkat, bu ilacı 50 dakika önce aldın" uyarısı verir.
-- Ekran okuyucu (TalkBack, VoiceOver) kullananlar için ayrı kip, yüksek karşıtlık teması, sesle yazma.
+- Aynı ilaçtan birden çok kutu varsa tarihi en yakın olanı önce kullanmayı söyler ("Önce o kutuyu kullan"). Depolardaki FEFO (first expired, first out) kuralının evdeki karşılığı.
+- Kutudaki adedi ilacın adından ("20 tablet"), günlük doz sayısını doz saatlerinden alıp stok tahmini yapar. İlaç bir haftadan kısa sürede bitecekse "reçeteni yenilemeyi unutma" der.
+- Doz saatlerini telefonun takvimine her gün tekrarlanan alarm olarak ekler (.ics dosyası ya da Google Takvim bağlantısı). Uygulama kapalıyken de hatırlatma çalışır.
+- Sonucu tek dokunuşla bir yakına (WhatsApp ya da paylaşım menüsü) gönderir.
+- Tarihi geçmiş kutuda "çöpe ya da lavaboya atma, eczacına sor" der. Boş kutu "Bu kutu bitti" ile dolaptan düşülür.
+- Ekran okuyucu (TalkBack, VoiceOver) kullananlar için ayrı kip, yüksek karşıtlık teması, sesle yazma. Sesi duyamayanlar için titreşim dili: iki kısa titreşim tamam, iki uzun dikkat, üç uzun tehlike.
 
 ## Neden karekod
 
@@ -55,8 +60,9 @@ js/gs1.js                   karekod çözümleme (GS1 AI 01/17/10/21), GTIN doğ
 js/guidance.js              kod henüz okunmadan yerini bulan hızlı sezgisel bulucu ve yön tarifi
 js/scanner.js               kamera döngüsü, kod çözme, fener, yakınlaştırma
 js/decoder-worker.js        zxing-wasm ile kod çözme (ayrı iş parçacığında)
-js/cabinet.js               ilaç dolabı, doz pencereleri, ne söyleneceğinin kararı
+js/cabinet.js               ilaç dolabı, doz pencereleri, FEFO, stok tahmini, ne söyleneceğinin kararı
 js/tr.js                    "500 MG 20 FTB" -> "500 miligram 20 film tablet" gibi Türkçe okunuş
+js/reminders.js             takvim hatırlatıcısı (.ics, Google Takvim), yakına gönderme
 js/speak.js, js/sound.js    konuşma, bip ve titreşim
 js/db.js                    GTIN -> ilaç adı veritabanı (IndexedDB), Excel içe aktarma
 sw.js, manifest.webmanifest çevrimdışı çalışma, ana ekrana ekleme
@@ -74,17 +80,18 @@ Bulunan bölgenin merkezi ve boyutu "sola kaydır", "yaklaştır" gibi tariflere
 ## Testler
 
 ```bash
-node --test test/unit.test.mjs          # 18 birim testi: GS1, Türkçe okunuş, doz mantığı, Excel sütun bulma
+node --test test/unit.test.mjs          # 23 birim testi: GS1, Türkçe okunuş, doz mantığı, FEFO, stok, takvim dosyası, Excel sütun bulma
 node test/eval_scenes.mjs               # 13 sentetik kutu sahnesinde bulucu ve çözücü (12/12 bulundu, 12/12 okundu, kodsuz sahnede yanlış alarm yok)
 python3 -m http.server 8765 &
-python3 test/e2e.py /tmp/cam.y4m        # gerçek Chrome + sahte kamera videosu, 31 kontrol
+python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 39 kontrol
 ```
 
-Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, "Aldım" sonrası çift doz uyarısı, tarihi geçmiş kutuda alarm, Excel içe aktarma, internetsiz açılma ve kod çözme. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
+Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, aynı kutunun hemen yeniden okunması, "Aldım" sonrası çift doz uyarısı, yakına gönderme, "Bu kutu bitti", takvim dosyası, tarihi geçmiş kutuda alarm, Excel içe aktarma, internetsiz açılma ve kod çözme. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
 
 ## Bilinen sınırlar
 
-- Bildirimle hatırlatma yok. Tarayıcıdaki web uygulamaları kapalıyken güvenilir zamanlı bildirim gönderemiyor. Uygulama açılınca bekleyen dozları ve süresi yaklaşan kutuları söylüyor.
+- Uygulamanın kendi bildirimi yok; tarayıcıdaki web uygulamaları kapalıyken güvenilir bildirim gönderemiyor. Bu yüzden hatırlatma telefonun takvimine bırakılıyor. Uygulama açılınca da bekleyen dozları, bitmek üzere olan ilaçları ve süresi yaklaşan kutuları söylüyor.
+- Stok tahmini, kullanıcının "Aldım"a bastığı dozlara dayanıyor. Basmayı unutursa tahmin şaşar; bu yüzden hep "yaklaşık" diye söyleniyor.
 - iPhone'da titreşim ve fener tarayıcı tarafından desteklenmiyor. Ses ve bip çalışıyor.
 - Geri çekilmiş ilaç (toplatma kararı) kontrolü internet ve İTS erişimi gerektiriyor; şimdilik yok.
 - Uygulama doz önermez. Yalnızca kutuda yazanı ve kullanıcının girdiği saatleri okur.

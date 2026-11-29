@@ -123,9 +123,7 @@ with sync_playwright() as p:
     axe(page, 'dolap')
     check('dolapta 1 ilaç', page.locator('#cab-list .card').count() == 1)
 
-    # Aynı kutuyu yeniden okut (videoda kod hep ortada değil; döngüyü bekle)
-    page.evaluate('ilacses.scanner.lastAccepted = {key:null, at:0}')
-    n_before = len(spoken(page))
+    # Aynı kutuyu hemen yeniden okut (eskiden 8 sn sessiz kalıyordu)
     page.goto(URL + '#/tara')
     page.wait_for_selector('#view-result:not([hidden])', timeout=40000)
     res2 = spoken(page)[-1]
@@ -135,12 +133,45 @@ with sync_playwright() as p:
     check('aldım kaydı', wait_spoken(page, r'^Kaydettim: Baş ağrısı ilacım', 3))
     page.screenshot(path=SHOTS / '07-aldim.png', full_page=True)
 
-    page.evaluate('ilacses.scanner.lastAccepted = {key:null, at:0}')
+    t_again = time.time()
     page.click('#btn-again')
     page.wait_for_function('document.querySelector("#view-result").hidden === false && window.__spoken.at(-1).text.includes("önce aldın")', timeout=40000)
     res3 = spoken(page)[-1]
     check('çift doz uyarısı en başta', res3.startswith('Dikkat. Bu ilacı 1 dakika önce aldın.'), res3)
     check('çift doz: kırmızı bant', 'is-danger' in page.get_attribute('#result-banner', 'class'))
+    check('aynı kutu hemen yeniden okunur', time.time() - t_again < 7, f'{time.time() - t_again:.1f} sn')
+
+    # Yakına gönderme (masaüstü Chrome'da paylaşım menüsü yok: WhatsApp bağlantısı açılır)
+    page.evaluate("window.open = (u) => { window.__opened = u; return null; }")
+    page.click('#btn-share')
+    page.wait_for_timeout(300)
+    opened = page.evaluate('window.__opened || ""')
+    from urllib.parse import unquote
+    check('yakına gönder: WhatsApp metni', opened.startswith('https://wa.me/?text=') and 'Son kullanma' in unquote(opened), unquote(opened)[:160].replace(chr(10), ' | '))
+
+    # Kutu bitti
+    check('"Bu kutu bitti" görünür', page.is_visible('#btn-box-done'))
+    page.click('#btn-box-done')
+    check('kutu bitti olarak işaretlenir', wait_spoken(page, r'bitti olarak işaretledim', 3), spoken(page)[-1][:120])
+    page.click('#btn-box-done')
+
+    # Doz saati ekle -> takvim hatırlatıcısı
+    page.click('#btn-add')
+    page.wait_for_selector('#view-edit:not([hidden])')
+    page.check('#f-times input[data-slot="0"]'); page.check('#f-times input[data-slot="2"]')
+    page.click('#edit-form button[type=submit]')
+    page.wait_for_selector('#remind-dialog[open]', timeout=5000)
+    check('kaydedince hatırlatıcı önerilir', page.locator('#rd-google a').count() == 2)
+    page.screenshot(path=SHOTS / '14-hatirlatici.png')
+    axe(page, 'hatırlatıcı penceresi')
+    with page.expect_download() as dl:
+        page.click('#btn-rd-ics')
+    path = dl.value.path()
+    ics = Path(path).read_text()
+    check('takvim dosyası iner', ics.count('BEGIN:VEVENT') == 2 and 'RRULE:FREQ=DAILY' in ics, dl.value.suggested_filename)
+    page.click('#btn-rd-close')
+    page.screenshot(path=SHOTS / '15-dolap-kutular.png', full_page=True)
+    check('dolap kartında kutular ve stok', page.locator('.boxes').count() == 1 and 'Tahmini kalan' in page.inner_text('#cab-list'), page.inner_text('#cab-list').replace(chr(10), ' | ')[:200])
     page.screenshot(path=SHOTS / '08-cift-doz.png', full_page=True)
 
     # 6) fotoğraftan oku: tarihi geçmiş kutu (scene-02 -> demo kod 3, METFORMIN, SKT Ekim 2026)

@@ -177,3 +177,63 @@ test('Excel satırlarından barkod ve ad sütununu bulma', () => {
   const r2 = rowsToProducts([['8699821190094', 'ACNEGEN 20 MG 30 KAPSUL', '47'], ['8698856350091', 'ALDARA 12 KREM', '3']]);
   assert.equal(r2.products.length, 2);
 });
+
+import { packCount, boxKey } from '../js/cabinet.js';
+test('kutudaki adet addan çıkarılır', () => {
+  assert.equal(packCount('PAROL 500 MG 20 TB'), 20);
+  assert.equal(packCount('Metformin 1000 mg 60 film tablet'), 60);
+  assert.equal(packCount('ACNEGEN 20 MG 30 KAPSUL'), 30);
+  assert.equal(packCount('IBUPROFEN 100 MG/5 ML 150 ML SURUP'), null);
+});
+
+test('FEFO: tarihi daha yakın kutu varsa önce o kullanılır', () => {
+  const c = new Cabinet(memStore());
+  c.upsertMed({ gtin: G1, name: 'AMLODIPIN 5 MG 30 TB' });
+  const old = parseGs1(`(01)${G1}(21)ESKI(17)270131`, { now: NOW });
+  const neu = parseGs1(`(01)${G1}(21)YENI(17)280630`, { now: NOW });
+  c.addBox(G1, old); c.addBox(G1, neu);
+  let ev = evaluateScan(neu, null, c, NOW);
+  assert.ok(ev.flags.useOtherFirst);
+  assert.match(ev.speech, /tarihi daha yakın bir kutusu var: 31 Ocak 2027\. Önce o kutuyu kullan\./);
+  ev = evaluateScan(old, null, c, NOW);
+  assert.match(ev.speech, /Bu ilaçtan 2 kutun var\. Tarihi en yakın olan bu, önce bunu kullan\./);
+  // Eski kutu bitince uyarı kalkar
+  c.setBoxDone(G1, boxKey(old));
+  ev = evaluateScan(neu, null, c, NOW);
+  assert.ok(!ev.flags.useOtherFirst);
+});
+
+test('stok tahmini ve reçete hatırlatması', () => {
+  const c = new Cabinet(memStore());
+  c.upsertMed({ gtin: G1, name: 'AMLODIPIN 5 MG 30 TB', times: ['08:00', '20:00'] });
+  const p = parseGs1(`(01)${G1}(21)K1(17)281231`, { now: NOW });
+  c.addBox(G1, p);
+  const added = c.get(G1).boxes.K1.addedAt;
+  for (let i = 0; i < 22; i++) c.recordDose(G1, 'K1', added + (i + 1) * 1000);
+  const st = c.stockStatus(G1);
+  assert.equal(st.remaining, 8); assert.equal(st.daysLeft, 4);
+  const ev = evaluateScan(p, null, c, new Date(added + 13 * 3600000));
+  assert.ok(ev.flags.runningLow);
+  assert.match(ev.speech, /yaklaşık 4 gün sonra bitecek\. Reçeteni yenilemeyi unutma\./);
+  assert.equal(c.runningLow().length, 1);
+});
+
+test('tarihi geçmiş kutuda atık uyarısı', () => {
+  const c = new Cabinet(memStore());
+  const ev = evaluateScan(parseGs1(`(01)${G1}(17)261015`, { now: NOW }), { name: 'X 1 MG 10 TB' }, c, NOW);
+  assert.match(ev.speech, /Çöpe ya da lavaboya atma; eczacına sor/);
+});
+
+import { buildIcs, googleCalendarLinks } from '../js/reminders.js';
+test('takvim dosyası: her doz saati için günlük tekrarlanan alarm', () => {
+  const med = { gtin: G1, name: 'AMLODIPIN 5 MG 30 TB', nickname: 'Tansiyon, sabah', times: ['08:00', '20:00'], note: '' };
+  const ics = buildIcs(med, NOW);
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
+  assert.match(ics, /DTSTART:20261130T080000/);        // 09:00'da üretildi: sabah dozu yarından başlar
+  assert.match(ics, /DTSTART:20261129T200000/);
+  assert.match(ics, /RRULE:FREQ=DAILY/); assert.match(ics, /TRIGGER:PT0M/);
+  assert.match(ics, /SUMMARY:İlaç: Tansiyon\\, sabah \(sabah dozu\)/);  // virgül kaçışlı
+  for (const line of ics.split('\r\n')) assert.ok(new TextEncoder().encode(line).length <= 75, line);
+  const links = googleCalendarLinks(med, NOW);
+  assert.equal(links.length, 2); assert.match(links[0].url, /recur=RRULE%3AFREQ%3DDAILY/);
+});

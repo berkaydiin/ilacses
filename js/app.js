@@ -2,12 +2,13 @@
 import { Speaker } from './speak.js';
 import { Sound } from './sound.js';
 import { Scanner } from './scanner.js';
-import { Cabinet, evaluateScan } from './cabinet.js';
+import { Cabinet, evaluateScan, boxKey } from './cabinet.js';
+import { shareOrDownloadIcs, googleCalendarLinks, resultShareText, shareText } from './reminders.js';
 import { parseGs1 } from './gs1.js';
 import * as db from './db.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName } from './tr.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, guidance: true, beeps: true, haptics: true, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
@@ -102,6 +103,10 @@ function homeStatus(now = new Date()) {
   for (const { med, st } of cabinet.dueNow(now)) {
     out.push({ level: 'warning', text: `Şimdi alınacak: ${med.nickname || displayName(med.name)} (${slotName(st.slot.hhmm)} ${st.slot.hhmm})`, speak: `${med.nickname || speakableName(med.name)}, ${slotName(st.slot.hhmm)} dozu zamanı.` });
   }
+  for (const { med, st } of cabinet.runningLow(now)) {
+    const name = med.nickname || displayName(med.name);
+    out.push({ level: 'warning', text: `Bitmek üzere: ${name} (yaklaşık ${st.daysLeft} gün)`, speak: `${med.nickname || speakableName(med.name)} yaklaşık ${st.daysLeft} gün sonra bitecek. Reçeteni yenilemeyi unutma.` });
+  }
   for (const e of cabinet.expiringBoxes(now)) {
     const name = e.med.nickname || displayName(e.med.name);
     const when = expiryText(e.box.expiry);
@@ -118,9 +123,11 @@ $('#btn-summary-say').addEventListener('click', () => {
 });
 
 // ---------- tarama ----------
-async function startScan() {
+async function startScan({ auto = false } = {}) {
   unlock();
   clearTimeout(idleStopTimer);
+  // Art arda taramada aynı kutu birkaç saniye yok sayılır; elle başlatılınca hemen okunur
+  if (!auto) scanner.resetCooldown();
   show('scan');
   if (location.hash !== '#/tara') history.replaceState(null, '', '#/tara');
   $('#guide-text').textContent = 'Kamera açılıyor';
@@ -211,6 +218,9 @@ async function showResult(parsed) {
   $('#btn-taken').hidden = !ev.med || ev.flags.expired;
   $('#btn-undo').hidden = true;
   $('#btn-add').textContent = ev.med ? 'Bilgilerini düzenle' : 'Dolabıma ekle';
+  const box = ev.med ? cabinet.get(parsed.gtin)?.boxes[boxKey(parsed)] : null;
+  $('#btn-box-done').hidden = !box;
+  $('#btn-box-done').textContent = box?.done ? 'Kutu bitmedi, geri al' : 'Bu kutu bitti';
 
   show('result');
   if (location.hash !== '#/sonuc') history.pushState(null, '', '#/sonuc');
@@ -225,7 +235,7 @@ async function showResult(parsed) {
   if (settings.continuous && !ev.flags.expired && !ev.flags.doubleDose) {
     speaker.onend = () => {
       speaker.onend = null;
-      setTimeout(() => { if (currentView === 'result') { history.replaceState(null, '', '#/tara'); startScan(); } }, 1800);
+      setTimeout(() => { if (currentView === 'result') { history.replaceState(null, '', '#/tara'); startScan({ auto: true }); } }, 1800);
     };
   }
 }
@@ -254,6 +264,21 @@ $('#btn-undo').addEventListener('click', () => {
   }
 });
 $('#btn-add').addEventListener('click', () => { location.hash = `#/duzenle/${lastScan.parsed.gtin}`; });
+$('#btn-share').addEventListener('click', async () => {
+  if (!lastScan) return;
+  const r = await shareText(resultShareText(lastScan.ev, lastScan.parsed));
+  if (r === 'whatsapp') speaker.say('WhatsApp açılıyor. Kime göndereceğini seç.', 'high');
+});
+$('#btn-box-done').addEventListener('click', () => {
+  if (!lastScan) return;
+  const { parsed } = lastScan;
+  const box = cabinet.get(parsed.gtin)?.boxes[boxKey(parsed)];
+  if (!box) return;
+  const done = !box.done;
+  cabinet.setBoxDone(parsed.gtin, boxKey(parsed), done);
+  speaker.say(done ? 'Bu kutuyu bitti olarak işaretledim. Kutuyu atabilirsin.' : 'Kutuyu yeniden kullanımda olarak işaretledim.', 'high');
+  $('#btn-box-done').textContent = done ? 'Kutu bitmedi, geri al' : 'Bu kutu bitti';
+});
 
 // ---------- dolap ----------
 function medSummary(med, now = new Date()) {
@@ -275,9 +300,57 @@ function medSummary(med, now = new Date()) {
       level: left < 0 ? 'danger' : left < 30 * 864e5 ? 'warning' : '',
     });
   }
+  const stock = cabinet.stockStatus(med.gtin, now);
+  if (stock) lines.push({ text: `Tahmini kalan: ${stock.remaining} adet${stock.daysLeft !== null ? `, yaklaşık ${stock.daysLeft} gün` : ''}`, level: stock.daysLeft !== null && stock.daysLeft <= 7 ? 'warning' : '' });
   if (med.note) lines.push({ text: `Not: ${med.note}` });
   return lines;
 }
+
+function boxesDetails(med) {
+  const entries = Object.entries(med.boxes);
+  if (!entries.length) return null;
+  const d = document.createElement('details'); d.className = 'boxes';
+  const sum = document.createElement('summary');
+  const active = entries.filter(([, b]) => !b.done).length;
+  sum.textContent = `Kutular (${active} kullanımda${entries.length > active ? `, ${entries.length - active} bitti` : ''})`;
+  const ul = document.createElement('ul');
+  entries.sort(([, a], [, b]) => (a.expiry?.iso || '9').localeCompare(b.expiry?.iso || '9')).forEach(([key, b]) => {
+    const li = document.createElement('li'); if (b.done) li.className = 'is-done';
+    const label = Object.assign(document.createElement('span'), { textContent: `Son kullanma ${b.expiry ? expiryText(b.expiry) : 'bilinmiyor'}${b.done ? ' (bitti)' : ''}` });
+    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--secondary', textContent: b.done ? 'Geri al' : 'Bitti' });
+    btn.setAttribute('aria-label', `${label.textContent}: ${b.done ? 'kullanımda olarak işaretle' : 'bitti olarak işaretle'}`);
+    const wasDone = !!b.done;
+    btn.addEventListener('click', () => {
+      cabinet.setBoxDone(med.gtin, key, !wasDone);
+      speaker.say(wasDone ? 'Kutu yeniden kullanımda.' : 'Kutu bitti olarak işaretlendi.', 'high');
+      renderCabinet();
+    });
+    li.append(label, btn); ul.append(li);
+  });
+  d.append(sum, ul);
+  return d;
+}
+
+let remindMed = null;
+function openReminder(med) {
+  remindMed = med;
+  const name = med.nickname || displayName(med.name);
+  $('#rd-text').textContent = `${name} için ${med.times.map((t) => `${slotName(t)} ${t}`).join(', ')} saatleri her gün tekrarlanan alarm olarak eklenecek. Uygulama kapalıyken de çalar.`;
+  const box = $('#rd-google');
+  box.replaceChildren(...googleCalendarLinks(med).map((l) => {
+    const a = Object.assign(document.createElement('a'), { className: 'btn btn--secondary', href: l.url, target: '_blank', rel: 'noopener', textContent: `Google Takvim'e ekle: ${l.slot} ${l.time}` });
+    return a;
+  }));
+  const d = $('#remind-dialog');
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  speaker.say(`Takvime hatırlatıcı ekleme. ${$('#rd-text').textContent}`, 'high');
+}
+$('#btn-rd-ics').addEventListener('click', async () => {
+  if (!remindMed) return;
+  const r = await shareOrDownloadIcs(remindMed);
+  if (r === 'downloaded') speaker.say('Takvim dosyası indirildi. Dosyayı açınca takvimine eklenir.', 'high');
+});
+$('#btn-rd-close').addEventListener('click', () => $('#remind-dialog').close?.());
 
 function renderCabinet() {
   const list = $('#cab-list');
@@ -306,6 +379,14 @@ function renderCabinet() {
     const edit = Object.assign(document.createElement('a'), { className: 'btn btn--secondary', href: `#/duzenle/${med.gtin}`, textContent: 'Düzenle' });
     edit.setAttribute('aria-label', `${h.textContent}: düzenle`);
     actions.append(taken, edit);
+    if (med.times.length) {
+      const rem = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--secondary', textContent: 'Takvime hatırlatıcı ekle' });
+      rem.setAttribute('aria-label', `${h.textContent}: takvime hatırlatıcı ekle`);
+      rem.addEventListener('click', () => openReminder(med));
+      actions.append(rem);
+    }
+    const boxes = boxesDetails(med);
+    if (boxes) card.append(boxes);
     card.append(actions);
     return card;
   }));
@@ -354,9 +435,14 @@ $('#edit-form').addEventListener('submit', (e) => {
     .map((r) => r.querySelector('input[type=time]').value).filter(Boolean);
   const med = cabinet.upsertMed({ gtin: editing.gtin, name, nickname: $('#f-nick').value, times, note: $('#f-note').value });
   if (editing.parsed) cabinet.addBox(editing.gtin, editing.parsed);
-  speaker.say(`${med.nickname || speakableName(med.name)} dolabına kaydedildi.`, 'high');
-  toast('Dolaba kaydedildi');
   location.hash = '#/dolap';
+  if (med.times.length) {
+    speaker.say(`${med.nickname || speakableName(med.name)} dolabına kaydedildi. Doz saatlerini takvimine alarm olarak eklemek ister misin?`, 'high');
+    setTimeout(() => openReminder(med), 400);
+  } else {
+    speaker.say(`${med.nickname || speakableName(med.name)} dolabına kaydedildi.`, 'high');
+    toast('Dolaba kaydedildi');
+  }
 });
 $('#btn-edit-cancel').addEventListener('click', () => history.back());
 $('#btn-edit-delete').addEventListener('click', () => {

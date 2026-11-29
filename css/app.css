@@ -188,9 +188,17 @@ input[type="checkbox"], input[type="radio"] { width: 28px; height: 28px; accent-
 dialog { border: 0; border-radius: var(--r-lg); padding: 32px 24px; max-width: 520px; width: calc(100% - 32px); background: var(--bg); color: var(--ink); }
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
 
+.rd-links { display: grid; gap: 8px; }
+.rd-links .btn { width: 100%; }
+.boxes { margin: 0 0 16px; }
+.boxes summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 500; }
+.boxes ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.boxes li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.boxes li.is-done { color: var(--muted); text-decoration: line-through; }
+.boxes .btn { min-height: 44px; padding: 8px 16px; font-size: 17px; }
 .toast {
   position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto;
-  background: var(--ink); color: var(--bg); padding: 16px 20px; border-radius: var(--r-md); font-weight: 500; z-index: 10;
+  background: var(--ink); color: var(--bg); padding: 16px 20px; border-radius: var(--r-md); font-weight: 500; z-index: 10; pointer-events: none;
 }
 
 @media (max-width: 420px) {

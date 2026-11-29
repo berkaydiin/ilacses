@@ -1,10 +1,10 @@
 // Çevrimdışı çalışma: uygulama dosyaları ilk açılışta önbelleğe alınır.
 // Dosyalar değişince CACHE adındaki sürümü artır.
-const CACHE = 'ilacses-v1.0.0';
+const CACHE = 'ilacses-v1.1.0';
 const CORE = [
   './', 'index.html', 'demo.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/cabinet.js', 'js/db.js', 'js/decoder-worker.js', 'js/gs1.js', 'js/guidance.js',
-  'js/scanner.js', 'js/sound.js', 'js/speak.js', 'js/tr.js',
+  'js/scanner.js', 'js/sound.js', 'js/speak.js', 'js/tr.js', 'js/reminders.js',
   'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm',
   'data/demo.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/mark.svg',
