@@ -58,8 +58,9 @@ export class Speaker {
       if (priority !== 'low') setTimeout(() => this.onend?.(), Math.min(9000, 600 + text.length * 55));
       return;
     }
-    if (priority === 'low' && (speechSynthesis.speaking || speechSynthesis.pending)) return;
-    if (priority === 'high') speechSynthesis.cancel();
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    if (priority === 'low' && busy) return;
+    if (priority === 'high' && busy) speechSynthesis.cancel();
 
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'tr-TR';
@@ -70,7 +71,9 @@ export class Speaker {
       this.speaking = speechSynthesis.speaking;
       if (priority !== 'low' && !speechSynthesis.pending) this.onend?.();
     };
-    speechSynthesis.speak(u);
+    // iOS Safari'de cancel() hemen ardından gelen konuşmayı yutabiliyor; kısa bir ara ver
+    if (priority === 'high' && busy) setTimeout(() => speechSynthesis.speak(u), 80);
+    else speechSynthesis.speak(u);
   }
 
   repeat() { if (this.lastImportant) this.say(this.lastImportant, 'high'); }

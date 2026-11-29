@@ -209,6 +209,23 @@ with sync_playwright() as p:
     check('gerçek barkod: ad ve etken madde', r_real.startswith('Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hcl.'), r_real)
     page.screenshot(path=SHOTS / '16-gercek-liste.png', full_page=True)
 
+    # Uygulama arka plana geçince kamera durur, dönünce yeniden açılır
+    page.goto(URL + '#/tara')
+    page.wait_for_function('ilacses.scanner.running', timeout=10000)
+    page.evaluate("Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))")
+    page.wait_for_timeout(300)
+    stopped = not page.evaluate('ilacses.scanner.running')
+    page.evaluate("Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))")
+    page.wait_for_function('ilacses.scanner.running', timeout=10000)
+    check('arka plana geçince kamera durur, dönünce açılır', stopped)
+    page.click('#btn-stop')
+
+    # Liste sürümü aynıysa açılışta büyük liste yeniden indirilmez
+    big_before = sum(1 for l in open('/tmp/e2e/server.log') if 'ilaclar.json' in l and 'surum' not in l)
+    page.goto(URL + '#/'); page.reload(); page.wait_for_timeout(1500)
+    big_after = sum(1 for l in open('/tmp/e2e/server.log') if 'ilaclar.json' in l and 'surum' not in l)
+    check('liste her açılışta yeniden indirilmez', big_after == big_before, f'{big_before} -> {big_after}')
+
     # Excel içe aktarma (TİTCK benzeri dosya)
     page.goto(URL + '#/ayarlar'); page.wait_for_timeout(300)
     page.set_input_files('#file-db', str(ROOT / 'test/fixtures/titck_ornek.xlsx'))

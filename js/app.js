@@ -8,7 +8,7 @@ import { parseGs1 } from './gs1.js';
 import * as db from './db.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName } from './tr.js';
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, guidance: true, beeps: true, haptics: true, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
@@ -190,6 +190,8 @@ let lastScan = null;
 let undoTimer = null;
 
 async function showResult(parsed) {
+  // İlk açılışta liste hâlâ yazılıyorsa birkaç saniye bekle; yoksa ilaç "listede yok" sanılır
+  await Promise.race([bundleReady, new Promise((r) => setTimeout(r, 8000))]);
   const product = await db.lookup(parsed.gtin);
   const ev = evaluateScan(parsed, product, cabinet, new Date());
   if (ev.med) cabinet.addBox(parsed.gtin, parsed);
@@ -582,7 +584,19 @@ globalThis.ilacses = { scanner, cabinet, speaker, db, showResult, settings, VERS
 
 route();
 firstRun();
-db.ensureBundled((done, total) => {
+let wasScanning = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    wasScanning = scanner.running && currentView === 'scan';
+    if (scanner.running) scanner.stop();
+    speaker.stop();
+  } else if (wasScanning && currentView === 'scan') {
+    wasScanning = false;
+    startScan({ auto: true });
+  }
+});
+
+const bundleReady = db.ensureBundled((done, total) => {
   const hint = $('#db-hint');
   if (currentView === 'home') { hint.hidden = false; hint.textContent = `İlaç listesi hazırlanıyor: ${Math.round(100 * done / total)}%`; }
 }).then(async (n) => {

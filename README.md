@@ -89,7 +89,7 @@ Bulunan bölgenin merkezi ve boyutu "sola kaydır", "yaklaştır" gibi tariflere
 node --test test/unit.test.mjs          # 26 birim testi: GS1, Türkçe okunuş, doz mantığı, FEFO, stok, etken madde eşleştirme, takvim dosyası, Excel sütun bulma
 node test/eval_scenes.mjs               # 13 sentetik kutu sahnesinde bulucu ve çözücü (12/12 bulundu, 12/12 okundu, kodsuz sahnede yanlış alarm yok)
 python3 -m http.server 8765 &
-python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 41 kontrol
+python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 43 kontrol
 ```
 
 Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, aynı kutunun hemen yeniden okunması, "Aldım" sonrası çift doz uyarısı, yakına gönderme, "Bu kutu bitti", takvim dosyası, tarihi geçmiş kutuda alarm, TİTCK listesinin ilk açılışta yüklenmesi ve gerçek bir barkodda adın ve etken maddenin söylenmesi, Excel içe aktarma, internetsiz açılma ve kod çözme. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.

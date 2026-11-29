@@ -158,6 +158,12 @@ export async function ensureBundled(onProgress) {
   try {
     let have = null;
     try { have = localStorage.getItem(BUNDLE_KEY); } catch { /* yok */ }
+    if (have) {
+      try {
+        const v = await (await fetch(new URL('../data/ilaclar-surum.json', import.meta.url))).json();
+        if (v.version === have && (await count()) > 0) return 0;
+      } catch { if ((await count()) > 0) return 0; }   // internet yok: eldeki liste yeterli
+    }
     const r = await fetch(new URL('../data/ilaclar.json', import.meta.url));
     if (!r.ok) return 0;
     const j = await r.json();

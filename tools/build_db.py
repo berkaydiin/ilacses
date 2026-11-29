@@ -67,6 +67,7 @@ def main(path):
         'rows': [[g, n, i] for g, (n, i) in out.items()],
     }
     dest.write_text(json.dumps(payload, ensure_ascii=False, separators=(',', ':')))
+    (dest.parent / 'ilaclar-surum.json').write_text(json.dumps({'version': version, 'count': len(out)}))
     print(f'{len(out)} ilaç yazıldı -> {dest} ({skipped} satır atlandı, {dest.stat().st_size // 1024} KB, sürüm {version})')
 
 if __name__ == '__main__':
