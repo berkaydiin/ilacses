@@ -10,7 +10,8 @@ Kullanım (proje klasöründen, sunucu açıkken):
 """
 import base64, subprocess, tempfile, time
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+import asyncio
+from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 CAM = '/tmp/ilacses-video-cam.y4m'
@@ -47,7 +48,7 @@ def make_cam():
             d.text((x + s + 24, y + 8 + i * (s // 4)), ln, font=f, fill=(40, 40, 40))
         im = Image.blend(im, Image.effect_noise((W, H), 12).convert('RGB'), 0.05)
         return im.filter(ImageFilter.GaussianBlur(blur)) if blur else im
-    frames = [back] * 55 + [side(0.2, 0.55, 0.22, 6)] * 50 + [side(0.45, 0.5, 0.36)] * 60
+    frames = [back] * 55 + [side(0.31, 0.55, 0.22, 5)] * 50 + [side(0.45, 0.5, 0.36)] * 60
     with tempfile.TemporaryDirectory() as d:
         for i, f in enumerate(frames): f.save(f'{d}/f{i:03d}.png')
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', '10', '-i', f'{d}/f%03d.png',
@@ -63,14 +64,22 @@ OUT.mkdir(exist_ok=True)
 FAKE_TTS = """
 window.__spoken = [];
 const synth = {
-  speaking: false, pending: false, _t: null,
-  getVoices() { return [{ name: 'Türkçe', lang: 'tr-TR' }]; },
-  addEventListener() {}, cancel() { clearTimeout(this._t); if (this._u) { const u = this._u; this._u = null; this.speaking = false; window.__spoken.at(-1).end = Date.now(); u.onerror && u.onerror(); } },
-  speak(u) {
+  speaking: false, pending: false, _q: [], _cur: null, _t: null,
+  getVoices() { return [{ name: 'Türkçe', lang: 'tr-TR', voiceURI: 'tr', localService: true }]; },
+  addEventListener() {},
+  cancel() {
+    clearTimeout(this._t); const c = this._cur; this._q = []; this._cur = null; this.speaking = false; this.pending = false;
+    if (c) { window.__spoken.at(-1).end = Date.now(); c.onerror && c.onerror({ error: 'interrupted' }); }
+  },
+  // Uygulama uzun metni cümle cümle sıraya koyar; her parça sırayla, gerçekçi sürede okunur
+  speak(u) { this._q.push(u); this.pending = this.speaking; if (!this._cur) this._next(); },
+  _next() {
+    const u = this._q.shift();
+    if (!u) { this.speaking = false; this.pending = false; return; }
     const dur = Math.min(11000, 400 + u.text.length * 68 / (u.rate || 1));
     window.__spoken.push({ t: Date.now(), end: Date.now() + dur, text: u.text });
-    this.speaking = true; this._u = u;
-    this._t = setTimeout(() => { this.speaking = false; this._u = null; u.onend && u.onend(); }, dur);
+    this._cur = u; this.speaking = true; this.pending = this._q.length > 0;
+    this._t = setTimeout(() => { this._cur = null; this.pending = this._q.length > 0; u.onend && u.onend(); this._next(); }, dur);
   },
 };
 Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
@@ -97,65 +106,71 @@ def ts(sec):
     return f'{int(h):02d}:{int(m):02d}:{s:06.3f}'
 
 
-def tap(page, sel):
-    box = page.locator(sel).bounding_box()
-    page.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
-    page.mouse.down(); page.mouse.up()
+async def tap(page, sel):
+    box = await page.locator(sel).bounding_box()
+    await page.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+    await page.mouse.down(); await page.mouse.up()
 
 
-def wait_quiet(page, extra=900, timeout=20):
+async def wait_quiet(page, extra=900, timeout=20):
     end = time.time() + timeout
-    page.wait_for_timeout(300)
-    while time.time() < end and page.evaluate('speechSynthesis.speaking'):
-        page.wait_for_timeout(150)
-    page.wait_for_timeout(extra)
+    await page.wait_for_timeout(300)
+    while time.time() < end and await page.evaluate('speechSynthesis.speaking'):
+        await page.wait_for_timeout(150)
+    await page.wait_for_timeout(extra)
 
 
-with tempfile.TemporaryDirectory() as vdir, sync_playwright() as p:
-    browser = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=[
-        '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CAM}',
-        '--autoplay-policy=no-user-gesture-required'])
-    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='tr-TR',
-                              permissions=['camera'], has_touch=True, is_mobile=True)
-    ctx.add_init_script(FAKE_TTS)
-    page = ctx.new_page()
-    # Chrome'un ekran yayını: kareler telefonun gerçek çözünürlüğünde (2x) gelir
-    frames = []
-    cdp = ctx.new_cdp_session(page)
-    def on_frame(e):
-        frames.append((time.time(), e['data']))
-        cdp.send('Page.screencastFrameAck', {'sessionId': e['sessionId']})
-    cdp.on('Page.screencastFrame', on_frame)
-    page.goto(URL)
-    page.wait_for_function('window.ilacses && ilacses.db', timeout=10000)
-    # Liste yüklensin, dolaba okutulacak kutunun ilacı eklensin (doz saati: şimdi)
-    page.wait_for_function('ilacses.db.count().then(n => n > 20000)', timeout=60000, polling=500)
-    page.evaluate('''(() => {
-      const d = new Date(); const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      return ilacses.db.lookup(window.__gtin = '%s').then(p => ilacses.cabinet.upsertMed({ gtin: window.__gtin, name: p ? p.name : 'DEMO', nickname: 'Tansiyon ilacım', times: [hh], ingredient: p && p.ingredient }));
-    })()''' % GTIN)
-    page.goto(URL + '#/dolap'); page.goto(URL + '#/')
-    page.wait_for_timeout(600)
-    cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 90, 'maxWidth': 780, 'maxHeight': 1688, 'everyNthFrame': 1})
-    page.wait_for_timeout(300)
-    t0 = time.time()                       # videonun başlayacağı an
-    page.evaluate('window.__spoken.length = 0')
-    page.wait_for_timeout(2600)
+async def record():
+    """Uygulamayı oynatır ve Chrome'un ekran yayınını kaydeder. Async: Chrome her kareden sonra onay bekler;
+    onay geç giderse arada kare çekilmez ve görüntü donar. Burada her kare geldiği anda onaylanır."""
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=[
+            '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CAM}',
+            '--autoplay-policy=no-user-gesture-required'])
+        ctx = await browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='tr-TR',
+                                        permissions=['camera'], has_touch=True, is_mobile=True)
+        await ctx.add_init_script(FAKE_TTS)
+        page = await ctx.new_page()
+        frames = []
+        cdp = await ctx.new_cdp_session(page)
+        def on_frame(e):
+            frames.append((e.get('metadata', {}).get('timestamp') or time.time(), e['data']))
+            asyncio.ensure_future(cdp.send('Page.screencastFrameAck', {'sessionId': e['sessionId']}))
+        cdp.on('Page.screencastFrame', on_frame)
+        await page.goto(URL)
+        await page.wait_for_function('window.ilacses && ilacses.db', timeout=10000)
+        # Liste yüklensin, dolaba okutulacak kutunun ilacı eklensin (doz saati: şimdi)
+        await page.wait_for_function('ilacses.db.count().then(n => n > 20000)', timeout=60000, polling=500)
+        await page.evaluate('''(() => {
+          const d = new Date(); const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+          return ilacses.db.lookup(window.__gtin = '%s').then(p => ilacses.cabinet.upsertMed({ gtin: window.__gtin, name: p ? p.name : 'DEMO', nickname: 'Tansiyon ilacım', times: [hh], ingredient: p && p.ingredient }));
+        })()''' % GTIN)
+        await page.goto(URL + '#/dolap'); await page.goto(URL + '#/')
+        await page.wait_for_timeout(600)
+        await cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 90, 'maxWidth': 780, 'maxHeight': 1688, 'everyNthFrame': 1})
+        await page.wait_for_timeout(300)
+        t0 = time.time()                       # videonun başlayacağı an
+        await page.evaluate('window.__spoken.length = 0')
+        await page.wait_for_timeout(2600)
 
-    tap(page, '#btn-scan')
-    page.wait_for_selector('#view-result:not([hidden])', timeout=40000)
-    wait_quiet(page, 1200)
-    tap(page, '#btn-taken')
-    wait_quiet(page, 1500)
-    tap(page, 'a[data-nav="dolap"]')
-    page.wait_for_timeout(3200)
-    t1 = time.time()
+        await tap(page, '#btn-scan')
+        await page.wait_for_selector('#view-result:not([hidden])', timeout=40000)
+        await wait_quiet(page, 1200)
+        await tap(page, '#btn-taken')
+        await wait_quiet(page, 1500)
+        await tap(page, 'a[data-nav="dolap"]')
+        await page.wait_for_timeout(3200)
+        t1 = time.time()
 
-    spoken = page.evaluate('window.__spoken')
-    t_epoch0 = page.evaluate('Date.now()') / 1000 - (time.time() - t0)
-    cdp.send('Page.stopScreencast')
-    ctx.close(); browser.close()
+        spoken = await page.evaluate('window.__spoken')
+        t_epoch0 = await page.evaluate('Date.now()') / 1000 - (time.time() - t0)
+        await cdp.send('Page.stopScreencast')
+        await ctx.close(); await browser.close()
+        return frames, spoken, t0, t1, t_epoch0
 
+
+with tempfile.TemporaryDirectory() as vdir:
+    frames, spoken, t0, t1, t_epoch0 = asyncio.run(record())
     length = t1 - t0
     mp4 = OUT / 'ilacses-tanitim.mp4'
     # Kareler yalnızca ekran değişince gelir: her kareyi bir sonrakine kadar ekranda tut
