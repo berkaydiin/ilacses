@@ -1,0 +1,18 @@
+{
+  "name": "ilacses",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "İlaç kutusundaki karekodu okuyup sesli söyleyen erişilebilir web uygulaması",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test test/unit.test.mjs && node test/eval_scenes.mjs",
+    "e2e": "python3 tools/make_cam_video.py && python3 test/e2e.py /tmp/ilacses-cam.y4m",
+    "demo-codes": "node tools/make_demo_codes.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "bwip-js": "^4.5.0",
+    "zxing-wasm": "3.1.8"
+  }
+}

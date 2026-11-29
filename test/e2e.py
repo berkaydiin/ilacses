@@ -1,0 +1,198 @@
+"""Uçtan uca test: gerçek Chrome, sahte kamera (video dosyası), sahte konuşma motoru.
+
+Çalıştırma:
+  npm install && python3 tools/make_cam_video.py
+  python3 -m http.server 8765 -d . &        (proje klasöründen)
+  python3 test/e2e.py
+
+Kontrol edilenler:
+  1. İlk açılış penceresi, ana sayfa
+  2. Kamera açılır, kod yokken "Kod görünmüyor" uyarısı
+  3. Kod solda ve bulanıkken yön tarifi
+  4. Kod ortaya gelince okunur, ilaç adı ve tarih söylenir
+  5. Dolaba ekleme, tekrar okutunca kısa ad söylenmesi, "Aldım" sonrası çift doz uyarısı
+  6. Fotoğraftan okuma: tarihi geçmiş kutuda tehlike uyarısı
+  7. axe-core ile erişilebilirlik taraması
+"""
+import sys, json, time, re
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+CAM = sys.argv[1] if len(sys.argv) > 1 else '/tmp/ilacses-cam.y4m'
+AXE = (ROOT / 'node_modules/axe-core/axe.min.js').read_text()
+SHOTS = Path('/tmp/ilacses-shots'); SHOTS.mkdir(parents=True, exist_ok=True)
+URL = 'http://localhost:8765/index.html'
+
+FAKE_TTS = """
+window.__spoken = [];
+const fakeSynth = {
+  speaking: false, pending: false, _q: [],
+  getVoices() { return [{ name: 'Test Türkçe', lang: 'tr-TR' }]; },
+  addEventListener() {}, cancel() { this._q = []; this.speaking = false; },
+  speak(u) {
+    window.__spoken.push({ t: performance.now(), text: u.text });
+    this.speaking = true;
+    setTimeout(() => { this.speaking = false; u.onend && u.onend(); }, Math.min(1500, 40 * u.text.length));
+  },
+};
+Object.defineProperty(window, 'speechSynthesis', { value: fakeSynth, configurable: true });
+window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+"""
+
+results = []
+def check(name, ok, detail=''):
+    results.append((name, bool(ok), detail))
+    print(('GEÇTİ ' if ok else 'KALDI ') + name + (f'  [{detail}]' if detail else ''))
+
+def spoken(page):
+    return [s['text'] for s in page.evaluate('window.__spoken')]
+
+def wait_spoken(page, pattern, timeout=20):
+    end = time.time() + timeout
+    while time.time() < end:
+        for s in spoken(page):
+            if re.search(pattern, s): return s
+        time.sleep(0.2)
+    return None
+
+def axe(page, label):
+    page.add_script_tag(content=AXE)
+    r = page.evaluate("""async () => { const r = await axe.run(document, { runOnly: ['wcag2a','wcag2aa','wcag21aa','best-practice'] });
+      return r.violations.map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, target: v.nodes.slice(0,3).map(n => n.target.join(' ')) })); }""")
+    serious = [v for v in r if v['impact'] in ('serious', 'critical')]
+    check(f'erişilebilirlik ({label})', not serious, json.dumps(r, ensure_ascii=False) if r else 'ihlal yok')
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=[
+        '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CAM}',
+        '--autoplay-policy=no-user-gesture-required'])
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='tr-TR',
+                              permissions=['camera'], has_touch=True, is_mobile=True)
+    ctx.add_init_script(FAKE_TTS)
+    page = ctx.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda m: m.type == 'error' and errors.append(m.text))
+    page.goto(URL)
+
+    # 1) ilk açılış
+    page.wait_for_selector('#first-run[open]', timeout=5000)
+    page.screenshot(path=SHOTS / '01-ilk-acilis.png')
+    axe(page, 'ilk açılış penceresi')
+    page.click('#first-run button[value="ses"]')
+    check('ilk açılış sorusu kapanır', page.evaluate('!document.querySelector("#first-run").open'))
+    page.evaluate('ilacses.db.loadDemo()')
+    page.wait_for_timeout(300)
+    page.goto(URL + '#/'); page.wait_for_timeout(400)
+    page.screenshot(path=SHOTS / '02-ana-sayfa.png')
+    axe(page, 'ana sayfa')
+
+    # 2-4) tarama
+    t0 = time.time()
+    page.click('#btn-scan')
+    page.wait_for_selector('#view-scan:not([hidden])')
+    check('kamera açılır', wait_spoken(page, r'Kamera açık', 5))
+    check('fener yoksa fener düğmesi gizli', not page.is_visible('#btn-torch'))
+    nocode = wait_spoken(page, r'Kod görünmüyor', 8)
+    check('kod yokken uyarı', nocode, nocode or '')
+    page.screenshot(path=SHOTS / '03-tarama.png')
+    page.wait_for_selector('#view-result:not([hidden])', timeout=30000)
+    dt = time.time() - t0
+    all_spoken = spoken(page)
+    guide = [s for s in all_spoken if re.search(r'kaydır|yaklaştır|uzaklaştır|Sabit tut|Kod ortada', s)]
+    check('yön tarifi verildi', guide, ' | '.join(dict.fromkeys(guide)))
+    res = all_spoken[-1]
+    check('sonuç söylendi: ad + tarih', re.search(r'Parasetamol 500 miligram 20 tablet\. Son kullanma tarihi 23 Ocak 2028', res), res)
+    check('sonuç ekranı başlığı', page.inner_text('#result-h') == 'Parasetamol 500 mg 20 tablet', page.inner_text('#result-h'))
+    page.screenshot(path=SHOTS / '04-sonuc.png', full_page=True)
+    axe(page, 'sonuç')
+    diag = page.evaluate('({frames: ilacses.scanner.stats.frames, decodes: ilacses.scanner.stats.decodes, ms: Math.round(ilacses.scanner.stats.decodeMs)})')
+    check('tarama süresi', True, f'{dt:.1f} sn (video 9 sn sonra ortada kod gösteriyor), {diag}')
+
+    # 5) dolaba ekle
+    page.click('#btn-add')
+    page.wait_for_selector('#view-edit:not([hidden])')
+    check('ad listeden gelir', page.input_value('#f-name') == 'Parasetamol 500 mg 20 tablet', page.input_value('#f-name'))
+    page.fill('#f-nick', 'Baş ağrısı ilacım')
+    page.screenshot(path=SHOTS / '05-dolaba-ekle.png', full_page=True)
+    axe(page, 'düzenleme formu')
+    page.click('#edit-form button[type=submit]')
+    page.wait_for_selector('#view-cabinet:not([hidden])')
+    page.screenshot(path=SHOTS / '06-dolap.png', full_page=True)
+    axe(page, 'dolap')
+    check('dolapta 1 ilaç', page.locator('#cab-list .card').count() == 1)
+
+    # Aynı kutuyu yeniden okut (videoda kod hep ortada değil; döngüyü bekle)
+    page.evaluate('ilacses.scanner.lastAccepted = {key:null, at:0}')
+    n_before = len(spoken(page))
+    page.goto(URL + '#/tara')
+    page.wait_for_selector('#view-result:not([hidden])', timeout=40000)
+    res2 = spoken(page)[-1]
+    check('kısa ad önce söylenir', res2.startswith('Baş ağrısı ilacım. Parasetamol'), res2)
+    page.click('#btn-taken')
+    page.wait_for_timeout(300)
+    check('aldım kaydı', wait_spoken(page, r'^Kaydettim: Baş ağrısı ilacım', 3))
+    page.screenshot(path=SHOTS / '07-aldim.png', full_page=True)
+
+    page.evaluate('ilacses.scanner.lastAccepted = {key:null, at:0}')
+    page.click('#btn-again')
+    page.wait_for_function('document.querySelector("#view-result").hidden === false && window.__spoken.at(-1).text.includes("önce aldın")', timeout=40000)
+    res3 = spoken(page)[-1]
+    check('çift doz uyarısı en başta', res3.startswith('Dikkat. Bu ilacı 1 dakika önce aldın.'), res3)
+    check('çift doz: kırmızı bant', 'is-danger' in page.get_attribute('#result-banner', 'class'))
+    page.screenshot(path=SHOTS / '08-cift-doz.png', full_page=True)
+
+    # 6) fotoğraftan oku: tarihi geçmiş kutu (scene-02 -> demo kod 3, METFORMIN, SKT Ekim 2026)
+    page.goto(URL + '#/')
+    page.wait_for_selector('#view-home:not([hidden])')
+    page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/scenes/scene-02.jpg'))
+    page.wait_for_function('window.__spoken.at(-1).text.startsWith("Dikkat. Bu kutunun")', timeout=15000)
+    res4 = spoken(page)[-1]
+    check('tarihi geçmiş kutu: önce uyarı', re.search(r'^Dikkat\. Bu kutunun son kullanma tarihi geçmiş\. Tarih 20 Ekim 2026', res4), res4)
+    check('dolapta olmayan ilaç uyarısı', 'dolabında kayıtlı değil' in res4)
+    check('dolapta olmayan ilaçta "Aldım" gizli', not page.is_visible('#btn-taken') and not page.is_visible('#btn-undo'))
+    page.screenshot(path=SHOTS / '09-tarihi-gecmis.png', full_page=True)
+
+    # Ayarlar, yardım, yüksek karşıtlık
+    page.goto(URL + '#/ayarlar'); page.wait_for_timeout(400)
+    page.screenshot(path=SHOTS / '10-ayarlar.png', full_page=True)
+    axe(page, 'ayarlar')
+    page.check('input[name="s-theme"][value="contrast"]')
+    page.goto(URL + '#/'); page.wait_for_timeout(300)
+    page.screenshot(path=SHOTS / '11-yuksek-karsitlik.png')
+    axe(page, 'yüksek karşıtlık ana sayfa')
+    page.goto(URL + '#/dolap'); page.wait_for_timeout(300)
+    page.screenshot(path=SHOTS / '12-yuksek-karsitlik-dolap.png', full_page=True)
+    page.goto(URL + '#/yardim'); page.wait_for_timeout(300)
+    axe(page, 'yardım')
+
+    # Excel içe aktarma (TİTCK benzeri dosya)
+    page.goto(URL + '#/ayarlar'); page.wait_for_timeout(300)
+    page.set_input_files('#file-db', str(ROOT / 'test/fixtures/titck_ornek.xlsx'))
+    page.wait_for_function('document.querySelector("#db-status").textContent.includes("eklendi")', timeout=15000)
+    check('Excel listesi içe aktarılır', '2 ilaç eklendi' in page.inner_text('#db-status'), page.inner_text('#db-status'))
+    check('aranan ilaç bulunur', page.evaluate('ilacses.db.lookup("08699821190094").then(p => p && p.name)') == 'ACNEGEN 20 MG 30 KAPSUL')
+
+    # Çevrimdışı: servis çalışanı hazır olduktan sonra internet kesilir, sayfa yeniden açılır
+    page.goto(URL + '#/'); page.evaluate('navigator.serviceWorker.ready.then(() => true)')
+    page.wait_for_timeout(1500)
+    page.reload(); page.wait_for_timeout(800)   # sayfa artık servis çalışanının denetiminde
+    ctx.set_offline(True)
+    page.reload(); page.wait_for_selector('#btn-scan', timeout=10000)
+    check('internetsiz açılır', page.is_visible('#btn-scan'))
+    page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/scenes/scene-03.jpg'))
+    page.wait_for_function('window.__spoken.length && /Son kullanma tarihi/.test(window.__spoken.at(-1).text)', timeout=15000)
+    check('internetsiz kod çözülür', True, spoken(page)[-1])
+    ctx.set_offline(False)
+
+    # Demo sayfası
+    page.goto('http://localhost:8765/demo.html'); page.wait_for_timeout(1500)
+    page.screenshot(path=SHOTS / '13-demo.png', full_page=True)
+    check('demo sayfasında 4 kod', page.locator('#sheet canvas').count() == 4)
+
+    errs = [e for e in errors if 'favicon' not in e]
+    check('konsol hatası yok', not errs, ' | '.join(errs[:5]))
+    browser.close()
+
+print(f"\n{sum(ok for _, ok, _ in results)}/{len(results)} kontrol geçti")

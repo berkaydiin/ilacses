@@ -1,0 +1,96 @@
+# İlaçSes
+
+İlaç kutusundaki karekodu okuyup ilacın adını, son kullanma tarihini ve doz durumunu sesli söyleyen bir web uygulaması. Görme engelli kullanıcılar için yapıldı. CSFest 2027 ("Engelsiz Yaşam İçin Teknoloji") başvurusu.
+
+Telefonda tarayıcıdan açılır, ana ekrana uygulama gibi eklenebilir. İlk açılıştan sonra internet olmadan da çalışır. Hiçbir veri telefondan dışarı çıkmaz.
+
+## Ne yapıyor
+
+- Kamerayı kutuya tutunca karekodu arar. Kod görününce bip sesleri başlar, kod ortaya yaklaştıkça bipler sıklaşır ve incelir. Arada "telefonu biraz sola kaydır", "yaklaştır", "sabit tut" gibi tarifler verir.
+- Kod okununca ilacın adını ve son kullanma tarihini söyler: "Parol 500 miligram 20 tablet. Son kullanma tarihi Mart 2027. 4 ay var."
+- Tarihi geçmiş kutuda alarm çalar ve bunu her şeyden önce söyler.
+- İlaç dolabı: kullanıcı (ya da bir yakını) ilaçlarını bir kez ekler. Sonra okutulan kutu dolapta yoksa "Bu ilaç dolabında kayıtlı değil" der. Doz saati girildiyse dozun alınıp alınmadığını söyler. Aynı ilaç kısa süre önce alındıysa "Dikkat, bu ilacı 50 dakika önce aldın" uyarısı verir.
+- Ekran okuyucu (TalkBack, VoiceOver) kullananlar için ayrı kip, yüksek karşıtlık teması, sesle yazma.
+
+## Neden karekod
+
+2010'dan beri Türkiye'de satılan her ilaç kutusunda İlaç Takip Sistemi'nin karekodu (GS1 DataMatrix) var. Kodun içinde ürün numarası (GTIN), seri numarası, son kullanma tarihi ve parti numarası yazılı. Fotoğraftan yazı okumaya (OCR) göre farkı şu: karekodda hata düzeltme var ve GTIN'in kontrol hanesi doğrulanabiliyor. Yanlış okunan bir kod reddedilir, kullanıcıya yanlış tarih söylenmez.
+
+GTIN'den ilacın adını bulmak için TİTCK'nin yayımladığı ilaç listesi kullanılıyor (aşağıda nasıl yükleneceği var).
+
+İTS Mobil uygulaması da karekodu okuyor, ama gören kullanıcı için tasarlanmış: kodu küçük bir çerçeveye hizalamak ve sonucu ekrandan okumak gerekiyor. İlaçSes'in farkı yönlendirme, sesli sonuç ve kişisel ilaç dolabı.
+
+## Çalıştırma
+
+Kamera yalnızca `https` ya da `localhost` adresinde açılır.
+
+```bash
+cd ilacses
+python3 -m http.server 8000
+# tarayıcıda: http://localhost:8000
+```
+
+Telefonda denemek için uygulamayı https ile yayımlamak gerekiyor. En kolayı GitHub Pages:
+
+1. GitHub'da yeni bir depo aç, bu klasördeki dosyaları yükle.
+2. Settings > Pages > "Deploy from a branch", dal `main`, klasör `/ (root)`.
+3. Birkaç dakika sonra `https://<kullanıcı-adı>.github.io/<depo-adı>/` adresinde açılır.
+4. Telefonda Chrome ile aç, menüden "Ana ekrana ekle".
+
+## İlaç listesini yüklemek
+
+Uygulama liste olmadan da tarihi okur, ama ilacın adını söyleyemez. İki yol var:
+
+- **Telefondan:** TİTCK sitesinden ilaç listesini (Excel) indir. Uygulamada Ayarlar > İlaç listesi > "Excel ya da CSV yükle". Barkod ve ilaç adı sütunlarını başlıklardan kendisi bulur.
+- **Uygulamaya gömmek:** `python3 tools/build_db.py liste.xlsx` komutu `data/ilaclar.json` dosyasını üretir. Bu dosyayla yayımlanırsa uygulamayı açan herkes listeye ilk açılışta sahip olur.
+
+Sunum için Ayarlar'da "Demo listesini yükle" düğmesi ve `demo.html` sayfasında yazdırılabilir demo karekodları var. Demo kodlarının tarihleri her açılışta bugüne göre üretilir: biri geçmiş, biri 16 gün sonra doluyor. Demo GTIN'leri `02` önekli; GS1'de bu önek dahili kullanıma ayrılmış, gerçek bir ürünle çakışmaz.
+
+## Klasör yapısı
+
+```
+index.html, css/app.css     arayüz
+js/app.js                   ekranlar, sonuç, dolap, ayarlar
+js/gs1.js                   karekod çözümleme (GS1 AI 01/17/10/21), GTIN doğrulama
+js/guidance.js              kod henüz okunmadan yerini bulan hızlı sezgisel bulucu ve yön tarifi
+js/scanner.js               kamera döngüsü, kod çözme, fener, yakınlaştırma
+js/decoder-worker.js        zxing-wasm ile kod çözme (ayrı iş parçacığında)
+js/cabinet.js               ilaç dolabı, doz pencereleri, ne söyleneceğinin kararı
+js/tr.js                    "500 MG 20 FTB" -> "500 miligram 20 film tablet" gibi Türkçe okunuş
+js/speak.js, js/sound.js    konuşma, bip ve titreşim
+js/db.js                    GTIN -> ilaç adı veritabanı (IndexedDB), Excel içe aktarma
+sw.js, manifest.webmanifest çevrimdışı çalışma, ana ekrana ekleme
+tools/                      liste dönüştürücü, demo ve test görseli üreticileri
+test/                       birim testleri, sentetik sahneler, uçtan uca test
+vendor/                     zxing-wasm (MIT), SheetJS (Apache-2.0), bwip-js (MIT)
+```
+
+## Kod bulucu nasıl çalışıyor
+
+Kamera karesi 320 piksel genişliğe küçültülüp 8x8'lik hücrelere bölünüyor. Karekod hücrelerinde hem yatay hem dikey yönde çok sık ve keskin geçiş olur. Bu hücreler işaretlenip birleştiriliyor. Sonra kareye benzeyen, dolu, koyu piksel oranı yarıya yakın bölge seçiliyor; DataMatrix'in kenarındaki dolu "L" çizgisi bulunursa puan artıyor. Yazı satırları uzun ve ince olduğu için kare şartına takılıyor. Büyük kodlar için aynı işlem yarım ölçekte bir kez daha yapılıyor. Bir kare telefonda birkaç milisaniye sürüyor.
+
+Bulunan bölgenin merkezi ve boyutu "sola kaydır", "yaklaştır" gibi tariflere çevriliyor. Aynı tarif 4,5 saniyeden önce tekrarlanmıyor, iki tarif arasında en az 2,2 saniye var. Kod ortada olduğu hâlde 4 saniye okunamazsa "biraz uzaklaştır, kamera netlesin" deniyor; çoğu telefon kutuya çok yaklaşınca odaklanamıyor. Bu yüzden varsayılan olarak 2x yakınlaştırma açık, telefon 15-20 cm uzakta tutulabiliyor.
+
+## Testler
+
+```bash
+node --test test/unit.test.mjs          # 18 birim testi: GS1, Türkçe okunuş, doz mantığı, Excel sütun bulma
+node test/eval_scenes.mjs               # 13 sentetik kutu sahnesinde bulucu ve çözücü (12/12 bulundu, 12/12 okundu, kodsuz sahnede yanlış alarm yok)
+python3 -m http.server 8765 &
+python3 test/e2e.py /tmp/cam.y4m        # gerçek Chrome + sahte kamera videosu, 31 kontrol
+```
+
+Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, "Aldım" sonrası çift doz uyarısı, tarihi geçmiş kutuda alarm, Excel içe aktarma, internetsiz açılma ve kod çözme. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
+
+## Bilinen sınırlar
+
+- Bildirimle hatırlatma yok. Tarayıcıdaki web uygulamaları kapalıyken güvenilir zamanlı bildirim gönderemiyor. Uygulama açılınca bekleyen dozları ve süresi yaklaşan kutuları söylüyor.
+- iPhone'da titreşim ve fener tarayıcı tarafından desteklenmiyor. Ses ve bip çalışıyor.
+- Geri çekilmiş ilaç (toplatma kararı) kontrolü internet ve İTS erişimi gerektiriyor; şimdilik yok.
+- Uygulama doz önermez. Yalnızca kutuda yazanı ve kullanıcının girdiği saatleri okur.
+
+## Sıradaki adım: kullanıcı testi
+
+Görme engelli 5 kullanıcıyla, her biri kendi telefonunda ve kendi ilaç kutularıyla:
+kodu bulma süresi (saniye), tarifleri anlayıp anlamadığı, kaç kutuda okuma başarısız oldu, ekran okuyucu kipinde sorun var mı.
+Tanılama bilgisi Ayarlar > Tanılama altında (çözme süresi, kamera yakınlaştırma aralığı, Türkçe ses adı).

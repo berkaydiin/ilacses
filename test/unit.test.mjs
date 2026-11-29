@@ -1,0 +1,179 @@
+// Çalıştırma: node --test test/
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseGs1, isValidGtin, parseGs1Date, toGtin14, buildGs1, gtinCheckDigit, GS } from '../js/gs1.js';
+import { speakableName, displayName, expiryText, spanText, durationText, slotName } from '../js/tr.js';
+import { Cabinet, evaluateScan } from '../js/cabinet.js';
+
+const NOW = new Date(2026, 10, 29, 9, 0, 0); // 29 Kasım 2026, 09:00
+const memStore = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
+
+// Kontrol hanesi geçerli örnek GTIN'ler (02 öneki: dahili kullanım, gerçek ürünle çakışmaz)
+const G1 = '0200000000001' + gtinCheckDigit('0200000000001');
+
+test('GTIN kontrol hanesi', () => {
+  assert.equal(isValidGtin('08699821190094'), isValidGtin('8699821190094'));
+  assert.ok(isValidGtin('4006381333931'));   // bilinen geçerli EAN-13
+  assert.ok(!isValidGtin('4006381333932'));
+  assert.ok(isValidGtin(G1));
+  assert.equal(toGtin14('8699821190094'), '08699821190094');
+});
+
+test('GS1 tarihi: gün 00 = ay sonu, kayan yüzyıl penceresi', () => {
+  const d = parseGs1Date('270300', NOW);
+  assert.equal(d.year, 2027); assert.equal(d.month, 3); assert.equal(d.day, 31); assert.ok(d.endOfMonth);
+  assert.equal(parseGs1Date('280229', NOW).day, 29);       // 2028 artık yıl
+  assert.equal(parseGs1Date('270229', NOW), null);         // 2027'de 29 Şubat yok
+  assert.equal(parseGs1Date('271301', NOW), null);
+  assert.equal(parseGs1Date('990101', NOW).year, 1999);    // 2026'dan 73 yıl ileri -> geçmiş yüzyıl
+});
+
+test('parantezli (HRI) biçim', () => {
+  const r = parseGs1(`(01)${G1}(21)ABC123XYZ(17)270331(10)P2409`, { now: NOW });
+  assert.ok(r.ok); assert.equal(r.gtin, G1); assert.equal(r.serial, 'ABC123XYZ'); assert.equal(r.batch, 'P2409');
+  assert.equal(r.expiry.iso, '2027-03-31'); assert.equal(r.confidence, 'high');
+});
+
+test('ham biçim, GS ayırıcılı ve ]d2 önekli', () => {
+  const raw = ']d2' + buildGs1({ gtin: G1, serial: 'SN99887766', expiry: '280115', batch: 'L-77' });
+  const r = parseGs1(raw, { now: NOW });
+  assert.ok(r.ok); assert.equal(r.serial, 'SN99887766'); assert.equal(r.expiry.iso, '2028-01-15'); assert.equal(r.batch, 'L-77');
+});
+
+test('<GS> metin olarak yazılmış ayırıcı', () => {
+  const r = parseGs1(`01${G1}21SN1<GS>1727033110B5`, { now: NOW });
+  assert.equal(r.serial, 'SN1'); assert.equal(r.batch, 'B5'); assert.equal(r.expiry.iso, '2027-03-31');
+});
+
+test('ayırıcısı kaybolmuş dizgide seri numarası onarımı', () => {
+  const r = parseGs1(`01${G1}21K7Q2M9X1727063010PARTI5`, { now: NOW });
+  assert.ok(r.ok); assert.equal(r.serial, 'K7Q2M9X'); assert.equal(r.expiry.iso, '2027-06-30'); assert.equal(r.batch, 'PARTI5');
+  assert.equal(r.confidence, 'low');
+});
+
+test('sıra: önce tarih sonra parti, seri en sonda', () => {
+  const r = parseGs1(`01${G1}17261231${'10'}LOT1${GS}21SERI42`, { now: NOW });
+  assert.equal(r.batch, 'LOT1'); assert.equal(r.serial, 'SERI42'); assert.equal(r.expiry.iso, '2026-12-31');
+});
+
+test('düz EAN-13 barkod', () => {
+  const r = parseGs1('8699821190094', { now: NOW });
+  assert.equal(r.kind, 'barcode'); assert.equal(r.gtin, '08699821190094'); assert.equal(r.ok, isValidGtin('8699821190094'));
+});
+
+test('bozuk okuma reddedilir', () => {
+  const bad = G1.slice(0, 13) + ((+G1[13] + 1) % 10);
+  assert.equal(parseGs1(`(01)${bad}(17)270331`, { now: NOW }).ok, false);
+  assert.equal(parseGs1('', { now: NOW }).ok, false);
+  assert.equal(parseGs1('merhaba dünya', { now: NOW }).ok, false);
+});
+
+test('ilaç adını sese çevirme', () => {
+  assert.equal(speakableName('PAROL 500 MG 20 TB'), 'Parol 500 miligram 20 tablet');
+  assert.equal(speakableName('METFORMIN 1000 MG 60 FTB'), 'Metformin 1000 miligram 60 film tablet');
+  assert.equal(speakableName('IBUPROFEN 100 MG/5 ML 150 ML SURUP'), 'İbuprofen her 5 mililitrede 100 miligram, 150 mililitre şurup');
+  assert.equal(speakableName('ALDARA 5% %5 0.25 GR 12 KREM *'), 'Aldara yüzde 5 yüzde 5 0 virgül 25 gram 12 krem');
+  assert.equal(speakableName('İLAÇ 2,5 MG 28 KAPS'), 'İlaç 2 virgül 5 miligram 28 kapsül');
+  assert.equal(speakableName('DIAZEPAM DESITIN 10MG REKTAL TUP (PSI)'), 'Diazepam desitin 10 miligram rektal tüp');
+});
+
+test('ekran adı', () => {
+  assert.equal(displayName('PAROL 500 MG 20 TB'), 'Parol 500 mg 20 tablet');
+  assert.equal(displayName('METFORMIN 1000 MG 60 FTB'), 'Metformin 1000 mg 60 film tablet');
+  assert.equal(displayName('IBUPROFEN 100 MG/5 ML 150 ML SURUP'), 'İbuprofen 100 mg/5 ml 150 ml şurup');
+  assert.equal(displayName('DIAZEPAM DESITIN 10MG REKTAL TUP (PSI)'), 'Diazepam Desitin 10 mg Rektal tüp');
+  assert.equal(displayName('İSTANBUL ILAC'), 'İstanbul Ilac');
+  assert.equal(displayName(displayName('PAROL 500 MG 20 TB')), 'Parol 500 mg 20 tablet');
+});
+
+test('tarih ve süre ifadeleri', () => {
+  assert.equal(expiryText(parseGs1Date('270300', NOW)), 'Mart 2027');
+  assert.equal(expiryText(parseGs1Date('270315', NOW)), '15 Mart 2027');
+  assert.equal(spanText(12 * 86400000), '12 gün');
+  assert.equal(spanText(122 * 86400000), '4 ay');
+  assert.equal(spanText(430 * 86400000), '1 yıl 2 ay');
+  assert.equal(durationText(130 * 60000), '2 saat 10 dakika');
+  assert.equal(slotName('08:00'), 'sabah'); assert.equal(slotName('20:30'), 'akşam'); assert.equal(slotName('23:30'), 'gece');
+});
+
+test('dolap: doz zamanı, alındı ve çift doz uyarısı', () => {
+  const c = new Cabinet(memStore());
+  c.upsertMed({ gtin: G1, name: 'AMLODIPIN 5 MG 30 TB', nickname: 'Tansiyon ilacım', times: ['08:00', '20:00'] });
+  const parsed = parseGs1(`(01)${G1}(21)A1(17)271231(10)L1`, { now: NOW });
+
+  let ev = evaluateScan(parsed, null, c, NOW);
+  assert.ok(ev.flags.doseDue, 'sabah dozu bekleniyor olmalı');
+  assert.match(ev.speech, /Tansiyon ilacım\. Amlodipin 5 miligram 30 tablet\./);
+  assert.match(ev.speech, /Sabah dozu zamanı/);
+
+  c.recordDose(G1, 'A1', new Date(2026, 10, 29, 8, 10).getTime());
+  ev = evaluateScan(parsed, null, c, NOW);
+  assert.ok(ev.flags.doubleDose, '50 dakika önce alınmış: çift doz uyarısı');
+  assert.equal(ev.level, 'danger');
+  assert.match(ev.speech, /^Dikkat\. Bu ilacı 50 dakika önce aldın\./);
+
+  const later = new Date(2026, 10, 29, 15, 0);
+  ev = evaluateScan(parsed, null, c, later);
+  assert.ok(!ev.flags.doubleDose);
+  assert.match(ev.speech, /Bugün en son saat 8:10 aldın\. Sıradaki doz akşam, saat 20:00\./);
+  assert.ok(evaluateScan(parsed, null, c, new Date(2026, 10, 29, 13, 0)).flags.doubleDose, '4 saat 50 dk sonra tekrar: uyarı');
+
+  const evening = new Date(2026, 10, 29, 19, 30);
+  ev = evaluateScan(parsed, null, c, evening);
+  assert.ok(ev.flags.doseDue); assert.match(ev.speech, /Akşam dozu zamanı, 20:00/);
+});
+
+test('dolap: gece yarısını geçen doz penceresi', () => {
+  const c = new Cabinet(memStore());
+  c.upsertMed({ gtin: G1, name: 'X 1 MG 10 TB', times: ['23:30'] });
+  const st = c.doseStatus(G1, new Date(2026, 10, 30, 0, 45));
+  assert.ok(st.due, '23:30 dozu 00:45te hâlâ pencerede');
+});
+
+test('tarama: tarihi geçmiş kutu önce uyarılır', () => {
+  const c = new Cabinet(memStore());
+  const parsed = parseGs1(`(01)${G1}(17)261015`, { now: NOW });
+  const ev = evaluateScan(parsed, { name: 'PARASETAMOL 500 MG 20 TB' }, c, NOW);
+  assert.equal(ev.level, 'danger');
+  assert.match(ev.speech, /^Dikkat\. Bu kutunun son kullanma tarihi geçmiş\. Tarih 15 Ekim 2026/);
+});
+
+test('tarama: dolapta olmayan ilaç uyarısı ve yakın tarih', () => {
+  const c = new Cabinet(memStore());
+  c.upsertMed({ gtin: '0' + '200000000002'.padEnd(12, '0') + '0', name: 'BAŞKA' });
+  const parsed = parseGs1(`(01)${G1}(17)261215`, { now: NOW });
+  const ev = evaluateScan(parsed, { name: 'PARASETAMOL 500 MG 20 TB' }, c, NOW);
+  assert.ok(ev.flags.notInCabinet); assert.ok(ev.flags.nearExpiry); assert.equal(ev.level, 'warning');
+  assert.match(ev.speech, /dolabında kayıtlı değil/); assert.match(ev.speech, /16 gün kaldı/);
+});
+
+test('dolap: süresi yaklaşan kutular ve yedekleme', () => {
+  const c = new Cabinet(memStore());
+  c.upsertMed({ gtin: G1, name: 'A' });
+  c.addBox(G1, parseGs1(`(01)${G1}(21)K1(17)261210`, { now: NOW }));
+  c.addBox(G1, parseGs1(`(01)${G1}(21)K2(17)290101`, { now: NOW }));
+  c.addBox(G1, parseGs1(`(01)${G1}(21)K1(17)261210`, { now: NOW })); // aynı kutu iki kez eklenmez
+  assert.equal(Object.keys(c.get(G1).boxes).length, 2);
+  const ex = c.expiringBoxes(NOW);
+  assert.equal(ex.length, 1); assert.equal(ex[0].key, 'K1');
+  const c2 = new Cabinet(memStore()); c2.importJson(c.exportJson());
+  assert.equal(c2.get(G1).name, 'A');
+});
+
+import { rowsToProducts } from '../js/db.js';
+test('Excel satırlarından barkod ve ad sütununu bulma', () => {
+  const rows = [
+    ['TİTCK İLAÇ FİYAT LİSTESİ', '', ''], [],
+    ['SIRA', 'BARKOD', 'İLAÇ ADI', 'FİRMA ADI', 'PERAKENDE SATIŞ FİYATI'],
+    [1, '8699821190094', 'ACNEGEN 20 MG 30 KAPSUL', 'BİO-GEN', '47.81'],
+    [2, '8698856350091', 'ALDARA 5% %5 0.25 GR 12 KREM *', 'MEDA', '364.45'],
+    [3, '1234', 'BOZUK', 'X', '1'],
+  ];
+  const r = rowsToProducts(rows);
+  assert.equal(r.columns.codeCol, 1); assert.equal(r.columns.nameCol, 2);
+  assert.equal(r.products.length, 2);
+  assert.equal(r.products[0].gtin, '08699821190094');
+  // Başlıksız dosya: içerikten tahmin
+  const r2 = rowsToProducts([['8699821190094', 'ACNEGEN 20 MG 30 KAPSUL', '47'], ['8698856350091', 'ALDARA 12 KREM', '3']]);
+  assert.equal(r2.products.length, 2);
+});

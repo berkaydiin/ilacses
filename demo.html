@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İlaçSes demo karekodları</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .sheet { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 24px; }
+    .box { background: #fff; color: #111; border: 2px solid var(--line); border-radius: var(--r-lg); padding: 20px; display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; }
+    .box canvas { width: 120px; height: 120px; image-rendering: pixelated; }
+    .box h2 { font-size: 20px; margin: 0 0 4px; }
+    .box p { margin: 0; font-size: 15px; color: #444; }
+    .tag { display: inline-block; font-size: 13px; font-weight: 500; padding: 2px 8px; border-radius: 6px; margin-top: 8px; }
+    .tag.is-danger { background: var(--danger-bg); color: var(--danger); } .tag.is-warning { background: var(--warn-bg); color: var(--warn); } .tag.is-ok { background: var(--ok-bg); color: var(--ok); }
+    @media print { .no-print { display: none !important; } body { background: #fff; } .box { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="no-print"><a href="./#/ayarlar">Uygulamaya dön</a></p>
+    <h1>Demo karekodları</h1>
+    <p class="lead">Bu kodlar gerçek ilaç değildir. Sunumda ve denemede kullanmak için var. Önce Ayarlar'dan "Demo listesini yükle"ye bas, sonra bu sayfayı yazdır ya da başka bir ekranda açıp telefonla okut. Tarihler bugüne göre üretilir: biri geçmiş, biri yaklaşıyor.</p>
+    <button class="btn btn--secondary no-print" type="button" onclick="print()">Yazdır</button>
+    <div id="sheet" class="sheet" aria-live="polite">Kodlar hazırlanıyor</div>
+  </main>
+  <script src="vendor/bwip-js-min.js"></script>
+  <script type="module">
+    import { expiryText, displayName } from './js/tr.js';
+    import { parseGs1Date } from './js/gs1.js';
+    const r = await fetch('data/demo.json'); const demo = await r.json();
+    const offsets = [420, 16, -40, 700];
+    const ymd = (d) => String(d.getFullYear() % 100).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    const sheet = document.getElementById('sheet'); sheet.textContent = '';
+    demo.products.forEach((p, i) => {
+      const d = new Date(); d.setDate(d.getDate() + offsets[i % offsets.length]);
+      const exp = ymd(d);
+      const serial = 'DEMO' + (i + 1) + Math.random().toString(36).slice(2, 8).toUpperCase();
+      const text = `(01)${p.gtin}(21)${serial}(17)${exp}(10)D24${String(i + 1).padStart(2, '0')}`;
+      const box = document.createElement('article'); box.className = 'box';
+      const c = document.createElement('canvas');
+      try { bwipjs.toCanvas(c, { bcid: 'gs1datamatrix', text, scale: 6, paddingwidth: 3, paddingheight: 3, backgroundcolor: 'FFFFFF' }); } catch (e) { console.error(e); }
+      c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${p.name} için demo karekod`);
+      const off = offsets[i % offsets.length];
+      const tone = off < 0 ? 'danger' : off < 30 ? 'warning' : 'ok';
+      const info = document.createElement('div');
+      info.innerHTML = `<h2></h2><p></p><span class="tag is-${tone}"></span>`;
+      info.querySelector('h2').textContent = displayName(p.name);
+      info.querySelector('p').textContent = `Son kullanma: ${expiryText(parseGs1Date(exp))}`;
+      info.querySelector('.tag').textContent = off < 0 ? 'Tarihi geçmiş' : off < 30 ? 'Tarihi yaklaşıyor' : 'Geçerli';
+      box.append(c, info); sheet.append(box);
+    });
+  </script>
+</body>
+</html>

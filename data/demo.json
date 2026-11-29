@@ -1,0 +1,30 @@
+{
+  "note": "Demo verisi. Bu ürünler gerçek değildir, GTIN önekleri dahili kullanım içindir.",
+  "generatedAt": "2026-11-29T01:16:44.179Z",
+  "products": [
+    {
+      "gtin": "02000000000015",
+      "name": "PARASETAMOL 500 MG 20 TB",
+      "note": "Ağrı kesici",
+      "code": "(01)02000000000015(21)DEMO1A7K2Q(17)280123(10)D2401"
+    },
+    {
+      "gtin": "02000000000022",
+      "name": "AMLODIPIN 5 MG 30 TB",
+      "note": "Tansiyon",
+      "code": "(01)02000000000022(21)DEMO2B9M4X(17)261215(10)D2402"
+    },
+    {
+      "gtin": "02000000000039",
+      "name": "METFORMIN 1000 MG 60 FTB",
+      "note": "Şeker",
+      "code": "(01)02000000000039(21)DEMO3C3P8Z(17)261020(10)D2403"
+    },
+    {
+      "gtin": "02000000000046",
+      "name": "IBUPROFEN 100 MG/5 ML 150 ML SURUP",
+      "note": "Ateş düşürücü",
+      "code": "(01)02000000000046(21)DEMO4D5R1W(17)281029(10)D2404"
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>İlaçSes: ilaç kutusunu sesli okuyan uygulama</title>
+  <meta name="description" content="İlaç kutusundaki karekodu okur; ilacın adını, son kullanma tarihini ve doz durumunu sesli söyler. Görme engelliler için tasarlandı.">
+  <meta name="theme-color" content="#0d7480">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- Ekran okuyucu bildirimleri -->
+  <div id="live-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+  <div id="live-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="topbar">
+    <a href="#/" class="brand" aria-label="İlaçSes ana sayfa">
+      <img src="icons/mark.svg" alt="" width="32" height="32">
+      <span>İlaçSes</span>
+    </a>
+    <nav aria-label="Ana menü" class="topnav">
+      <a href="#/dolap" data-nav="dolap">Dolabım</a>
+      <a href="#/ayarlar" data-nav="ayarlar">Ayarlar</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ANA SAYFA -->
+    <section id="view-home" class="view" data-view="home" aria-labelledby="home-h">
+      <h1 id="home-h" class="sr-only" tabindex="-1">İlaçSes</h1>
+      <button id="btn-scan" class="scan-hero" type="button">
+        <span class="scan-hero__icon" aria-hidden="true"></span>
+        <span class="scan-hero__label">Kutuyu okut</span>
+        <span class="scan-hero__hint">Telefonu ilaç kutusuna tut, adını ve tarihini söyleyeyim</span>
+      </button>
+
+      <div id="home-summary" class="summary" hidden>
+        <h2 class="summary__h">Bugün</h2>
+        <ul id="home-summary-list" class="summary__list"></ul>
+        <button id="btn-summary-say" class="btn btn--secondary" type="button">Durumu sesli dinle</button>
+      </div>
+
+      <div class="home-actions">
+        <a class="btn btn--secondary" href="#/dolap">İlaç dolabım</a>
+        <label class="btn btn--secondary file-btn">
+          Fotoğraftan oku
+          <input id="file-photo" type="file" accept="image/*" capture="environment" class="sr-only">
+        </label>
+        <a class="btn btn--quiet" href="#/yardim">Nasıl kullanılır?</a>
+      </div>
+      <p id="db-hint" class="hint" hidden></p>
+    </section>
+
+    <!-- TARAMA -->
+    <section id="view-scan" class="view view--scan" data-view="scan" aria-labelledby="scan-h" hidden>
+      <h1 id="scan-h" class="sr-only" tabindex="-1">Tarama açık</h1>
+      <div class="camera">
+        <video id="video" autoplay muted playsinline aria-hidden="true"></video>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="camera__frame" aria-hidden="true"></div>
+        <button id="btn-repeat-guide" class="camera__tap" type="button" aria-label="Son yönlendirmeyi tekrar söyle"></button>
+        <p id="guide-text" class="camera__guide" aria-hidden="true">Kamera açılıyor</p>
+      </div>
+      <div class="scan-controls">
+        <button id="btn-torch" class="btn btn--secondary" type="button" aria-pressed="false" hidden>Feneri aç</button>
+        <button id="btn-stop" class="btn btn--primary btn--xl" type="button">Taramayı durdur</button>
+      </div>
+    </section>
+
+    <!-- SONUÇ -->
+    <section id="view-result" class="view" data-view="result" aria-labelledby="result-h" hidden>
+      <div id="result-banner" class="banner" role="status"></div>
+      <h1 id="result-h" class="result__title" tabindex="-1"></h1>
+      <p id="result-sub" class="result__sub"></p>
+      <dl id="result-facts" class="facts"></dl>
+      <div class="result-actions">
+        <button id="btn-taken" class="btn btn--primary btn--xl" type="button" hidden>Aldım</button>
+        <button id="btn-undo" class="btn btn--secondary" type="button" hidden>Geri al</button>
+        <button id="btn-again" class="btn btn--primary btn--xl" type="button">Yeni kutu okut</button>
+        <button id="btn-say-again" class="btn btn--secondary" type="button">Tekrar dinle</button>
+        <button id="btn-add" class="btn btn--secondary" type="button">Dolabıma ekle</button>
+        <a class="btn btn--quiet" href="#/">Ana sayfa</a>
+      </div>
+    </section>
+
+    <!-- DOLAP -->
+    <section id="view-cabinet" class="view" data-view="cabinet" aria-labelledby="cab-h" hidden>
+      <div class="view__head">
+        <h1 id="cab-h" tabindex="-1">İlaç dolabım</h1>
+        <button id="btn-cab-say" class="btn btn--secondary" type="button">Sesli oku</button>
+      </div>
+      <p class="lead">Dolaba eklediğin ilaçları okuttuğunda adlarını, doz saatlerini ve karışıklık uyarılarını söylerim. İlaç eklemek için kutuyu okut, sonra "Dolabıma ekle"ye bas.</p>
+      <div id="cab-list" class="cards"></div>
+      <p id="cab-empty" class="empty" hidden>Dolabın boş. Bir kutuyu okutup "Dolabıma ekle" düğmesine basarak başla.</p>
+    </section>
+
+    <!-- DÜZENLEME -->
+    <section id="view-edit" class="view" data-view="edit" aria-labelledby="edit-h" hidden>
+      <h1 id="edit-h" tabindex="-1">İlacı dolaba ekle</h1>
+      <form id="edit-form" class="form" novalidate>
+        <div class="field">
+          <label for="f-name">İlacın adı</label>
+          <div class="field__row">
+            <input id="f-name" name="name" type="text" autocomplete="off" required>
+            <button type="button" class="btn btn--secondary btn--dictate" data-dictate="f-name" hidden>Sesle yaz</button>
+          </div>
+          <p class="field__help">Kutunun üstünde yazan ad. Listede varsa kendiliğinden gelir.</p>
+        </div>
+        <div class="field">
+          <label for="f-nick">Ne için kullanıyorsun? (isteğe bağlı)</label>
+          <div class="field__row">
+            <input id="f-nick" name="nickname" type="text" autocomplete="off" placeholder="Örneğin: tansiyon ilacım">
+            <button type="button" class="btn btn--secondary btn--dictate" data-dictate="f-nick" hidden>Sesle yaz</button>
+          </div>
+          <p class="field__help">Okuttuğunda önce bunu söylerim. Benzer kutuları ayırt etmeyi kolaylaştırır.</p>
+        </div>
+        <fieldset class="field">
+          <legend>Doz saatleri</legend>
+          <div class="times" id="f-times">
+            <label class="time"><input type="checkbox" data-slot="0"> <span>Sabah</span> <input type="time" value="08:00" aria-label="Sabah saati"></label>
+            <label class="time"><input type="checkbox" data-slot="1"> <span>Öğle</span> <input type="time" value="13:00" aria-label="Öğle saati"></label>
+            <label class="time"><input type="checkbox" data-slot="2"> <span>Akşam</span> <input type="time" value="20:00" aria-label="Akşam saati"></label>
+            <label class="time"><input type="checkbox" data-slot="3"> <span>Gece</span> <input type="time" value="23:00" aria-label="Gece saati"></label>
+          </div>
+          <p class="field__help">Saat seçersen, okuttuğunda dozun alınıp alınmadığını söylerim. Aynı ilacı kısa süre içinde ikinci kez okutursan uyarırım.</p>
+        </fieldset>
+        <div class="field">
+          <label for="f-note">Not (isteğe bağlı)</label>
+          <input id="f-note" name="note" type="text" autocomplete="off" placeholder="Örneğin: tok karnına">
+        </div>
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary btn--xl">Kaydet</button>
+          <button type="button" id="btn-edit-cancel" class="btn btn--secondary">Vazgeç</button>
+          <button type="button" id="btn-edit-delete" class="btn btn--danger" hidden>Dolaptan çıkar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- AYARLAR -->
+    <section id="view-settings" class="view" data-view="settings" aria-labelledby="set-h" hidden>
+      <h1 id="set-h" tabindex="-1">Ayarlar</h1>
+
+      <fieldset class="field">
+        <legend>Kim okusun?</legend>
+        <label class="choice"><input type="radio" name="s-mode" value="ses"> Uygulama kendisi konuşsun</label>
+        <label class="choice"><input type="radio" name="s-mode" value="ekranokuyucu"> Ekran okuyucum okusun (TalkBack, VoiceOver)</label>
+        <p class="field__help">Ekran okuyucu kullanıyorsan ikinciyi seç. Yoksa her cümleyi iki kez duyarsın.</p>
+      </fieldset>
+
+      <div class="field">
+        <label for="s-rate">Konuşma hızı: <output id="s-rate-out">1</output></label>
+        <input id="s-rate" type="range" min="0.6" max="1.8" step="0.1">
+        <button id="btn-test-voice" class="btn btn--secondary" type="button">Sesi dene</button>
+        <p id="voice-info" class="field__help"></p>
+      </div>
+
+      <fieldset class="field">
+        <legend>Tarama</legend>
+        <label class="choice"><input type="checkbox" id="s-guidance"> Sesli yön tarifi ("sola kaydır", "yaklaştır")</label>
+        <label class="choice"><input type="checkbox" id="s-beeps"> Kod ortalandıkça sıklaşan bip sesi</label>
+        <label class="choice"><input type="checkbox" id="s-haptics"> Titreşim</label>
+        <label class="choice"><input type="checkbox" id="s-zoom"> Hafif yakınlaştır (telefonu 15-20 cm uzakta tutmak yeter)</label>
+        <label class="choice"><input type="checkbox" id="s-torch"> Karanlıkta feneri kendiliğinden aç</label>
+        <label class="choice"><input type="checkbox" id="s-continuous"> Art arda okut (sonuçtan sonra taramaya kendiliğinden dön)</label>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Görünüm</legend>
+        <label class="choice"><input type="radio" name="s-theme" value="auto"> Telefonun ayarı</label>
+        <label class="choice"><input type="radio" name="s-theme" value="light"> Açık</label>
+        <label class="choice"><input type="radio" name="s-theme" value="contrast"> Yüksek karşıtlık (siyah üstüne sarı)</label>
+      </fieldset>
+
+      <section class="field" aria-labelledby="db-h">
+        <h2 id="db-h">İlaç listesi</h2>
+        <p id="db-count" class="field__help"></p>
+        <p class="field__help">İlacın adını söyleyebilmem için barkod ve ilaç adı içeren bir liste gerekir. TİTCK'nin sitesinde yayımlanan ilaç listesini (Excel) indirip buradan yükleyebilirsin. Sütunları kendim bulurum.</p>
+        <label class="btn btn--secondary file-btn">
+          Excel ya da CSV yükle
+          <input id="file-db" type="file" accept=".xlsx,.xls,.csv,.json" class="sr-only">
+        </label>
+        <button id="btn-demo-db" class="btn btn--secondary" type="button">Demo listesini yükle</button>
+        <button id="btn-clear-db" class="btn btn--quiet" type="button">Listeyi sil</button>
+        <p id="db-status" class="field__help" role="status"></p>
+      </section>
+
+      <section class="field" aria-labelledby="bk-h">
+        <h2 id="bk-h">Yedek</h2>
+        <p class="field__help">Dolabın yalnızca bu telefonda durur. Telefon değiştirirken yedeği al.</p>
+        <button id="btn-export" class="btn btn--secondary" type="button">Dolabın yedeğini indir</button>
+        <label class="btn btn--secondary file-btn">
+          Yedekten geri yükle
+          <input id="file-backup" type="file" accept=".json,application/json" class="sr-only">
+        </label>
+        <button id="btn-reset" class="btn btn--danger" type="button">Bütün verileri sil</button>
+      </section>
+
+      <details class="field diag">
+        <summary>Tanılama</summary>
+        <pre id="diag"></pre>
+      </details>
+      <p class="field__help"><a href="demo.html">Demo karekodları</a> · Sürüm <span id="app-version"></span></p>
+    </section>
+
+    <!-- YARDIM -->
+    <section id="view-help" class="view prose" data-view="help" aria-labelledby="help-h" hidden>
+      <h1 id="help-h" tabindex="-1">Nasıl kullanılır?</h1>
+      <ol>
+        <li>"Kutuyu okut"a bas. Kamera açılır.</li>
+        <li>Telefonu kutudan 15-20 cm uzakta tut. Kutuyu yavaşça çevir.</li>
+        <li>Karekod görününce bip sesleri başlar. Kod ortaya geldikçe bipler sıklaşır. "Sola kaydır", "yaklaştır" gibi tarifler de duyarsın.</li>
+        <li>Kod okununca üç notalık bir ses duyarsın, ardından ilacın adını ve son kullanma tarihini söylerim.</li>
+        <li>Tarihi geçmiş bir kutuda alarm çalar ve önce bunu söylerim.</li>
+      </ol>
+      <h2>İlaç dolabı</h2>
+      <p>Kendi ilaçlarını bir kez dolaba eklersen (bunu bir yakının da yapabilir) okuttuğunda şunları da söylerim:</p>
+      <ul>
+        <li>Bu ilacın senin dolabında olup olmadığı. Başka birinin ilacını yanlışlıkla almanı önler.</li>
+        <li>Dozun zamanı gelmiş mi, bugün almış mısın.</li>
+        <li>Aynı ilacı kısa süre önce aldıysan uyarı.</li>
+      </ul>
+      <h2>Neden karekod?</h2>
+      <p>Türkiye'de her ilaç kutusunda İlaç Takip Sistemi'nin karekodu var. Bu kodda ilacın numarası, seri numarası, parti numarası ve son kullanma tarihi yazılı. Yazıyı fotoğraftan okumaya çalışmak hata yapabilir; karekod ise ya doğru okunur ya hiç okunmaz.</p>
+      <h2>Önemli</h2>
+      <p>İlaçSes doz önerisi vermez. Ne kadar ve ne zaman alacağını doktorun ve eczacın söyler. Uygulama yalnızca kutuda yazanı ve senin girdiğin saatleri okur.</p>
+    </section>
+  </main>
+
+  <dialog id="first-run" aria-labelledby="fr-h">
+    <h2 id="fr-h">Hoş geldin</h2>
+    <p>Telefonunda ekran okuyucu (TalkBack ya da VoiceOver) açık mı?</p>
+    <div class="form__actions">
+      <button class="btn btn--primary btn--xl" value="ekranokuyucu" type="button">Evet, açık</button>
+      <button class="btn btn--primary btn--xl" value="ses" type="button">Hayır, uygulama konuşsun</button>
+    </div>
+  </dialog>
+
+  <p id="status" class="sr-only" aria-hidden="true"></p>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
