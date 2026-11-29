@@ -34,6 +34,9 @@ Ekip: Mustafa Berk Aydın (geliştirme) ve Egemen Altun (sunum), Üsküdar Ameri
 - Kamera izni verilmemişse telefona göre (iPhone, Android, bilgisayar) adım adım izin rehberi ve "Fotoğraftan oku" seçeneği çıkar.
 - Aramada kutudaki barkod numarası (8-14 hane) yazılırsa ilaç doğrudan bulunur; kontrol hanesi tutmayan numara için "rakamları kontrol et" denir.
 - Uygulama açıkken yeni sürüm gelirse üstte "Şimdi yenile" şeridi çıkar. Ana sayfa açık bırakılırsa doz durumu dakikada bir güncellenir.
+- Ekran okuyucu kullanmayan ama ekranı göremeyen biri için sesli gezinme: her ekran açılınca neresi olduğu ve neler yapılabileceği söylenir; "Dokununca oku" açıkken bir dokunuş düğmenin adını söyler, ikinci dokunuş seçer; sağ üstteki hoparlör düğmesi ekranı baştan anlatır. İlk açılış "Başlamak için dokun" ile başlar (telefonlar ilk dokunuştan önce konuşmaya izin vermez) ve üç seçeneği sesle anlatır.
+- Ses: telefondaki Türkçe sesler kaliteye göre sıralanır (doğal, gelişmiş ve ağ sesleri önde), ağ sesi internetsiz hata verirse telefondaki sese geçilir. Ayarlar'dan ses seçilir. Uzun metin cümle cümle okunur; daha doğal duraklama verir, Chrome'un uzun cümlede sesi kesmesini önler.
+- Titreşim gücü (normal, güçlü, çok güçlü). Tarayıcı titreşimin şiddetini değil süresini ayarlatır; desenlerin titreşen kısımları uzatılır, araları korunur.
 - Ekran okuyucu (TalkBack, VoiceOver) kullananlar için ayrı kip, yüksek karşıtlık teması, sesle yazma. Bu kipte sesli komutlar kapalı; mikrofon ekran okuyucunun sesini komut sanabilir. Sesi duyamayanlar için titreşim dili: iki kısa titreşim tamam, iki uzun dikkat, üç uzun tehlike.
 
 ## Logo ve tanıtım sayfası
@@ -119,10 +122,10 @@ Bulunan bölgenin merkezi ve boyutu "sola kaydır", "yaklaştır" gibi tariflere
 ## Testler
 
 ```bash
-node --test test/unit.test.mjs          # 32 birim testi: GS1, konuşma sırası, Türkçe okunuş, doz pencereleri, günlük plan, 7 günlük uyum, açıldıktan sonraki süre, FEFO, stok, etken madde, takvim dosyası, Excel sütun bulma
+node --test test/unit.test.mjs          # 34 birim testi: GS1, konuşma sırası, Türkçe okunuş, doz pencereleri, günlük plan, 7 günlük uyum, açıldıktan sonraki süre, FEFO, stok, etken madde, takvim dosyası, Excel sütun bulma
 node test/eval_scenes.mjs               # 13 sentetik kutu sahnesinde bulucu ve çözücü (12/12 bulundu, 12/12 okundu, kodsuz sahnede yanlış alarm yok)
 python3 -m http.server 8765 &
-python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 96 kontrol
+python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 107 kontrol
 python3 test/a11y_audit.py && python3 tools/make_a11y_page.py   # WCAG 2.1 AA denetimi, erisilebilirlik.html raporunu yeniden üretir
 ```
 

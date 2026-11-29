@@ -76,7 +76,7 @@ const synth = {
 Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
 window.SpeechSynthesisUtterance = function (text) { this.text = text; };
 try {
-  localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: true, mode: 'ses' }));
+  localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: true, onboardVersion: 2, mode: 'ses' }));
   sessionStorage.setItem('ilacses.ipucu', '1');
 } catch (e) {}
 // Dokunulan yeri göster (izleyen kişi neye basıldığını görsün)

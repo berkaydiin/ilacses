@@ -7,6 +7,8 @@ export class Sound {
     this.haptics = true;
     this.beepGuide = true;      // yönlendirmede bip
     this.hapticGuide = false;   // yönlendirmede titreşim
+    // Tarayıcıda titreşimin şiddeti ayarlanamaz, süresi ayarlanır; uzun darbe daha güçlü hissedilir
+    this.strength = 1.6;
     this.level = 0;
     this._timer = null;
   }
@@ -37,7 +39,12 @@ export class Sound {
     o.start(t0); o.stop(t0 + ms / 1000 + 0.02);
   }
 
-  vibrate(pattern) { if (this.haptics && navigator.vibrate) { try { navigator.vibrate(pattern); } catch { /* yok */ } } }
+  /** Titreşim süreleri güç ayarıyla çarpılır (aralar aynı kalır, desen tanınır kalsın) */
+  scale(pattern) {
+    const p = Array.isArray(pattern) ? pattern : [pattern];
+    return p.map((ms, i) => (i % 2 === 0 ? Math.min(1200, Math.round(ms * this.strength)) : ms));
+  }
+  vibrate(pattern) { if (this.haptics && navigator.vibrate) { try { navigator.vibrate(this.scale(pattern)); } catch { /* yok */ } } }
 
   success() { [660, 880, 1100].forEach((f, i) => this.tone(f, 110, 0.22, 'sine', i * 0.11)); this.vibrate([80, 120, 80]); }
   warning() { this.tone(520, 180, 0.25, 'triangle'); this.tone(390, 260, 0.25, 'triangle', 0.22); this.vibrate([450, 200, 450]); }

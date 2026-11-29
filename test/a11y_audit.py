@@ -157,12 +157,12 @@ with sync_playwright() as p:
             cfg = f'{theme}/{label}'
             ctx = b.new_context(viewport={'width': w, 'height': hgt}, locale='tr-TR', permissions=['camera'])
             ctx.add_init_script(FAKE)
-            ctx.add_init_script("try { localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: %s, theme: '%s' })) } catch (e) {}" % ('false' if label == 'telefon' else 'true', theme))
+            ctx.add_init_script("try { localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: %s, onboardVersion: %s, theme: '%s' })) } catch (e) {}" % ('false' if label == 'telefon' else 'true', '0' if label == 'telefon' else '2', theme))
             page = ctx.new_page()
             page.goto(BASE + 'index.html')
             if label == 'telefon':
                 page.wait_for_selector('#first-run[open]'); audit(page, 'ilk açılış penceresi', cfg)
-                page.click('#first-run button[value="ses"]')
+                page.click('#fr-start'); page.click('#first-run button[value="ses"]')
             page.wait_for_function('window.ilacses && ilacses.db', timeout=10000)
             page.wait_for_function('ilacses.db.count().then(n => n > 20000)', timeout=60000, polling=500)
             page.evaluate("""async () => {

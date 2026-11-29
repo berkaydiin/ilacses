@@ -8,14 +8,96 @@
   "display": "standalone",
   "background_color": "#0d7480",
   "theme_color": "#0d7480",
-  "categories": ["health", "medical", "accessibility"],
+  "categories": [
+    "health",
+    "medical",
+    "accessibility"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Kutuyu okut", "url": "./#/tara" },
-    { "name": "İlaç dolabım", "url": "./#/dolap" }
+    {
+      "name": "Kutuyu okut",
+      "short_name": "Okut",
+      "url": "./#/tara",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "İlaç dolabım",
+      "short_name": "Dolabım",
+      "url": "./#/dolap",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "İlaç ara",
+      "short_name": "Ara",
+      "url": "./#/ara",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "id": "./",
+  "dir": "ltr",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "img/ekran-sonuc.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Sonuç ekranı: ilacın adı, son kullanma tarihi ve etken madde"
+    },
+    {
+      "src": "img/ekran-tehlike.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Tarihi geçmiş kutuda uyarı"
+    },
+    {
+      "src": "img/ekran-ana-sayfa.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Ana sayfa ve bugünkü dozlar"
+    },
+    {
+      "src": "img/ekran-dolap.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "İlaç dolabı"
+    }
   ]
 }

@@ -27,13 +27,21 @@ URL = 'http://localhost:8765/index.html'
 FAKE_TTS = """
 window.__spoken = [];
 const fakeSynth = {
-  speaking: false, pending: false, _q: [],
-  getVoices() { return [{ name: 'Test Türkçe', lang: 'tr-TR' }]; },
-  addEventListener() {}, cancel() { this._q = []; this.speaking = false; },
+  speaking: false, pending: false, _q: [], _cur: null, _t: null,
+  getVoices() { return [{ name: 'Test Türkçe', lang: 'tr-TR', voiceURI: 'test-tr', localService: true }, { name: 'Test Türkçe (Gelişmiş)', lang: 'tr-TR', voiceURI: 'test-tr-hq', localService: true }]; },
+  addEventListener() {},
+  cancel() { clearTimeout(this._t); const c = this._cur; this._q = []; this._cur = null; this.speaking = false; this.pending = false; c && c.onerror && c.onerror({ error: 'interrupted' }); },
+  // Cümleler parça parça gelir; testler için bütün metin bir kez kaydedilir
   speak(u) {
-    window.__spoken.push({ t: performance.now(), text: u.text, rate: u.rate });
-    this.speaking = true;
-    setTimeout(() => { this.speaking = false; u.onend && u.onend(); }, Math.min(1500, 40 * u.text.length));
+    if (!u.partIndex) window.__spoken.push({ t: performance.now(), text: u.fullText || u.text, rate: u.rate, voice: u.voice && u.voice.name });
+    this._q.push(u); this.pending = this.speaking;
+    if (!this._cur) this._next();
+  },
+  _next() {
+    const u = this._q.shift();
+    if (!u) { this.speaking = false; this.pending = false; return; }
+    this._cur = u; this.speaking = true; this.pending = this._q.length > 0;
+    this._t = setTimeout(() => { this._cur = null; this.pending = this._q.length > 0; u.onend && u.onend(); this._next(); }, Math.min(1500, 40 * u.text.length));
   },
 };
 Object.defineProperty(window, 'speechSynthesis', { value: fakeSynth, configurable: true });
@@ -100,7 +108,7 @@ with sync_playwright() as p:
     page.wait_for_selector('#first-run[open]', timeout=5000)
     page.screenshot(path=SHOTS / '01-ilk-acilis.png')
     axe(page, 'ilk açılış penceresi')
-    page.click('#first-run button[value="ses"]')
+    page.click('#fr-start'); page.click('#first-run button[value="ses"]')
     check('ilk açılış sorusu kapanır', page.evaluate('!document.querySelector("#first-run").open'))
     page.evaluate('ilacses.db.loadDemo()')
     page.wait_for_timeout(300)
@@ -444,6 +452,38 @@ with sync_playwright() as p:
     page.click('#btn-reset'); page.wait_for_timeout(1500)
     check('"Bütün verileri sil" geçmişi de siler', page.evaluate("JSON.parse(localStorage.getItem('ilacses.gecmis.v1') || '[]').length") == 0
           and page.evaluate('ilacses.cabinet.meds.length') == 0)
+
+    # Görmeden kullanım: sıfırlamadan sonra ilk açılış yeniden sorulur
+    page.wait_for_selector('#first-run[open]', timeout=5000)
+    n0 = len(spoken(page))
+    page.click('#fr-start')
+    check('ilk açılış dokununca seçenekleri sesli anlatır', wait_new(page, r'üç büyük düğme', n0, 5))
+    axe(page, 'ilk açılış, ikinci adım')
+    page.click('#first-run button[value="gormez"]'); page.wait_for_timeout(300)
+    st = page.evaluate("JSON.parse(localStorage.getItem('ilacses.ayarlar.v1'))")
+    check('"Ekranı göremiyorum" dokununca oku ve ekran anlatımını açar', st['touchRead'] and st['screenSpeech'] and st['mode'] == 'ses', str({k: st.get(k) for k in ('touchRead', 'screenSpeech', 'mode')}))
+    page.wait_for_timeout(2500)
+    n0 = len(spoken(page))
+    page.click('#view-home a[href="#/ara"]'); page.wait_for_timeout(300)
+    check('dokununca oku: ilk dokunuş yalnızca adını söyler', page.evaluate('ilacses.view') == 'home' and wait_new(page, r'^İlaç ara, bağlantı\. Seçmek için tekrar dokun', n0, 3))
+    page.click('#view-home a[href="#/ara"]'); page.wait_for_timeout(300)
+    check('dokununca oku: ikinci dokunuş seçer', page.evaluate('ilacses.view') == 'search')
+    check('yeni ekran açılınca neresi olduğu söylenir', wait_new(page, r'^İlaç ara\. En üstte', n0, 4))
+    n0 = len(spoken(page))
+    page.click('#btn-screen-say'); page.wait_for_timeout(100)
+    page.click('#btn-screen-say'); page.wait_for_timeout(200)
+    check('"Ekranı dinle" ekranı baştan anlatır', wait_new(page, r'^İlaç ara\. En üstte ilacın adını', n0, 3))
+    page.focus('#q'); page.wait_for_timeout(200)
+    check('yazı kutusuna gelince adı söylenir', wait_new(page, r'barkod numarası, yazı kutusu', n0, 3))
+    # Ses seçimi ve titreşim gücü
+    page.goto(URL + '#/ayarlar'); page.wait_for_selector('#view-settings:not([hidden])'); page.wait_for_timeout(300)
+    opts = page.locator('#s-voicepick option').count()
+    page.select_option('#s-voicepick', 'test-tr'); page.wait_for_timeout(300)
+    check('ses seçici Türkçe sesleri listeler, seçilen sesle konuşur', opts == 3 and page.evaluate('window.__spoken.at(-1).voice') == 'Test Türkçe', f"{opts} seçenek, {page.evaluate('window.__spoken.at(-1).voice')}")
+    check('otomatik seçimde en iyi ses önde', 'Gelişmiş' in page.inner_text('#s-voicepick option:first-child'))
+    vib = page.evaluate('''(() => { let got; navigator.vibrate = (p) => { got = p; return true; };
+      ilacses.sound.strength = 2.4; ilacses.sound.vibrate([80, 120, 80]); return got; })()''')
+    check('titreşim gücü desen sürelerini uzatır, araları korur', vib == [192, 120, 192], str(vib))
 
     # Tanıtım sayfası: erişilebilirlik ve yatay taşma
     page.goto('http://localhost:8765/tanitim.html'); page.wait_for_timeout(800)

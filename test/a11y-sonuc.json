@@ -1,5 +1,5 @@
 {
- "tarih": "2026-11-29 16:16",
+ "tarih": "2026-11-29 17:43",
  "manifest_yon_ok": true,
  "sonuclar": [
   {
@@ -13,7 +13,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 2,
+    "odaklanabilir": 1,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -30,7 +30,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -47,7 +47,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -64,7 +64,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 9,
+    "odaklanabilir": 10,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -81,7 +81,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 13,
+    "odaklanabilir": 14,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -98,7 +98,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 18,
+    "odaklanabilir": 19,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -115,7 +115,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -132,7 +132,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 21,
+    "odaklanabilir": 22,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -149,7 +149,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 25,
+    "odaklanabilir": 31,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -166,7 +166,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 5,
+    "odaklanabilir": 6,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -229,7 +229,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -241,12 +241,14 @@
    "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -258,12 +260,14 @@
    "baslik": "Baş ağrısı ilacım · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -275,12 +279,14 @@
    "baslik": "Metformin 1000 mg 60 film tablet · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 9,
+    "odaklanabilir": 10,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -292,12 +298,14 @@
    "baslik": "İlaç dolabım · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 13,
+    "odaklanabilir": 14,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -309,12 +317,14 @@
    "baslik": "İlaç ara · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 18,
+    "odaklanabilir": 19,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -326,12 +336,14 @@
    "baslik": "Son okuttuklarım · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -343,12 +355,14 @@
    "baslik": "İlacı düzenle · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 21,
+    "odaklanabilir": 22,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -360,12 +374,14 @@
    "baslik": "Ayarlar · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 25,
+    "odaklanabilir": 31,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -377,12 +393,14 @@
    "baslik": "Nasıl kullanılır? · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 5,
+    "odaklanabilir": 6,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -394,7 +412,9 @@
    "baslik": "İlaç dolabım · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
@@ -411,7 +431,9 @@
    "baslik": "İlaç dolabım · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
@@ -428,7 +450,9 @@
    "baslik": "Tarama açık · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
@@ -440,12 +464,14 @@
    "baslik": "Tarama açık · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -462,7 +488,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -479,7 +505,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -496,7 +522,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 9,
+    "odaklanabilir": 10,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -513,7 +539,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 13,
+    "odaklanabilir": 14,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -530,7 +556,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 18,
+    "odaklanabilir": 19,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -547,7 +573,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -564,7 +590,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 21,
+    "odaklanabilir": 22,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -581,7 +607,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 25,
+    "odaklanabilir": 31,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -598,7 +624,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 5,
+    "odaklanabilir": 6,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -661,7 +687,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -678,7 +704,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 2,
+    "odaklanabilir": 1,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -695,7 +721,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -712,7 +738,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -729,7 +755,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 9,
+    "odaklanabilir": 10,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -746,7 +772,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 13,
+    "odaklanabilir": 14,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -763,7 +789,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 18,
+    "odaklanabilir": 19,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -780,7 +806,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -797,7 +823,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 21,
+    "odaklanabilir": 22,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -814,7 +840,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 25,
+    "odaklanabilir": 31,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -831,7 +857,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 5,
+    "odaklanabilir": 6,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -894,7 +920,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -906,12 +932,14 @@
    "baslik": "İlaçSes: ilaç kutusunu sesli okuyan uygulama",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -923,12 +951,14 @@
    "baslik": "Baş ağrısı ilacım · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -940,12 +970,14 @@
    "baslik": "Metformin 1000 mg 60 film tablet · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 9,
+    "odaklanabilir": 10,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -957,12 +989,14 @@
    "baslik": "İlaç dolabım · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 13,
+    "odaklanabilir": 14,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -974,12 +1008,14 @@
    "baslik": "İlaç ara · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 18,
+    "odaklanabilir": 19,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -991,12 +1027,14 @@
    "baslik": "Son okuttuklarım · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1008,12 +1046,14 @@
    "baslik": "İlacı düzenle · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 21,
+    "odaklanabilir": 22,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1025,12 +1065,14 @@
    "baslik": "Ayarlar · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 25,
+    "odaklanabilir": 31,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1042,12 +1084,14 @@
    "baslik": "Nasıl kullanılır? · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 5,
+    "odaklanabilir": 6,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1059,7 +1103,9 @@
    "baslik": "İlaç dolabım · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
@@ -1076,7 +1122,9 @@
    "baslik": "İlaç dolabım · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
@@ -1093,7 +1141,9 @@
    "baslik": "Tarama açık · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
@@ -1105,12 +1155,14 @@
    "baslik": "Tarama açık · İlaçSes",
    "axe": [],
    "hedef_24_alti": [],
-   "hedef_44_alti": [],
+   "hedef_44_alti": [
+    "a 'İlaçSes' 32x48"
+   ],
    "akis": [],
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1127,7 +1179,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1144,7 +1196,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 11,
+    "odaklanabilir": 12,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1161,7 +1213,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 9,
+    "odaklanabilir": 10,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1178,7 +1230,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 13,
+    "odaklanabilir": 14,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1195,7 +1247,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 18,
+    "odaklanabilir": 19,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1212,7 +1264,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1229,7 +1281,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 21,
+    "odaklanabilir": 22,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1246,7 +1298,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 25,
+    "odaklanabilir": 31,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1263,7 +1315,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 5,
+    "odaklanabilir": 6,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1326,7 +1378,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 6,
+    "odaklanabilir": 7,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1345,7 +1397,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 50,
+    "odaklanabilir": 51,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1364,7 +1416,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 50,
+    "odaklanabilir": 51,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1419,7 +1471,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 42,
+    "odaklanabilir": 43,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1438,7 +1490,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 42,
+    "odaklanabilir": 43,
     "ulasilamayan": [],
     "cerceve_yok": []
    },

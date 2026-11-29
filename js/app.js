@@ -9,10 +9,10 @@ import { parseGs1, toGtin14, isValidGtin } from './gs1.js';
 import * as db from './db.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.7.1';
+export const VERSION = '1.8.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
-const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
+const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
 
 // ---------- ayarlar ----------
 function loadSettings() {
@@ -38,7 +38,9 @@ const scanner = new Scanner({
 function applySettings() {
   speaker.mode = settings.mode;
   speaker.rate = settings.rate;
+  speaker.setVoice(settings.voiceURI);
   sound.haptics = settings.haptics;
+  sound.strength = settings.vibStrength || 1.6;
   sound.enabled = true;
   const theme = settings.theme === 'auto' ? (matchMedia('(prefers-contrast: more)').matches ? 'contrast' : 'light') : settings.theme;
   document.documentElement.dataset.theme = theme;
@@ -48,7 +50,8 @@ function applySettings() {
 applySettings();
 
 // İlk dokunuşta ses ve konuşmayı aç (mobil tarayıcılar bunu ister)
-const unlock = () => { speaker.unlock(); sound.unlock(); };
+let unlocked = false;   // telefonlar ilk dokunuştan önce konuşmaya izin vermez
+const unlock = () => { unlocked = true; speaker.unlock(); sound.unlock(); };
 addEventListener('pointerdown', unlock, { once: true, capture: true });
 addEventListener('keydown', unlock, { once: true, capture: true });
 
@@ -93,12 +96,103 @@ function show(view, arg) {
   if (view === 'edit') renderEdit(arg);
   if (view === 'history') renderHistory();
   if (view === 'search') setTimeout(() => $('#q').focus(), 60);
+  announceScreen(view);
   const h = document.querySelector(`.view[data-view="${view}"] h1`);
   // Ekran okuyucu yeni ekranın başlığından başlasın
   if (h && view !== 'home') setTimeout(() => h.focus({ preventScroll: false }), 30);
   scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
+
+// ---------- sesli arayüz: ekranı görmeyen ama ekran okuyucu kullanmayan biri için ----------
+// Her ekranın sözlü özeti. Düğmelerin adı söylenir; yer bilgisi yalnızca ek ipucu (WCAG 1.3.3).
+function screenSummary(view, detailed = false) {
+  const open = document.querySelector('dialog[open]');
+  if (open) return [...open.querySelectorAll('h2, p:not([hidden]), button:not([hidden])')].filter((e) => e.offsetParent).map((e) => e.textContent.trim()).join('. ');
+  const names = (meds) => meds.map((m) => m.nickname || speakableName(m.name)).join(', ');
+  switch (view) {
+    case 'home': {
+      const plan = cabinet.todayPlan();
+      const due = plan.filter((x) => x.status === 'zamani').length;
+      let t = 'Ana sayfa. "Kutuyu okut" düğmesi ekranın üst yarısında; dokununca kamera açılır.';
+      if (plan.length) t += ` Bugün ${plan.length} doz var${due ? `, ${due} tanesinin zamanı geldi` : ''}.`;
+      return t + (detailed
+        ? ' Onun altında sırayla İlaç dolabım, Fotoğraftan oku, Son okuttuklarım, İlaç ara ve Nasıl kullanılır düğmeleri var. En üstte Dolabım ve Ayarlar bağlantıları, sağ üst köşede bu ekranı dinleme düğmesi.'
+        : ' Diğer düğmeler onun altında.');
+    }
+    case 'cabinet': {
+      const meds = cabinet.meds;
+      const t = `İlaç dolabım. ${meds.length ? `${meds.length} ilaç var: ${names(meds)}.` : 'Dolabın boş.'}`;
+      return t + (detailed ? ' En üstte 7 günlük rapor ve Sesli oku düğmeleri, altında İlaç ara ve ekle düğmesi. Her ilacın kartında Aldım ve Düzenle düğmeleri var.' : '');
+    }
+    case 'search': {
+      const n = document.querySelectorAll('#search-results li').length;
+      return `İlaç ara. En üstte ilacın adını, etken maddesini ya da barkod numarasını yazacağın kutu var${SR ? ', yanında Sesle yaz düğmesi' : ''}.${n ? ` Altında ${n} sonuç listelendi.` : ''}`;
+    }
+    case 'history': {
+      const n = listScans().length;
+      return `Son okuttuklarım. ${n ? `${n} kutu var. Birine dokununca sonucunu yeniden okurum.` : 'Henüz kutu okutmadın.'}`;
+    }
+    case 'edit': return `${$('#edit-h').textContent}. Sırayla ilacın adı, kısa adı, kimin ilacı, doz saatleri ve not alanları var. En altta Kaydet düğmesi.`;
+    case 'settings': return 'Ayarlar. Yukarıdan aşağıya: kim okusun, görmeden kullanım, ses ve konuşma hızı, yazı boyutu, titreşim gücü, görünüm, tarama, ilaç listesi ve yedek.';
+    case 'help': return 'Nasıl kullanılır. En üstteki düğme bu sayfanın tamamını sesli okur.';
+    case 'scan': return 'Tarama açık. Telefonu kutuya tut. Kamera görüntüsüne dokununca son tarifi tekrar söylerim. En altta Taramayı durdur düğmesi var.';
+    case 'result': return lastScan ? `${lastScan.ev.speech} Altta Aldım, Yeni kutu okut, Tekrar dinle ve Yavaş dinle düğmeleri var.` : '';
+    default: return '';
+  }
+}
+let announceTimer = null;
+function announceScreen(view) {
+  clearTimeout(announceTimer);
+  // Tarama ve sonuç ekranı zaten kendileri konuşuyor
+  if (!settings.screenSpeech || settings.mode !== 'ses' || !unlocked || view === 'scan' || view === 'result') return;
+  announceTimer = setTimeout(() => {
+    if (currentView !== view) return;
+    if (speaker.tag === 'ekran' && speaker.busy) speaker.stop();   // önceki ekranın özeti yarım kalsın
+    speaker.say(screenSummary(view), 'normal', { tag: 'ekran' });
+  }, 400);
+}
+
+// Dokununca oku: bir dokunuş adını söyler, 3 saniye içinde ikinci dokunuş seçer.
+// Klavye (Enter) ve programla tetiklenen tıklamalar (sesli komut) beklemeden geçer.
+const TOUCH_SEL = 'button, a[href], label.file-btn, label.choice, summary, input[type=checkbox], input[type=radio]';
+function labelOf(el) {
+  if (el.matches('label.choice') || el.matches('input[type=checkbox], input[type=radio]')) {
+    const inp = el.matches('input') ? el : el.querySelector('input');
+    const txt = (el.matches('input') ? (inp.labels?.[0]?.textContent || inp.getAttribute('aria-label') || '') : el.textContent).trim().replace(/\s+/g, ' ');
+    return `${txt}. ${inp.type === 'radio' ? (inp.checked ? 'Seçili.' : 'Seçili değil.') : (inp.checked ? 'Açık.' : 'Kapalı.')}`;
+  }
+  if (el.matches('summary')) return `${el.textContent.trim()}. ${el.parentElement.open ? 'Açık bölüm.' : 'Kapalı bölüm.'}`;
+  const name = (el.getAttribute('aria-label') || el.textContent).trim().replace(/\s+/g, ' ');
+  return `${name}, ${el.tagName === 'A' ? 'bağlantı' : 'düğme'}.`;
+}
+let touchTarget = null, touchAt = 0;
+document.addEventListener('click', (e) => {
+  if (!settings.touchRead || settings.mode !== 'ses' || !e.isTrusted || e.detail === 0) return;
+  const el = e.target.closest(TOUCH_SEL);
+  if (!el || el.matches('.camera__tap') || el.closest('#first-run')) return;
+  const target = el.matches('input') ? (el.closest('label.choice') || el) : el;
+  if (touchTarget === target && Date.now() - touchAt < 3000) { touchTarget = null; return; }   // ikinci dokunuş: seç
+  e.preventDefault(); e.stopImmediatePropagation();
+  touchTarget = target; touchAt = Date.now();
+  unlock();
+  speaker.say(`${labelOf(target)} Seçmek için tekrar dokun.`, 'high');
+}, true);
+// Seçilen onay kutusunun ya da seçeneğin yeni durumu
+document.addEventListener('change', (e) => {
+  if (!settings.touchRead || settings.mode !== 'ses' || !e.target.matches('input[type=checkbox], input[type=radio]')) return;
+  const host = e.target.closest('label.choice') || e.target;
+  setTimeout(() => speaker.say(labelOf(host), 'high'), 50);
+});
+// Yazı kutusuna gelince adını söyle
+document.addEventListener('focusin', (e) => {
+  if (!settings.touchRead || settings.mode !== 'ses' || !e.target.matches('input[type=text], input[type=search], input[type=time], input[type=range], select, textarea')) return;
+  const el = e.target;
+  const label = (el.labels?.[0]?.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ');
+  if (label) speaker.say(`${label}, ${el.tagName === 'SELECT' ? 'seçim listesi' : el.type === 'range' ? 'kaydırıcı' : 'yazı kutusu'}.${el.value && el.type !== 'range' ? ` İçinde yazan: ${el.value}.` : ''}`, 'high');
+});
+
+$('#btn-screen-say').addEventListener('click', () => { unlock(); speaker.say(screenSummary(currentView, true), 'high', { tag: 'ekran' }); });
 
 // ---------- ana sayfa ----------
 const PLAN_LABEL = { alindi: 'Alındı', zamani: 'Zamanı geldi', gelecek: 'Bekliyor', kacirildi: 'Alınmadı' };
@@ -685,7 +779,7 @@ if (SR) {
   });
 }
 
-const SETTING_BOXES = [['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-haptics', 'haptics'], ['s-hapticguide', 'hapticGuide'], ['s-voice', 'voiceCommands'], ['s-zoom', 'zoom'], ['s-torch', 'autoTorch'], ['s-continuous', 'continuous']];
+const SETTING_BOXES = [['s-screenspeech', 'screenSpeech'], ['s-touchread', 'touchRead'], ['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-haptics', 'haptics'], ['s-hapticguide', 'hapticGuide'], ['s-voice', 'voiceCommands'], ['s-zoom', 'zoom'], ['s-torch', 'autoTorch'], ['s-continuous', 'continuous']];
 
 // ---------- sesli komutlar ----------
 // Uygulama kendi sesini komut sanmasın diye yalnızca konuşma bittikten sonra, kısa bir süre dinlenir.
@@ -748,13 +842,14 @@ async function renderSettings() {
   document.querySelectorAll('input[name="s-mode"]').forEach((r) => { r.checked = r.value === settings.mode; });
   document.querySelectorAll('input[name="s-theme"]').forEach((r) => { r.checked = r.value === settings.theme; });
   document.querySelectorAll('input[name="s-size"]').forEach((r) => { r.checked = +r.value === +(settings.textScale || 1); });
+  document.querySelectorAll('input[name="s-vib"]').forEach((r) => { r.checked = +r.value === +(settings.vibStrength || 1.6); });
+  $('#s-vib-note').hidden = 'vibrate' in navigator;
   $('#s-rate').value = settings.rate; $('#s-rate-out').textContent = settings.rate.toFixed(1);
   for (const [id, key] of SETTING_BOXES) $('#' + id).checked = !!settings[key];
   $('#s-voice-row').hidden = !SR;
   $('#s-voice-note').hidden = !SR || settings.mode !== 'ekranokuyucu';
   $('#btn-restore-db').hidden = !db.bundleDisabled();
-  $('#voice-info').textContent = !speaker.supported ? 'Bu tarayıcı konuşamıyor. Ekran okuyucu seçeneğini kullan.'
-    : speaker.hasTurkishVoice ? `Ses: ${speaker.voice.name}` : 'Telefonda Türkçe ses bulunamadı. Telefonun ayarlarından "Metin okuma" (TTS) için Türkçe ses paketi indir.';
+  renderVoices();
   const n = await db.count();
   const bv = db.bundledVersion();
   const bvText = bv ? ` Uygulamayla gelen liste: TİTCK Ruhsatlı Beşeri Tıbbi Ürünler Listesi, ${new Date(bv).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}.` : '';
@@ -763,13 +858,37 @@ async function renderSettings() {
   renderDiag();
 }
 
+function voiceLabel(v, i) {
+  const net = v.localService === false;
+  return `${v.name}${i === 0 ? ' (en iyisi)' : ''}${net ? ' · internet ister' : ''}`;
+}
+function renderVoices() {
+  const sel = $('#s-voicepick');
+  const vs = speaker.voices;
+  sel.replaceChildren(
+    Object.assign(document.createElement('option'), { value: '', textContent: vs.length ? `Otomatik: ${vs[0].name}` : 'Otomatik' }),
+    ...vs.map((v, i) => Object.assign(document.createElement('option'), { value: v.voiceURI, textContent: voiceLabel(v, i) })),
+  );
+  sel.value = vs.some((v) => v.voiceURI === settings.voiceURI) ? settings.voiceURI : '';
+  sel.disabled = !vs.length;
+  $('#voice-info').textContent = !speaker.supported ? 'Bu tarayıcı konuşamıyor. Ekran okuyucu seçeneğini kullan.'
+    : !vs.length ? 'Telefonda Türkçe ses bulunamadı. Aşağıdaki adımlarla Türkçe ses indir.'
+      : `Telefonunda ${vs.length} Türkçe ses var. Şu an konuşan: ${speaker.voice?.name}. Beğenmezsen listeden başka birini seçip "Sesi dene"ye bas.`;
+}
+speaker.onvoices = () => { if (currentView === 'settings') renderVoices(); };
+$('#s-voicepick').addEventListener('change', (e) => {
+  settings.voiceURI = e.target.value; saveSettings(); renderVoices();
+  speaker.say(`Bu ses seçildi. ${speakableName('PAROL 500 MG 20 TB')}. Son kullanma tarihi Mart 2027.`, 'high');
+});
+
 function renderDiag() {
   const caps = scanner.caps || {};
   $('#diag').textContent = [
     `Sürüm: ${VERSION}`,
     `Güvenli bağlam (https): ${isSecureContext}`,
     `Yerleşik barkod okuyucu: ${'BarcodeDetector' in window ? 'var' : 'yok'}`,
-    `Konuşma: ${speaker.supported ? (speaker.voice ? speaker.voice.name + ' (' + speaker.voice.lang + ')' : 'Türkçe ses yok') : 'desteklenmiyor'}`,
+    `Konuşma: ${speaker.supported ? (speaker.voice ? speaker.voice.name + ' (' + speaker.voice.lang + (speaker.voice.localService === false ? ', ağ sesi' : '') + ')' : 'Türkçe ses yok') : 'desteklenmiyor'}`,
+    `Türkçe ses sayısı: ${speaker.voices.length}`,
     `Sesle yazma: ${SR ? 'var' : 'yok'}`,
     `Titreşim: ${'vibrate' in navigator ? 'var' : 'yok'}`,
     `Kamera yakınlaştırma: ${caps.zoom ? `${caps.zoom.min}-${caps.zoom.max}` : 'bilinmiyor (tarama açıkken bakılır)'}`,
@@ -785,6 +904,8 @@ document.querySelectorAll('input[name="s-mode"]').forEach((r) => r.addEventListe
 }));
 document.querySelectorAll('input[name="s-theme"]').forEach((r) => r.addEventListener('change', () => { settings.theme = r.value; saveSettings(); }));
 document.querySelectorAll('input[name="s-size"]').forEach((r) => r.addEventListener('change', () => { settings.textScale = +r.value; saveSettings(); }));
+// Seçince örnek titreşim: kullanıcı farkı hemen hissetsin
+document.querySelectorAll('input[name="s-vib"]').forEach((r) => r.addEventListener('change', () => { settings.vibStrength = +r.value; saveSettings(); sound.vibrate([80, 120, 80]); }));
 $('#s-rate').addEventListener('input', (e) => { settings.rate = +e.target.value; $('#s-rate-out').textContent = settings.rate.toFixed(1); saveSettings(); });
 $('#btn-test-voice').addEventListener('click', () => speaker.say(`${speakableName('PAROL 500 MG 20 TB')}. Son kullanma tarihi Mart 2027.`, 'high'));
 for (const [id, key] of SETTING_BOXES) {
@@ -792,6 +913,7 @@ for (const [id, key] of SETTING_BOXES) {
     settings[key] = e.target.checked; saveSettings();
     if (key === 'voiceCommands' && e.target.checked) speaker.say('Sesli komutlar açık. Sonucu okuduktan sonra seni dinlerim. Aldım, tekrar, yeni, bitti, açtım ya da gönder diyebilirsin.', 'high');
     if (key === 'hapticGuide' && e.target.checked) sound.vibrate([40, 80, 60, 60, 90]);
+    if (key === 'touchRead' && e.target.checked) speaker.say('Dokununca oku açık. Bir düğmeye bir kez dokununca adını söylerim, seçmek için tekrar dokun.', 'high');
   });
 }
 
@@ -851,14 +973,26 @@ $('#btn-reset').addEventListener('click', async () => {
 
 // ---------- ilk açılış ----------
 function firstRun() {
-  if (settings.onboarded) return;
+  if ((settings.onboardVersion || 0) >= 2) return;
   const d = $('#first-run');
-  if (!d.showModal) { settings.onboarded = true; saveSettings(); return; }
-  d.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+  if (!d.showModal) { settings.onboarded = true; settings.onboardVersion = 2; saveSettings(); return; }
+  $('#fr-start').addEventListener('click', () => {
     unlock();
-    settings.mode = b.value; settings.onboarded = true; saveSettings();
+    $('#fr-step1').hidden = true; $('#fr-step2').hidden = false;
+    $('#fr-h').focus();
+    speaker.say('Hoş geldin. Uygulamayı nasıl kullanacağını seç. Ekranda üst üste üç büyük düğme var. En üstteki: Ekranı göremiyorum, uygulama konuşsun. Ortadaki: Ekranı görebiliyorum. En alttaki: TalkBack ya da VoiceOver kullanıyorum. Ekranı göremiyorsan en üsttekine dokun.', 'high');
+  });
+  d.querySelectorAll('#fr-step2 button').forEach((b) => b.addEventListener('click', () => {
+    unlock();
+    const v = b.value;
+    settings.mode = v === 'ekranokuyucu' ? 'ekranokuyucu' : 'ses';
+    settings.touchRead = v === 'gormez'; settings.screenSpeech = v === 'gormez';
+    settings.onboarded = true; settings.onboardVersion = 2; saveSettings();
     d.close();
-    speaker.say('Hazırım. "Kutuyu okut" düğmesine basınca kamera açılır.', 'high');
+    speaker.say(v === 'gormez'
+      ? 'Tamam. Her ekranda neresi olduğunu söyleyeceğim. Bir düğmeye bir kez dokununca adını söylerim; seçmek için tekrar dokun. "Kutuyu okut" düğmesi ekranın üst yarısında. Sağ üst köşedeki düğme ekranı baştan anlatır.'
+      : v === 'ses' ? 'Hazırım. "Kutuyu okut" düğmesine basınca kamera açılır.'
+        : 'Hazırım. Bundan sonra mesajlar ekran okuyucuna gider.', 'high');
   }));
   d.showModal();
 }
@@ -889,19 +1023,25 @@ const bundleReady = db.ensureBundled((done, total) => {
 
 // ---------- konuşmayı durdurma (WCAG 1.4.2) ----------
 // Uzun konuşmayı başlatan düğme konuşma sürerken "Sustur" olur; Escape tuşu da susturur.
-const SAY_BTNS = ['#btn-say-again', '#btn-say-slow', '#btn-summary-say', '#btn-help-say', '#btn-cab-say', '#btn-rp-say'];
+const SAY_BTNS = ['#btn-say-again', '#btn-say-slow', '#btn-summary-say', '#btn-help-say', '#btn-cab-say', '#btn-rp-say', '#btn-screen-say'];
 let talkingBtn = null;
+// Simgeli düğmede yazı yok: "Sustur" erişilebilir ada ve basılı durumuna yazılır
+const isIcon = (b) => b.classList.contains('topnav__say');
+function relabel(b, talking) {
+  if (isIcon(b)) { b.setAttribute('aria-label', talking ? 'Sustur' : b.dataset.label); b.setAttribute('aria-pressed', String(talking)); }
+  else b.textContent = talking ? 'Sustur' : b.dataset.label;
+}
 function setTalking(btn) {
-  if (talkingBtn && talkingBtn !== btn) talkingBtn.textContent = talkingBtn.dataset.label;
+  if (talkingBtn && talkingBtn !== btn) relabel(talkingBtn, false);
   talkingBtn = settings.mode === 'ses' && speaker.supported ? btn : null;
-  if (talkingBtn) { talkingBtn.dataset.label ??= talkingBtn.textContent; talkingBtn.textContent = 'Sustur'; }
+  if (talkingBtn) relabel(talkingBtn, true);
 }
 speaker.onbusy = (busy) => {
-  if (!busy && talkingBtn) { talkingBtn.textContent = talkingBtn.dataset.label; talkingBtn = null; }
+  if (!busy && talkingBtn) { relabel(talkingBtn, false); talkingBtn = null; }
 };
 for (const sel of SAY_BTNS) {
   const b = $(sel);
-  b.dataset.label = b.textContent;
+  b.dataset.label = isIcon(b) ? b.getAttribute('aria-label') : b.textContent;
   // Yakalama aşamasında: konuşuyorsa yalnızca sustur, düğmenin asıl işini yapma
   b.addEventListener('click', (e) => { if (talkingBtn === b) { e.stopImmediatePropagation(); speaker.onend = null; speaker.stop(); } }, true);
   b.addEventListener('click', () => { if (!talkingBtn) setTalking(b); });
@@ -909,7 +1049,7 @@ for (const sel of SAY_BTNS) {
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && talkingBtn) { speaker.onend = null; speaker.stop(); } });
 
 // Test ve otomasyon için küçük bir kapı
-globalThis.ilacses = { scanner, cabinet, speaker, db, showResult, settings, VERSION, listenCommands, get view() { return currentView; } };
+globalThis.ilacses = { scanner, cabinet, speaker, sound, db, showResult, settings, VERSION, listenCommands, get view() { return currentView; } };
 
 route();
 firstRun();

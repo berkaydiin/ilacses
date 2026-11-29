@@ -29,11 +29,14 @@
   <header class="topbar">
     <a href="#/" class="brand" aria-label="İlaçSes ana sayfa">
       <svg class="brand__mark" width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>
-      <span>İlaçSes</span>
+      <span class="vh-narrow">İlaçSes</span>
     </a>
     <nav aria-label="Ana menü" class="topnav">
       <a href="#/dolap" data-nav="dolap">Dolabım</a>
       <a href="#/ayarlar" data-nav="ayarlar">Ayarlar</a>
+      <button id="btn-screen-say" class="topnav__say" type="button" aria-label="Ekranı dinle" title="Ekranı dinle">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+      </button>
     </nav>
   </header>
 
@@ -227,11 +230,29 @@
         <p class="field__help">Ekran okuyucu kullanıyorsan ikinciyi seç. Yoksa her cümleyi iki kez duyarsın.</p>
       </fieldset>
 
+      <fieldset class="field">
+        <legend>Görmeden kullanım</legend>
+        <label class="choice"><input type="checkbox" id="s-screenspeech"> Ekran açılınca neresi olduğunu ve neler yapılabileceğini söyle</label>
+        <label class="choice"><input type="checkbox" id="s-touchread"> Dokununca oku: bir dokunuş düğmenin adını söyler, ikinci dokunuş seçer</label>
+        <p class="field__help">Ekran okuyucu kullanmıyor ama ekranı göremiyorsan ikisini de aç. Her ekranın sağ üstündeki hoparlör düğmesi ekranı baştan anlatır.</p>
+      </fieldset>
+
+      <div class="field">
+        <label for="s-voicepick">Ses</label>
+        <select id="s-voicepick"></select>
+        <p id="voice-info" class="field__help"></p>
+        <details class="voice-help">
+          <summary>Daha güzel bir Türkçe ses nasıl kurulur?</summary>
+          <p><strong>iPhone:</strong> Ayarlar, Erişilebilirlik, Seslendirilen İçerik, Sesler, Türkçe yolunu izle. "Yelda (Gelişmiş)" sesini indir, sonra burada seç.</p>
+          <p><strong>Android:</strong> Play Store'dan "Google'ın konuşma hizmetleri"ni güncelle. Ayarlar'da "Metin okuma çıkışı" bölümünde tercih edilen motoru Google yap, Türkçe ses verisini indir ve beğendiğin sesi seç.</p>
+          <p><strong>Bilgisayar:</strong> Microsoft Edge'de "Online (Natural)" adlı Türkçe sesler çok akıcıdır; internet ister.</p>
+        </details>
+      </div>
+
       <div class="field">
         <label for="s-rate">Konuşma hızı: <output id="s-rate-out">1</output></label>
         <input id="s-rate" type="range" min="0.6" max="1.8" step="0.1">
         <button id="btn-test-voice" class="btn btn--secondary" type="button">Sesi dene</button>
-        <p id="voice-info" class="field__help"></p>
       </div>
 
       <fieldset class="field">
@@ -245,6 +266,15 @@
         <label class="choice"><input type="checkbox" id="s-zoom"> Hafif yakınlaştır (telefonu 15-20 cm uzakta tutmak yeter)</label>
         <label class="choice"><input type="checkbox" id="s-torch"> Karanlıkta feneri kendiliğinden aç</label>
         <label class="choice"><input type="checkbox" id="s-continuous"> Art arda okut (sonuçtan sonra taramaya kendiliğinden dön)</label>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Titreşim gücü</legend>
+        <label class="choice"><input type="radio" name="s-vib" value="1"> Normal</label>
+        <label class="choice"><input type="radio" name="s-vib" value="1.6"> Güçlü</label>
+        <label class="choice"><input type="radio" name="s-vib" value="2.4"> Çok güçlü</label>
+        <p class="field__help">Seçince örnek bir titreşim hissedersin. Telefon titreşimin şiddetini değil süresini değiştirmeye izin veriyor; güçlü ayarda titreşimler daha uzun sürer.</p>
+        <p id="s-vib-note" class="field__help" hidden>Bu tarayıcı titreşimi desteklemiyor (iPhone'da Safari titreşim kullanamıyor).</p>
       </fieldset>
 
       <fieldset class="field">
@@ -327,6 +357,10 @@
       <p>Doz saati girdiğin ilaçlar için Dolabım ekranında "Takvime hatırlatıcı ekle" düğmesi var. Saatler telefonun takvimine her gün tekrarlanan alarm olarak eklenir.</p>
       <h2>Kutu bitince</h2>
       <p>Boş kutuyu atmadan önce okut ve "Bu kutu bitti"ye bas. Böylece hangi kutuyu önce kullanman gerektiğini ve ilacın ne zaman biteceğini doğru hesaplarım.</p>
+      <h2>Ekranı görmeden kullanmak</h2>
+      <p>Ekran okuyucu kullanmıyorsan Ayarlar'daki "Görmeden kullanım" bölümünden iki şeyi açabilirsin. Birincisi her ekran açılınca neresi olduğunu söylerim. İkincisi bir düğmeye bir kez dokununca adını söylerim; seçmek için üç saniye içinde tekrar dokunursun. Sağ üst köşedeki hoparlör düğmesi bulunduğun ekranı baştan anlatır.</p>
+      <h2>Ses</h2>
+      <p>Telefonundaki en akıcı Türkçe sesi kendim seçerim. Beğenmezsen Ayarlar'dan başka bir ses seçebilirsin. Konuşurken "Sustur" düğmesi beni susturur.</p>
       <h2>Titreşim dili</h2>
       <p>Sesi duyamadığın ortamlar için sonuç titreşimle de bildirilir:</p>
       <ul>
@@ -346,11 +380,20 @@
 
   <dialog id="first-run" aria-labelledby="fr-h">
     <svg class="dialog__mark" width="56" height="56" aria-hidden="true"><use href="#logo"/></svg>
-    <h2 id="fr-h">İlaçSes'e hoş geldin</h2>
-    <p>İlaç kutusunu telefona gösterdiğinde adını, etken maddesini ve son kullanma tarihini sesli söylerim. Başlamadan önce bir şey sormam gerekiyor: telefonunda ekran okuyucu (TalkBack ya da VoiceOver) açık mı?</p>
-    <div class="form__actions">
-      <button class="btn btn--primary btn--xl" value="ses" type="button">Hayır, uygulama konuşsun</button>
-      <button class="btn btn--secondary btn--xl" value="ekranokuyucu" type="button">Evet, ekran okuyucum açık</button>
+    <h2 id="fr-h" tabindex="-1">İlaçSes'e hoş geldin</h2>
+    <!-- Telefonlar ilk dokunuştan önce konuşmaya izin vermez: önce tek, büyük bir düğme -->
+    <div id="fr-step1">
+      <p>İlaç kutusunu telefona gösterdiğinde adını, etken maddesini ve son kullanma tarihini sesli söylerim.</p>
+      <button id="fr-start" class="btn btn--primary btn--xl fr-start" type="button">Başlamak için dokun</button>
+    </div>
+    <div id="fr-step2" hidden>
+      <p>Uygulamayı nasıl kullanacaksın?</p>
+      <div class="form__actions">
+        <button class="btn btn--primary btn--xl" value="gormez" type="button">Ekranı göremiyorum, uygulama konuşsun</button>
+        <button class="btn btn--secondary btn--xl" value="ses" type="button">Ekranı görebiliyorum</button>
+        <button class="btn btn--secondary btn--xl" value="ekranokuyucu" type="button">TalkBack ya da VoiceOver kullanıyorum</button>
+      </div>
+      <p class="field__help">Bunu sonra Ayarlar'dan değiştirebilirsin.</p>
     </div>
   </dialog>
 

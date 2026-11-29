@@ -33,6 +33,7 @@ with sync_playwright() as p:
     page = ctx.new_page()
     page.goto(URL)
     page.wait_for_selector('#first-run[open]')
+    page.click('#fr-start')
     shot(page, 'karsilama')
     page.click('#first-run button[value="ses"]')
     page.wait_for_function('localStorage.getItem("ilacses.paketListe")', timeout=60000)

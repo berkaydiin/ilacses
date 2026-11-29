@@ -344,3 +344,16 @@ test('etken madde kısaltmaları sesli okunacak hale gelir', () => {
   assert.equal(speakableIngredient('dekstrometorfan HBr + guaifenesin'), 'dekstrometorfan hidrobromür ve guaifenesin');
   assert.equal(speakableIngredient('amlodipin besilat'), 'amlodipin besilat');
 });
+
+test('cümlelere bölme hiçbir harfi kaybetmez, ondalık sayıyı bölmez', () => {
+  const t = 'Dikkat. Bu kutunun son kullanma tarihi geçmiş. Kullanma. Saat 14:50. Doz 2.5 ml şurup. Etken madde: parasetamol';
+  const parts = Speaker.sentences(t);
+  assert.equal(parts.join(' '), t);
+  assert.equal(parts[0], 'Dikkat.');
+  assert.ok(parts.some((p) => p.includes('2.5 ml')));
+});
+test('Türkçe sesler kaliteye göre sıralanır', () => {
+  const vs = [{ name: 'Yelda', lang: 'tr-TR', localService: true }, { name: 'Yelda (Gelişmiş)', lang: 'tr-TR', localService: true },
+    { name: 'Microsoft Emel Online (Natural)', lang: 'tr-TR', localService: false }, { name: 'Samantha', lang: 'en-US' }];
+  assert.deepEqual(Speaker.turkishVoices(vs).map((v) => v.name), ['Microsoft Emel Online (Natural)', 'Yelda (Gelişmiş)', 'Yelda']);
+});
