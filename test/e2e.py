@@ -530,7 +530,7 @@ with sync_playwright() as p:
     # 404 sayfası (GitHub Pages bunu /ilacses/ altında sunar; yerelde kendi adresinden aç)
     n_err = len(errors)
     page.goto('http://localhost:8765/404.html'); page.wait_for_timeout(400)
-    check('404 sayfası uygulamaya ve tanıtıma yönlendirir', page.locator('a[href="/ilacses/index.html"]').count() == 1 and page.locator('a[href="/ilacses/tanitim.html"]').count() == 1)
+    check('404 sayfası uygulamaya ve tanıtıma yönlendirir', page.locator('a[href="/index.html"]').count() == 1 and page.locator('a[href="/tanitim.html"]').count() == 1)
     axe(page, '404 sayfası')
     del errors[n_err:]   # yerelde /ilacses/ kökü yok; stil dosyası 404 verir, yayında vermez
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://berkaydiin.github.io/ilacses/sitemap.xml
+Sitemap: https://ilacses.app/sitemap.xml
