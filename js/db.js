@@ -38,9 +38,10 @@ export async function count() {
   try { return await tx('readonly', (s) => s.count()); } catch { return 0; }
 }
 
-export async function clearProducts() { await tx('readwrite', (s) => s.clear()); }
+export async function clearProducts() { index = null; await tx('readwrite', (s) => s.clear()); }
 
 export async function putMany(items) {
+  index = null;
   const chunk = 2000;
   for (let i = 0; i < items.length; i += chunk) {
     await tx('readwrite', (s) => { for (const it of items.slice(i, i + chunk)) s.put(it); });
@@ -185,3 +186,39 @@ export async function ensureBundled(onProgress) {
 }
 
 export function bundledVersion() { try { return localStorage.getItem(BUNDLE_KEY); } catch { return null; } }
+
+// ---- Adla arama: kutusu elde olmayan ilacı (ör. reçeteden) dolaba eklemek için ----
+const fold = (t) => String(t || '').toLocaleLowerCase('tr-TR')
+  .replace(/ı/g, 'i').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u')
+  .replace(/[^a-z0-9%]+/g, ' ').trim();
+let index = null;
+export async function loadIndex() {
+  if (index) return index;
+  const all = await tx('readonly', (s) => s.getAll());
+  index = (all || []).map((p) => ({ p, words: fold(p.name).split(' '), ing: fold(p.ingredient) }));
+  return index;
+}
+export function invalidateIndex() { index = null; }
+
+/**
+ * "parol 500" -> adı "parol" ile başlayan ve içinde "500" geçen ilaçlar.
+ * Her sorgu kelimesi adın bir kelimesinin başıyla (ya da etken maddeyle) eşleşmeli.
+ */
+export async function search(query, limit = 30) {
+  const q = fold(query).split(' ').filter(Boolean);
+  if (!q.length) return [];
+  const idx = await loadIndex();
+  const out = [];
+  for (const e of idx) {
+    let score = 0, ok = true;
+    for (const t of q) {
+      const wi = e.words.findIndex((w) => w.startsWith(t));
+      if (wi === 0) score += 3; else if (wi > 0) score += 1;
+      else if (t.length >= 4 && e.ing.includes(t)) score += 1;
+      else { ok = false; break; }
+    }
+    if (ok) out.push({ ...e.p, score });
+  }
+  out.sort((a, b) => b.score - a.score || a.name.length - b.name.length || a.name.localeCompare(b.name, 'tr'));
+  return out.slice(0, limit);
+}

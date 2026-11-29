@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İlaçSes: an app that reads medicine boxes aloud</title>
+  <meta name="description" content="A blind or low-vision person holds their phone to a medicine box; İlaçSes says the drug's name, active ingredient and expiry date out loud. Knows 23,041 medicines and works offline.">
+  <meta name="theme-color" content="#0d7480">
+  <link rel="alternate" hreflang="tr" href="tanitim.html">
+  <meta property="og:title" content="İlaçSes: an app that reads medicine boxes aloud">
+  <meta property="og:description" content="Reads the 2D barcode on Turkish medicine boxes and speaks the name, active ingredient and expiry date. Built for blind and low-vision users.">
+  <meta property="og:image" content="https://berkaydiin.github.io/ilacses/icons/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="7 8 50 50"><path fill="currentColor" d="M12 8h5v5h-5zM12 13h5v5h-5zM12 18h5v5h-5zM12 23h5v5h-5zM12 28h5v5h-5zM12 33h5v5h-5zM12 38h5v5h-5zM12 43h5v5h-5zM17 43h5v5h-5zM22 8h5v5h-5zM22 18h5v5h-5zM22 28h5v5h-5zM22 33h5v5h-5zM22 43h5v5h-5zM27 18h5v5h-5zM27 43h5v5h-5zM32 8h5v5h-5zM32 23h5v5h-5zM32 28h5v5h-5zM32 43h5v5h-5zM37 18h5v5h-5zM37 33h5v5h-5zM37 43h5v5h-5zM42 8h5v5h-5zM42 43h5v5h-5zM47 13h5v5h-5zM47 23h5v5h-5zM47 33h5v5h-5zM47 43h5v5h-5zM12 48v10l12-10z"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="brand" href="#main" aria-label="İlaçSes, top of page"><svg width="36" height="36" aria-hidden="true"><use href="#logo"/></svg>İlaçSes</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav id="menu" class="nav" aria-label="On this page">
+        <a href="#why">Why</a>
+        <a href="#dene">Try it</a>
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#tech">Under the hood</a>
+        <a href="#faq">FAQ</a>
+        <a href="tanitim.html" lang="tr" hreflang="tr">Türkçe</a>
+        <a class="btn btn--secondary" href="index.html">Open the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="h1">
+      <div class="wrap hero__in">
+        <div class="hero__text">
+          <h1 id="h1">An app that reads medicine boxes aloud</h1>
+          <p class="lead">A blind or low-vision person holds their phone up to a medicine box. İlaçSes says the drug's name, its active ingredient and the expiry date.</p>
+          <p class="fact">Recognises the 23,041 medicines on Türkiye's official drug list. Works offline, no account needed.</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="index.html">Open the app</a>
+            <a class="btn btn--secondary" href="#dene">Hear it</a>
+          </div>
+        </div>
+        <div class="phone"><img src="img/ekran-sonuc.webp" width="780" height="1688" alt="İlaçSes result screen in Turkish: the user's headache pill, Paracetamol 500 mg, 20 tablets, expiry 23 January 2028, active ingredient paracetamol, and a 'Taken' button."></div>
+      </div>
+    </section>
+
+    <section id="why" class="band band--surface" aria-labelledby="h-why">
+      <div class="wrap split split--top">
+        <div class="head head--flush">
+          <h2 id="h-why">The information on the box is printed for the eye</h2>
+          <p>The expiry date is a line of small print on the edge of the box, and two boxes of the same size feel identical in the hand. A blind person usually has to wait for someone else to read them.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>2.2 billion</dt><dd>People worldwide with near or distance vision impairment, at minimum. <a href="#s1" class="ref" aria-label="Source 1">[1]</a></dd></div>
+          <div><dt>Over 50</dt><dd>The age group most people with vision impairment and blindness belong to. It's also the group that takes the most medicine. <a href="#s2" class="ref" aria-label="Source 2">[2]</a></dd></div>
+          <div><dt>281,439</dt><dd>People registered as visually impaired in Türkiye's National Disability Data System. <a href="#s3" class="ref" aria-label="Source 3">[3]</a></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="dene" class="band" aria-labelledby="h-try">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-try">Hear it for yourself</h2>
+          <p>Pick a box. A sample barcode stands in for the camera; everything after that is the app's real code. In this demo the cabinet already holds two medicines: a blood pressure pill that's due right now, and a paracetamol. The app speaks Turkish, so an English summary appears under the result.</p>
+        </div>
+        <div class="demo">
+          <div class="demo__boxes" role="group" aria-label="Sample boxes">
+            <button class="box" type="button" data-case="tansiyon" aria-pressed="false"><span class="box__name">Amlodipine 5 mg, 30 tablets</span><span class="box__sub">In the cabinet, dose due now</span></button>
+            <button class="box" type="button" data-case="gecmis" aria-pressed="false"><span class="box__name">Metformin 1000 mg, 60 tablets</span><span class="box__sub">Expired</span></button>
+            <button class="box" type="button" data-case="ayni" aria-pressed="false"><span class="box__name">Minoset 500 mg, 30 tablets</span><span class="box__sub">Same active ingredient as a cabinet medicine</span></button>
+          </div>
+          <div class="demo__out">
+            <div class="out__row"><span class="out__label">What the barcode contains</span><code id="demo-code" class="out__code">Pick a box</code></div>
+            <div class="out__row"><span class="out__label">What the app says (Turkish)</span><p id="demo-speech" class="out__speech" lang="tr" aria-live="polite">The result also appears here as text.</p></div>
+            <p id="demo-voice" class="out__note"></p>
+            <button id="demo-stop" class="btn btn--secondary" type="button">Stop audio</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="band band--surface" aria-labelledby="h-how">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-how">Three steps to identify a medicine</h2>
+          <p>No need to look at the screen. The app guides you with speech, beeps and vibration.</p>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <div class="phone"><img src="img/ekran-tarama.webp" width="780" height="1688" loading="lazy" alt="Scanning screen: under the camera view the app says, in Turkish, 'Move the phone a little to the left.'"></div>
+            <h3>Show the box to the camera</h3>
+            <p>Once the barcode comes into view the app starts beeping, faster as the code nears the centre. In between it says things like "move the phone to the left" or "bring it closer".</p>
+          </li>
+          <li class="step">
+            <div class="phone"><img src="img/ekran-tehlike.webp" width="780" height="1688" loading="lazy" alt="Result screen with a red warning in Turkish: 'Expired. Do not use.' The medicine is Metformin 1000 mg, 60 tablets."></div>
+            <h3>Listen to the result</h3>
+            <p>Name, active ingredient and expiry date are read out. If the box has expired, an alarm sounds and that warning comes before anything else.</p>
+          </li>
+          <li class="step">
+            <div class="phone"><img src="img/ekran-ana-sayfa.webp" width="780" height="1688" loading="lazy" alt="Home screen: a large 'Scan the box' button and today's doses below it."></div>
+            <h3>Set up your medicine cabinet</h3>
+            <p>Add your own medicines once (a relative can do it too). After that the app also tells you whether you've taken today's dose and whether the box is actually yours.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="code" class="band" aria-labelledby="h-code">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-code">It reads the barcode, not the print</h2>
+          <p>Since 2010, every medicine box sold in Türkiye carries a 2D barcode from the national Drug Tracking System <a href="#s4" class="ref" aria-label="Source 4">[4]</a>. Reading printed text from a photo can go wrong on a crumpled box or in bad light. The barcode has error correction, and the product number has a check digit: a misread code is rejected, so the user is never told a wrong date.</p>
+        </div>
+        <div class="anatomy">
+          <img src="img/ornek-karekod.png" width="220" height="220" alt="Sample medicine barcode (GS1 DataMatrix).">
+          <div class="scroll">
+            <table class="codes">
+              <caption class="vh">Fields inside the sample barcode</caption>
+              <thead><tr><th scope="col">Field</th><th scope="col">In the code</th><th scope="col">What the app says</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">(01)</th><td>08699536011097</td><td>Cromtol 5 mg tablets, 28 tablets. Active ingredient: nebivolol</td></tr>
+                <tr><th scope="row">(17)</th><td>280430</td><td>Expiry date 30 April 2028</td></tr>
+                <tr><th scope="row">(10)</th><td>T2611</td><td>Batch number</td></tr>
+                <tr><th scope="row">(21)</th><td>TESTK7Q2M9</td><td>Serial number, so the same box is never counted twice</td></tr>
+              </tbody>
+            </table>
+            <p class="note">The sample code was made for testing. The product number belongs to a real medicine on the official list; the serial, batch and date are made up.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="band band--surface" aria-labelledby="h-feat">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-feat">What it tells you</h2>
+          <p>It does more than read the box. It checks the box against the medicines in your cabinet and puts anything that could cause a mix-up first.</p>
+        </div>
+        <div class="features">
+          <div><h3>Safety</h3><ul>
+            <li>Alarm if the box has expired</li>
+            <li>Warning if another medicine in your cabinet has the same active ingredient</li>
+            <li>Warning if you took the same medicine a short while ago</li>
+            <li>"This may not be yours" if the box isn't in your cabinet</li>
+            <li>Use-by period after opening, for eye drops and syrups</li></ul></div>
+          <div><h3>Everyday use</h3><ul>
+            <li>Today's doses, read aloud</li>
+            <li>Daily repeating reminders in your phone's calendar</li>
+            <li>Which box to use first when you have several</li>
+            <li>A heads-up to renew the prescription before you run out</li>
+            <li>A 7-day dose report you can send to your doctor</li>
+            <li>Search by name to add a medicine without the box</li></ul></div>
+          <div><h3>Accessibility</h3><ul>
+            <li>Works with TalkBack and VoiceOver</li>
+            <li>Vibration patterns and vibration guidance</li>
+            <li>Voice commands: "taken", "repeat", "next"</li>
+            <li>Yellow-on-black high contrast theme</li>
+            <li>Three text sizes</li>
+            <li>Says whose medicine it is when several people share a cabinet</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tech" class="band" aria-labelledby="h-tech">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-tech">Under the hood</h2>
+          <p>Everything runs in the phone's browser. There is no server: neither the camera feed nor the medicine cabinet ever leaves the phone.</p>
+        </div>
+        <ol class="flow" aria-label="Steps in reading one box">
+          <li><strong>Camera</strong><span>About 10 frames a second are downscaled and inspected.</span></li>
+          <li><strong>Code finder</strong><span>Spots the barcode by its solid "L" border and turns its position into spoken directions and beeps.</span></li>
+          <li><strong>Decoder</strong><span>zxing-wasm in a separate worker thread; the area around the code is cropped at full resolution.</span></li>
+          <li><strong>GS1 parsing</strong><span>Splits out product number, date, batch and serial; a read with a bad check digit is dropped.</span></li>
+          <li><strong>Drug list and cabinet</strong><span>The 23,041-item official list lives on the phone and is compared with your cabinet and dose log.</span></li>
+          <li><strong>Decision</strong><span>Warnings are ranked: expired, double dose, same ingredient, then name and date.</span></li>
+          <li><strong>Speech, vibration, screen reader</strong><span>Abbreviations become natural Turkish: "500 MG 20 FTB" is read as "500 milligrams, 20 film-coated tablets".</span></li>
+        </ol>
+        <h3 class="sub">Measured so far</h3>
+        <ul class="measures">
+          <li><strong>~1 MB</strong> compressed download including the drug list; after that it works offline</li>
+          <li><strong>12/12</strong> synthetic box images where the code finder located the code, with no false alarm on a code-free image</li>
+          <li><strong>30</strong> unit tests and <strong>64</strong> end-to-end checks, with an automated accessibility scan on every screen</li>
+          <li><strong>~30 ms</strong> to decode one frame (test computer, real Chrome)</li>
+        </ul>
+        <p class="note">Testing on real phones and with blind users is under way. This section will be updated as results come in.</p>
+      </div>
+    </section>
+
+    <section id="install" class="band band--surface" aria-labelledby="h-inst">
+      <div class="wrap split">
+        <div class="head head--flush">
+          <h2 id="h-inst">Installing it on a phone</h2>
+          <p>No app store needed. It opens in the phone's browser and behaves like an app once added to the home screen.</p>
+          <div class="os">
+            <div><h3>Android</h3><p>Open it in Chrome and choose "Add to Home screen" from the menu.</p></div>
+            <div><h3>iPhone</h3><p>Open it in Safari and choose "Add to Home Screen" from the Share button.</p></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn--primary" href="index.html">Open the app</a>
+            <a class="btn btn--secondary" href="demo.html">Print demo barcodes</a>
+          </div>
+        </div>
+        <div class="qr">
+          <img src="img/qr-uygulama.svg" width="220" height="220" alt="QR code linking to the app at berkaydiin.github.io/ilacses">
+          <p>On a computer? Scan this with your phone's camera.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="band" aria-labelledby="h-priv">
+      <div class="wrap split">
+        <div class="head head--flush">
+          <h2 id="h-priv">Your data stays on the phone</h2>
+          <p>The medicine cabinet, dose log and settings are stored only on the phone. There's no account and nothing is sent to a server. Drug names come from the public Licensed Human Medicinal Products List of TİTCK, Türkiye's medicines agency (27 November 2026) <a href="#s5" class="ref" aria-label="Source 5">[5]</a>.</p>
+          <p>İlaçSes does not recommend doses. Doctors and pharmacists decide how much and when; the app only reads what's on the box and the times the user entered.</p>
+          <h3>Accessibility</h3>
+          <p>The app and this page are designed to WCAG 2.1 AA and scanned automatically with axe on every release. If you get stuck using a screen reader, please let us know.</p>
+        </div>
+        <div class="pair">
+          <div class="phone"><img src="img/ekran-dolap.webp" width="780" height="1688" loading="lazy" alt="Medicine cabinet screen in Turkish with two medicine cards."></div>
+          <div class="phone"><img src="img/ekran-karsitlik.webp" width="780" height="1688" loading="lazy" alt="High contrast theme: a yellow 'Scan the box' button on black."></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="brand" class="band band--surface" aria-labelledby="h-logo">
+      <div class="wrap split">
+        <div class="head head--flush">
+          <h2 id="h-logo">A barcode that talks</h2>
+          <p>The logo is drawn from the structure of a real DataMatrix code: the solid line on the left and bottom edges, the dashed timing line along the top and right. The app's code finder recognises barcodes by those same lines. The tail in the bottom-left corner turns the code into a speech bubble.</p>
+          <p>It comes in three versions: the teal app icon, a yellow-and-black icon for the high contrast theme, and a single-colour mark.</p>
+        </div>
+        <div class="logos">
+          <img src="img/logo.svg" width="128" height="128" alt="İlaçSes app icon: a white talking barcode on teal.">
+          <img src="img/logo-karsitlik.svg" width="128" height="128" alt="High contrast icon: a black talking barcode on yellow.">
+          <svg class="mark" width="128" height="128" role="img" aria-label="Single-colour mark"><use href="#logo"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="band" aria-labelledby="h-faq">
+      <div class="wrap">
+        <h2 id="h-faq">Questions</h2>
+        <div class="faq">
+          <details><summary>Does it need the internet?</summary><p>Only the first time. The app and the drug list are saved on the phone and then work offline. A few features, such as voice commands and calendar reminders, need a connection.</p></details>
+          <details><summary>Which phones does it run on?</summary><p>Android phones with a recent Chrome, and iPhones with Safari. The camera needs the page to be served over https, which the published address is.</p></details>
+          <details><summary>Does it work with a screen reader?</summary><p>Yes. On first launch it asks whether you use TalkBack or VoiceOver. If you do, the app mutes its own voice and sends every message to your screen reader, so you never hear the same sentence twice.</p></details>
+          <details><summary>What language does it speak?</summary><p>Turkish. It is built for medicine boxes sold in Türkiye, whose barcodes and official drug list it reads.</p></details>
+          <details><summary>How current is the drug list?</summary><p>TİTCK publishes the list every week. The version in the app is dated 27 November 2026, and phones pick up a newer list automatically the next time the app opens.</p></details>
+          <details><summary>Does it recommend doses?</summary><p>No. It only reads what's on the box and the dose times you entered. Your doctor and pharmacist decide how much and when.</p></details>
+          <details><summary>Is it free?</summary><p>Yes, and there are no ads.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="#main"><svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>İlaçSes</a>
+        <p>Entry for CSFest 2027, "Technology for a Barrier-Free Life", Üsküdar American Academy, Istanbul.</p>
+        <p>Built by Mustafa Berk Aydın</p>
+      </div>
+      <nav class="foot__links" aria-label="Links">
+        <a href="index.html">The app</a>
+        <a href="demo.html">Demo barcodes</a>
+        <a href="tanitim.html" lang="tr" hreflang="tr">Türkçe</a>
+      </nav>
+      <div class="foot__src">
+        <h2>Sources</h2>
+        <ol>
+          <li id="s1">World Health Organization, <a href="https://www.who.int/publications/i/item/9789241516570">World report on vision</a>, 2019.</li>
+          <li id="s2">World Health Organization, <a href="https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment">Blindness and vision impairment</a> (fact sheet).</li>
+          <li id="s3">Ministry of Family and Social Services (Türkiye), <a href="https://www.aile.gov.tr/eyhgm/haberler/yaklasik-11-bin-gorme-engelli-kamuda-istihdam-edildi/">National Disability Data System figures</a>, January 2020 (in Turkish).</li>
+          <li id="s4">TİTCK, <a href="https://titck.gov.tr/storage/Archive/2023/contentFile/DD-KLVZ20%20Sahte%20Ka%C3%A7ak%20Veya%20Yasal%20Tedarik%20Zinciri%20D%C4%B1%C5%9F%C4%B1na%20%C3%87%C4%B1km%C4%B1%C5%9F%20%C4%B0la%C3%A7lar%20Hakk%C4%B1nda%20K%C4%B1lavuz%20R.01_680e4ae2-5073-4742-92b7-f32f04d86e01.pdf">Guideline on counterfeit and illicit medicines</a> (in Turkish).</li>
+          <li id="s5">TİTCK, <a href="https://www.titck.gov.tr/dinamikmodul/85">Licensed products list</a> (in Turkish).</li>
+        </ol>
+      </div>
+    </div>
+    <div class="wrap foot__line">Screenshots on this page are real screens from the app, which is in Turkish.</div>
+  </footer>
+
+  <script type="module" src="js/site.js"></script>
+</body>
+</html>

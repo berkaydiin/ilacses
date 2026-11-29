@@ -4,14 +4,15 @@ import { Sound } from './sound.js';
 import { Scanner } from './scanner.js';
 import { Cabinet, evaluateScan, boxKey, planSpeech, adherenceText } from './cabinet.js';
 import { shareOrDownloadIcs, googleCalendarLinks, resultShareText, shareText } from './reminders.js';
+import { addScan, listScans, clearScans } from './history.js';
 import { parseGs1 } from './gs1.js';
 import * as db from './db.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.4.0';
+export const VERSION = '1.6.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
-const DEFAULTS = { mode: 'ses', rate: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
+const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
 
 // ---------- ayarlar ----------
 function loadSettings() {
@@ -36,6 +37,7 @@ function applySettings() {
   sound.enabled = true;
   const theme = settings.theme === 'auto' ? (matchMedia('(prefers-contrast: more)').matches ? 'contrast' : 'light') : settings.theme;
   document.documentElement.dataset.theme = theme;
+  document.documentElement.style.setProperty('--zoom', String(settings.textScale || 1));
   document.querySelector('meta[name="theme-color"]').content = theme === 'contrast' ? '#000000' : '#0d7480';
 }
 applySettings();
@@ -53,7 +55,7 @@ function toast(text, ms = 3500) {
 }
 
 // ---------- yönlendirme (hash) ----------
-const VIEWS = { '': 'home', tara: 'scan', sonuc: 'result', dolap: 'cabinet', duzenle: 'edit', ayarlar: 'settings', yardim: 'help' };
+const VIEWS = { '': 'home', tara: 'scan', sonuc: 'result', dolap: 'cabinet', duzenle: 'edit', ayarlar: 'settings', yardim: 'help', ara: 'search', gecmis: 'history' };
 let currentView = null;
 let idleStopTimer = null;
 
@@ -78,6 +80,8 @@ function show(view, arg) {
   if (view === 'cabinet') renderCabinet();
   if (view === 'settings') renderSettings();
   if (view === 'edit') renderEdit(arg);
+  if (view === 'history') renderHistory();
+  if (view === 'search') setTimeout(() => $('#q').focus(), 60);
   const h = document.querySelector(`.view[data-view="${view}"] h1`);
   // Ekran okuyucu yeni ekranın başlığından başlasın
   if (h && view !== 'home') setTimeout(() => h.focus({ preventScroll: false }), 30);
@@ -101,6 +105,18 @@ async function renderHome() {
       Object.assign(document.createElement('span'), { textContent: x.med.owner ? `${name} (${x.med.owner})` : name }),
       Object.assign(document.createElement('span'), { className: 'plan__status', textContent: status }),
     );
+    if (x.status === 'zamani') {
+      li.classList.add('has-take');
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--secondary plan__take', textContent: 'Aldım' });
+      b.setAttribute('aria-label', `${name}, ${slotName(x.hhmm)} dozu: aldım olarak kaydet`);
+      b.addEventListener('click', () => {
+        cabinet.recordDose(x.med.gtin);
+        sound.success();
+        speaker.say(`Kaydettim: ${x.med.nickname || speakableName(x.med.name)}, ${clockText(new Date())}.`, 'high');
+        renderHome();
+      });
+      li.append(b);
+    }
     return li;
   }));
   $('#home-plan').hidden = plan.length === 0;
@@ -157,7 +173,10 @@ async function startScan({ auto = false } = {}) {
     $('#btn-torch').textContent = scanner.torchOn ? 'Feneri kapat' : 'Feneri aç';
     const first = !sessionStorage.getItem('ilacses.ipucu');
     sessionStorage.setItem('ilacses.ipucu', '1');
-    speaker.say(first ? 'Kamera açık. Telefonu kutudan bir karış uzakta tut ve kutuyu yavaşça çevir.' : 'Kamera açık.', 'high');
+    // Kamera açılırken kod okunduysa sonuç ekranı zaten gelmiştir: sonucun okunmasını kesme
+    if (currentView === 'scan' && !scanner.paused) {
+      speaker.say(first ? 'Kamera açık. Telefonu kutudan bir karış uzakta tut ve kutuyu yavaşça çevir.' : 'Kamera açık.', 'high');
+    }
   } catch (err) {
     const msg = cameraError(err);
     $('#guide-text').textContent = msg;
@@ -214,6 +233,7 @@ async function showResult(parsed) {
   const ev = evaluateScan(parsed, product, cabinet, new Date());
   if (ev.med) cabinet.addBox(parsed.gtin, parsed);
   lastScan = { parsed, product, ev };
+  addScan({ raw: parsed.raw, gtin: parsed.gtin, title: ev.title, level: ev.level, expiry: parsed.expiry?.iso });
 
   if (ev.level === 'danger') sound.danger(); else if (ev.level === 'warning') sound.warning(); else sound.success();
 
@@ -316,6 +336,58 @@ $('#btn-box-done').addEventListener('click', () => {
   cabinet.setBoxDone(parsed.gtin, boxKey(parsed), done);
   speaker.say(done ? 'Bu kutuyu bitti olarak işaretledim. Kutuyu atabilirsin.' : 'Kutuyu yeniden kullanımda olarak işaretledim.', 'high');
   $('#btn-box-done').textContent = done ? 'Kutu bitmedi, geri al' : 'Bu kutu bitti';
+});
+
+// ---------- ilaç arama ----------
+let searchTimer = null, searchSeq = 0;
+async function runSearch() {
+  const q = $('#q').value.trim();
+  const seq = ++searchSeq;
+  const status = $('#search-status'), list = $('#search-results');
+  if (q.length < 2) { list.replaceChildren(); status.textContent = q ? 'En az iki harf yaz.' : ''; return; }
+  status.textContent = 'Aranıyor';
+  const res = await db.search(q, 30);
+  if (seq !== searchSeq) return;
+  status.textContent = res.length ? `${res.length === 30 ? '30 ya da daha fazla' : res.length} sonuç. Eklemek istediğine dokun.` : 'Sonuç yok. Adı farklı yazmayı ya da etken maddeyle aramayı dene.';
+  list.replaceChildren(...res.map((p) => {
+    const li = document.createElement('li');
+    const a = Object.assign(document.createElement('a'), { href: `#/duzenle/${p.gtin}` });
+    const inCab = cabinet.get(p.gtin);
+    a.append(
+      Object.assign(document.createElement('span'), { className: 'res__name', textContent: displayName(p.name) }),
+      Object.assign(document.createElement('span'), { className: 'res__sub', textContent: [p.ingredient && `Etken madde: ${p.ingredient}`, inCab && 'Dolabında var'].filter(Boolean).join(' · ') }),
+    );
+    li.append(a);
+    return li;
+  }));
+}
+$('#q').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 200); });
+$('#search-form').addEventListener('submit', (e) => { e.preventDefault(); runSearch(); });
+
+// ---------- son okutulanlar ----------
+function renderHistory() {
+  const list = listScans();
+  $('#hist-empty').hidden = list.length > 0;
+  $('#btn-hist-clear').hidden = list.length === 0;
+  $('#hist-list').replaceChildren(...list.map((x) => {
+    const li = document.createElement('li');
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: `res ${x.level !== 'ok' ? `res--${x.level}` : ''}` });
+    const d = new Date(x.ts);
+    const when = d.toDateString() === new Date().toDateString() ? `bugün ${clockText(d).replace('saat ', '')}` : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ' ' + clockText(d).replace('saat ', '');
+    b.append(
+      Object.assign(document.createElement('span'), { className: 'res__name', textContent: x.title }),
+      Object.assign(document.createElement('span'), { className: 'res__sub', textContent: `Okutulma: ${when}${x.level === 'danger' ? ' · uyarı vardı' : ''}` }),
+    );
+    b.addEventListener('click', () => { const p = parseGs1(x.raw); if (p.ok) showResult(p); });
+    li.append(b);
+    return li;
+  }));
+}
+$('#btn-hist-clear').addEventListener('click', () => { clearScans(); renderHistory(); speaker.say('Listeyi temizledim.', 'high'); });
+
+$('#btn-help-say').addEventListener('click', () => {
+  const text = [...document.querySelectorAll('#view-help h2, #view-help p, #view-help li')].map((e) => e.textContent.trim()).filter(Boolean).join(' ');
+  speaker.say(text, 'high');
 });
 
 // ---------- dolap ----------
@@ -586,6 +658,7 @@ $('#btn-rp-close').addEventListener('click', () => $('#report-dialog').close?.()
 async function renderSettings() {
   document.querySelectorAll('input[name="s-mode"]').forEach((r) => { r.checked = r.value === settings.mode; });
   document.querySelectorAll('input[name="s-theme"]').forEach((r) => { r.checked = r.value === settings.theme; });
+  document.querySelectorAll('input[name="s-size"]').forEach((r) => { r.checked = +r.value === +(settings.textScale || 1); });
   $('#s-rate').value = settings.rate; $('#s-rate-out').textContent = settings.rate.toFixed(1);
   for (const [id, key] of SETTING_BOXES) $('#' + id).checked = !!settings[key];
   $('#s-voice-row').hidden = !SR;
@@ -616,6 +689,7 @@ function renderDiag() {
 
 document.querySelectorAll('input[name="s-mode"]').forEach((r) => r.addEventListener('change', () => { settings.mode = r.value; saveSettings(); speaker.say(r.value === 'ses' ? 'Bundan sonra ben konuşacağım.' : 'Bundan sonra ekran okuyucun okuyacak.', 'high'); }));
 document.querySelectorAll('input[name="s-theme"]').forEach((r) => r.addEventListener('change', () => { settings.theme = r.value; saveSettings(); }));
+document.querySelectorAll('input[name="s-size"]').forEach((r) => r.addEventListener('change', () => { settings.textScale = +r.value; saveSettings(); }));
 $('#s-rate').addEventListener('input', (e) => { settings.rate = +e.target.value; $('#s-rate-out').textContent = settings.rate.toFixed(1); saveSettings(); });
 $('#btn-test-voice').addEventListener('click', () => speaker.say(`${speakableName('PAROL 500 MG 20 TB')}. Son kullanma tarihi Mart 2027.`, 'high'));
 for (const [id, key] of SETTING_BOXES) {

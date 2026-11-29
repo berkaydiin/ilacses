@@ -155,7 +155,11 @@ with sync_playwright() as p:
 
     t_again = time.time()
     page.click('#btn-again')
-    page.wait_for_function('document.querySelector("#view-result").hidden === false && window.__spoken.at(-1).text.includes("önce aldın")', timeout=40000)
+    try:
+        page.wait_for_function('document.querySelector("#view-result").hidden === false && window.__spoken.at(-1).text.includes("önce aldın")', timeout=40000)
+    except Exception:
+        print('HATA AYIKLAMA:', page.evaluate('location.hash'), [x[:60] for x in spoken(page)[-5:]], page.evaluate('({run: ilacses.scanner.running, paused: ilacses.scanner.paused, view: ilacses.view})'))
+        raise
     res3 = spoken(page)[-1]
     check('çift doz uyarısı en başta', res3.startswith('Dikkat. Bu ilacı 1 dakika önce aldın.'), res3)
     check('çift doz: kırmızı bant', 'is-danger' in page.get_attribute('#result-banner', 'class'))
@@ -311,11 +315,73 @@ with sync_playwright() as p:
     check('internetsiz kod çözülür', True, spoken(page)[-1])
     ctx.set_offline(False)
 
+    # İlaç arama ve adla dolaba ekleme (TİTCK listesinden)
+    page.goto(URL + '#/ara'); page.wait_for_selector('#view-search:not([hidden])')
+    page.fill('#q', 'cromtol 5')
+    page.wait_for_function("document.querySelectorAll('#search-results li').length > 0", timeout=10000)
+    first = page.inner_text('#search-results li:first-child .res__name')
+    check('adla arama: ilk sonuç doğru', first.startswith('Cromtol 5 mg tablet'), first)
+    page.fill('#q', 'nebivolol')
+    try: page.wait_for_function("document.querySelectorAll('#search-results li').length >= 5", timeout=10000)
+    except Exception: pass
+    check('etken maddeyle arama', page.locator('#search-results li').count() >= 5, page.inner_text('#search-status'))
+    axe(page, 'ilaç arama')
+    page.fill('#q', 'cromtol 5'); page.wait_for_timeout(500)
+    page.click('#search-results li:first-child a')
+    page.wait_for_selector('#view-edit:not([hidden])')
+    page.wait_for_timeout(300)
+    check('aramadan dolaba ekleme formu dolu gelir', page.input_value('#f-name').startswith('Cromtol') and 'nebivolol' in page.inner_text('#f-ing'), page.input_value('#f-name') + ' | ' + page.inner_text('#f-ing'))
+    page.click('#btn-edit-cancel')
+
+    # Son okutulanlar
+    page.goto(URL + '#/gecmis'); page.wait_for_selector('#view-history:not([hidden])')
+    n_hist = page.locator('#hist-list li').count()
+    check('son okutulanlar listesi', n_hist >= 3, f'{n_hist} kayıt')
+    axe(page, 'son okutulanlar')
+    n0 = len(spoken(page))
+    page.click('#hist-list li:first-child button')
+    page.wait_for_selector('#view-result:not([hidden])')
+    check('geçmişten sonuç yeniden okunur', wait_new(page, r'Son kullanma', n0, 8))
+
+    # Ana sayfada zamanı gelen doza "Aldım"
+    page.evaluate('''(() => { const d = new Date(); const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      ilacses.cabinet.upsertMed({ gtin: '02000000000046', name: 'IBUPROFEN 100 MG/5 ML 150 ML SURUP', nickname: 'Ateş şurubu', times: [hh] }); })()''')
+    page.goto(URL + '#/'); page.wait_for_timeout(400)
+    has_take = page.locator('.plan__take').count()
+    if has_take: page.click('.plan__take')
+    page.wait_for_timeout(300)
+    check('ana sayfada "Aldım" dozu kaydeder', has_take and page.evaluate('ilacses.cabinet.dosesOf("02000000000046").length') == 1)
+
+    # Yazı boyutu
+    page.goto(URL + '#/ayarlar'); page.wait_for_selector('#view-settings:not([hidden])')
+    page.check('input[name="s-size"][value="1.3"]')
+    page.goto(URL + '#/'); page.wait_for_timeout(300)
+    page.screenshot(path=SHOTS / '19-cok-buyuk-yazi.png')
+    # Kesilen öğe var mı: görünür her öğenin sağ kenarı ekranın içinde olmalı
+    clipped = page.evaluate('''[...document.querySelectorAll('header *, #view-home *')].filter(e => {
+      const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden' && r.right > innerWidth + 1;
+    }).map(e => e.tagName + '.' + e.className).slice(0, 5)''')
+    check('yazı boyutu "çok büyük": kesilen öğe yok', page.evaluate("getComputedStyle(document.querySelector('#view-home')).zoom").startswith('1.3') and not clipped, str(clipped))
+    page.goto(URL + '#/ayarlar'); page.wait_for_selector('#view-settings:not([hidden])')
+    page.check('input[name="s-size"][value="1"]')
+
     # Tanıtım sayfası: erişilebilirlik ve yatay taşma
     page.goto('http://localhost:8765/tanitim.html'); page.wait_for_timeout(800)
     axe(page, 'tanıtım sayfası')
     check('tanıtım sayfasında yatay taşma yok (390 px)', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+    page.click('.box[data-case="gecmis"]'); page.wait_for_timeout(400)
+    check('tanıtım sayfasında canlı deneme', page.inner_text('#demo-speech').startswith('Dikkat. Bu kutunun son kullanma tarihi geçmiş.'), page.inner_text('#demo-speech')[:80])
+    page.click('.menu-btn'); page.wait_for_timeout(200)
+    check('telefonda menü açılır', page.is_visible('#menu a[href="#sss"]'))
+    page.keyboard.press('Escape')
     check('tanıtım sayfasındaki görseller yüklenir', page.evaluate("Promise.all([...document.images].map(i => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0).catch(() => false)))).then(a => a.every(Boolean))"))
+
+    # İngilizce sayfa
+    page.goto('http://localhost:8765/en.html'); page.wait_for_timeout(800)
+    axe(page, 'İngilizce sayfa')
+    check('İngilizce sayfada yatay taşma yok', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+    page.click('.box[data-case="ayni"]'); page.wait_for_timeout(400)
+    check('İngilizce sayfada canlı deneme ve açıklama', 'same active ingredient' in page.inner_text('#demo-voice'))
 
     # Demo sayfası
     page.goto('http://localhost:8765/demo.html'); page.wait_for_timeout(1500)

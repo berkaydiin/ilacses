@@ -62,6 +62,8 @@
           Fotoğraftan oku
           <input id="file-photo" type="file" accept="image/*" capture="environment" class="sr-only">
         </label>
+        <a class="btn btn--secondary" href="#/gecmis">Son okuttuklarım</a>
+        <a class="btn btn--secondary" href="#/ara">İlaç ara</a>
         <a class="btn btn--quiet" href="#/yardim">Nasıl kullanılır?</a>
       </div>
       <p id="db-hint" class="hint" hidden></p>
@@ -112,9 +114,38 @@
           <button id="btn-cab-say" class="btn btn--secondary" type="button">Sesli oku</button>
         </div>
       </div>
-      <p class="lead">Dolaba eklediğin ilaçları okuttuğunda adlarını, doz saatlerini ve karışıklık uyarılarını söylerim. İlaç eklemek için kutuyu okut, sonra "Dolabıma ekle"ye bas.</p>
+      <p class="lead">Dolaba eklediğin ilaçları okuttuğunda adlarını, doz saatlerini ve karışıklık uyarılarını söylerim. İlaç eklemek için kutuyu okutup "Dolabıma ekle"ye bas ya da adıyla ara.</p>
+      <a class="btn btn--primary btn--xl cab-add" href="#/ara">İlaç ara ve ekle</a>
       <div id="cab-list" class="cards"></div>
       <p id="cab-empty" class="empty" hidden>Dolabın boş. Bir kutuyu okutup "Dolabıma ekle" düğmesine basarak başla.</p>
+    </section>
+
+    <!-- ARAMA -->
+    <section id="view-search" class="view" data-view="search" aria-labelledby="search-h" hidden>
+      <h1 id="search-h" tabindex="-1">İlaç ara</h1>
+      <p class="lead">Kutusu elinde olmayan bir ilacı (örneğin reçetedeki) adıyla bulup dolabına ekleyebilirsin. Etken maddeyle de arayabilirsin.</p>
+      <form id="search-form" class="form" role="search" novalidate>
+        <div class="field">
+          <label for="q">İlacın adı ya da etken madde</label>
+          <div class="field__row">
+            <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Örneğin: parol 500">
+            <button type="button" class="btn btn--secondary btn--dictate" data-dictate="q" hidden>Sesle yaz</button>
+          </div>
+        </div>
+      </form>
+      <p id="search-status" class="field__help" role="status" aria-live="polite"></p>
+      <ul id="search-results" class="results"></ul>
+    </section>
+
+    <!-- GEÇMİŞ -->
+    <section id="view-history" class="view" data-view="history" aria-labelledby="hist-h" hidden>
+      <div class="view__head">
+        <h1 id="hist-h" tabindex="-1">Son okuttuklarım</h1>
+        <button id="btn-hist-clear" class="btn btn--secondary" type="button">Listeyi temizle</button>
+      </div>
+      <p class="lead">Son okuttuğun 30 kutu. Birine dokununca sonucu yeniden açar ve okurum.</p>
+      <ul id="hist-list" class="results"></ul>
+      <p id="hist-empty" class="empty" hidden>Henüz kutu okutmadın.</p>
     </section>
 
     <!-- DÜZENLEME -->
@@ -202,6 +233,13 @@
       </fieldset>
 
       <fieldset class="field">
+        <legend>Yazı boyutu</legend>
+        <label class="choice"><input type="radio" name="s-size" value="1"> Normal</label>
+        <label class="choice"><input type="radio" name="s-size" value="1.15"> Büyük</label>
+        <label class="choice"><input type="radio" name="s-size" value="1.3"> Çok büyük</label>
+      </fieldset>
+
+      <fieldset class="field">
         <legend>Görünüm</legend>
         <label class="choice"><input type="radio" name="s-theme" value="auto"> Telefonun ayarı</label>
         <label class="choice"><input type="radio" name="s-theme" value="light"> Açık</label>
@@ -242,6 +280,7 @@
     <!-- YARDIM -->
     <section id="view-help" class="view prose" data-view="help" aria-labelledby="help-h" hidden>
       <h1 id="help-h" tabindex="-1">Nasıl kullanılır?</h1>
+      <button id="btn-help-say" class="btn btn--primary" type="button">Bu sayfayı sesli dinle</button>
       <ol>
         <li>"Kutuyu okut"a bas. Kamera açılır.</li>
         <li>Telefonu kutudan 15-20 cm uzakta tut. Kutuyu yavaşça çevir.</li>

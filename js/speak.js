@@ -58,8 +58,10 @@ export class Speaker {
       if (priority !== 'low') setTimeout(() => this.onend?.(), Math.min(9000, 600 + text.length * 55));
       return;
     }
-    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    const busy = speechSynthesis.speaking || speechSynthesis.pending || !!this._delayed;
     if (priority === 'low' && busy) return;
+    // Önemli yeni bir cümle, kısa beklemedeki eski cümleyi geçersiz kılar
+    if (priority === 'high' && this._delayed) { clearTimeout(this._delayed); this._delayed = null; }
     if (priority === 'high' && busy) speechSynthesis.cancel();
 
     const u = new SpeechSynthesisUtterance(text);
@@ -72,13 +74,17 @@ export class Speaker {
       if (priority !== 'low' && !speechSynthesis.pending) this.onend?.();
     };
     // iOS Safari'de cancel() hemen ardından gelen konuşmayı yutabiliyor; kısa bir ara ver
-    if (priority === 'high' && busy) setTimeout(() => speechSynthesis.speak(u), 80);
-    else speechSynthesis.speak(u);
+    if (priority === 'high' && busy) {
+      this._delayed = setTimeout(() => { this._delayed = null; speechSynthesis.speak(u); }, 80);
+    } else speechSynthesis.speak(u);
   }
 
   repeat() { if (this.lastImportant) this.say(this.lastImportant, 'high'); }
 
-  stop() { if (this.supported) speechSynthesis.cancel(); }
+  stop() {
+    if (this._delayed) { clearTimeout(this._delayed); this._delayed = null; }
+    if (this.supported) speechSynthesis.cancel();
+  }
 
   get busy() { return this.supported && this.mode === 'ses' && (speechSynthesis.speaking || speechSynthesis.pending); }
 }

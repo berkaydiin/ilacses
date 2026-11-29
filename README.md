@@ -19,6 +19,10 @@ Telefonda tarayıcıdan açılır, ana ekrana uygulama gibi eklenebilir. İlk a�
 - Açıldıktan sonraki kullanım süresi: göz damlası, şurup gibi ürünlerde "Bu kutuyu bugün açtım" ile açılış günü kaydedilir; süre dolunca kutu okutulduğunda alarm, ana sayfada uyarı.
 - Sesli komutlar (isteğe bağlı): sonuç okunduktan sonra "aldım", "tekrar", "yeni", "bitti", "açtım", "gönder". Uygulama kendi sesini komut sanmasın diye yalnızca konuşması bitince dinler.
 - Titreşimle yönlendirme (isteğe bağlı): kod ortalandıkça titreşim sıklaşır ve uzar; sesi duyamayan ya da sessiz ortamdaki kullanıcı için bip seslerinin karşılığı.
+- Adla arama: kutusu elde olmayan ilaç (örneğin reçetedeki) adının ilk harfleriyle ya da etken maddeyle bulunup dolaba eklenir. 23 bin ilaçta arama telefonda, internetsiz yapılır.
+- Son okutulanlar: son 30 kutu listelenir; birine dokununca sonuç yeniden açılır ve okunur.
+- Üç kademe yazı boyutu (normal, büyük, çok büyük); kamera ekranı ölçeklenmez.
+- Ana sayfadaki bugünkü dozlar listesinde, zamanı gelen doz için doğrudan "Aldım" düğmesi.
 - Doz saatlerini telefonun takvimine her gün tekrarlanan alarm olarak ekler (.ics dosyası ya da Google Takvim bağlantısı). Uygulama kapalıyken de hatırlatma çalışır.
 - Sonucu tek dokunuşla bir yakına (WhatsApp ya da paylaşım menüsü) gönderir.
 - Tarihi geçmiş kutuda "çöpe ya da lavaboya atma, eczacına sor" der. Boş kutu "Bu kutu bitti" ile dolaptan düşülür.
@@ -28,7 +32,7 @@ Telefonda tarayıcıdan açılır, ana ekrana uygulama gibi eklenebilir. İlk a�
 
 Logo gerçek bir DataMatrix'in yapısından çizildi: sol ve alt kenarda dolu "L", üst ve sağ kenarda kesik zamanlama çizgisi, sol alt köşede konuşma balonu kuyruğu. Yani konuşan bir karekod. Uygulamanın kod bulucusu da kodu bu "L" çizgisinden tanıyor. Sürümler `icons/` klasöründe: uygulama ikonu, maskelenebilir ikon, iPhone ikonu, SVG favicon, sarı-siyah yüksek karşıtlık ikonu, tek renk işaret ve 1200x630 paylaşım görseli (`og.png`).
 
-`tanitim.html` jüri ve kullanıcılar için tanıtım sayfası: ne olduğu, nasıl çalıştığı, karekodun içinde ne yazdığı, özellikler, gizlilik ve logo. Sayfadaki görseller uygulamanın gerçek ekran görüntüleri; `tools/screenshots.py` bunları gerçek Chrome ve demo verisiyle yeniden üretir.
+`tanitim.html` (Türkçe) ve `en.html` (İngilizce) jüri ve kullanıcılar için tanıtım sitesi. Bölümler: neden gerekli (WHO ve Aile ve Sosyal Hizmetler Bakanlığı verileri, kaynaklarıyla), canlı deneme (ziyaretçi örnek bir kutu seçer; uygulamanın gerçek karar kodu çalışır ve sonucu sesli okur), nasıl çalışır, karekodun içi, özellikler, teknik akış ve ölçülen değerler, telefona kurulum ve QR kod, gizlilik ve erişilebilirlik beyanı, logo, sık sorulan sorular ve kaynak listesi. Telefonda açılır menü var. Sayfadaki görseller uygulamanın gerçek ekran görüntüleri; `tools/screenshots.py` bunları gerçek Chrome ve demo verisiyle yeniden üretir.
 
 Tasarım: "Frost and slate" paleti (zemin #f7f9fa, yüzey #ecf0f2, metin #1f3038, ikincil #5d6b72, vurgu #0d7480), Red Hat Display başlıklar ve Red Hat Text metin. Her ekranda tek ana düğme var (sonuç ekranında doz bekleniyorsa "Aldım", değilse "Yeni kutu okut"). Aralıklar 4-8-12-16-24-32-48-64 ölçeğinden. Metin boyu az gören kullanıcılar için 19 piksel.
 
@@ -86,7 +90,9 @@ js/reminders.js             takvim hatırlatıcısı (.ics, Google Takvim), yak�
 js/speak.js, js/sound.js    konuşma, bip ve titreşim
 js/db.js                    GTIN -> ilaç adı veritabanı (IndexedDB), Excel içe aktarma
 sw.js, manifest.webmanifest çevrimdışı çalışma, ana ekrana ekleme
-tanitim.html, img/, icons/  tanıtım sayfası, gerçek ekran görüntüleri, logo ve ikonlar
+tanitim.html, en.html       tanıtım sitesi (css/site.css, js/site.js, js/tanitim-demo.js)
+img/, icons/                gerçek ekran görüntüleri, QR kod, logo ve ikonlar
+js/history.js               son okutulan kutular
 tools/                      liste dönüştürücü, demo ve test görseli üreticileri
 test/                       birim testleri, sentetik sahneler, uçtan uca test
 vendor/                     zxing-wasm (MIT), SheetJS (Apache-2.0), bwip-js (MIT)
@@ -104,10 +110,10 @@ Bulunan bölgenin merkezi ve boyutu "sola kaydır", "yaklaştır" gibi tariflere
 node --test test/unit.test.mjs          # 30 birim testi: GS1, Türkçe okunuş, doz pencereleri, günlük plan, 7 günlük uyum, açıldıktan sonraki süre, FEFO, stok, etken madde, takvim dosyası, Excel sütun bulma
 node test/eval_scenes.mjs               # 13 sentetik kutu sahnesinde bulucu ve çözücü (12/12 bulundu, 12/12 okundu, kodsuz sahnede yanlış alarm yok)
 python3 -m http.server 8765 &
-python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 55 kontrol
+python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 69 kontrol
 ```
 
-Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, aynı kutunun hemen yeniden okunması, "Aldım" sonrası çift doz uyarısı, yakına gönderme, "Bu kutu bitti", takvim dosyası, tarihi geçmiş kutuda alarm, TİTCK listesinin ilk açılışta yüklenmesi ve gerçek bir barkodda adın ve etken maddenin söylenmesi, günlük plan, 7 günlük rapor, sahip ve açılış tarihi, sesli komutla doz kaydı (konuşma tanıma taklit edilerek), Excel içe aktarma, internetsiz açılma ve kod çözme. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
+Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, aynı kutunun hemen yeniden okunması, "Aldım" sonrası çift doz uyarısı, yakına gönderme, "Bu kutu bitti", takvim dosyası, tarihi geçmiş kutuda alarm, TİTCK listesinin ilk açılışta yüklenmesi ve gerçek bir barkodda adın ve etken maddenin söylenmesi, günlük plan, 7 günlük rapor, sahip ve açılış tarihi, sesli komutla doz kaydı (konuşma tanıma taklit edilerek), adla arama, son okutulanlar, çok büyük yazıda kesilen öğe olmaması, iki dilli tanıtım sitesi ve canlı deneme, Excel içe aktarma, internetsiz açılma ve kod çözme. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
 
 ## Bilinen sınırlar
 
