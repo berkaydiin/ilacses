@@ -78,6 +78,8 @@ const TITLES = { home: 'İlaçSes: ilaç kutusunu sesli okuyan uygulama', scan: 
   search: 'İlaç ara', history: 'Son okuttuklarım', edit: 'İlacı düzenle', settings: 'Ayarlar', help: 'Nasıl kullanılır?' };
 function show(view, arg) {
   if (view !== 'result') stopListening();
+  // Ekran değişince bir önceki ekranın penceresi açık kalmasın
+  if (view !== currentView) document.querySelectorAll('#remind-dialog[open], #report-dialog[open]').forEach((d) => d.close?.());
   currentView = view;
   document.title = view === 'home' ? TITLES.home : `${TITLES[view]} · İlaçSes`;
   document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.view !== view; });
@@ -647,7 +649,8 @@ $('#edit-form').addEventListener('submit', (e) => {
   location.hash = '#/dolap';
   if (med.times.length) {
     speaker.say(`${med.nickname || speakableName(med.name)} dolabına kaydedildi. Doz saatlerini takvimine alarm olarak eklemek ister misin?`, 'high');
-    setTimeout(() => openReminder(med), 400);
+    // Kullanıcı bu arada başka ekrana geçtiyse pencere yanlış ekranın üstünde açılmasın
+    setTimeout(() => { if (currentView === 'cabinet') openReminder(med); }, 400);
   } else {
     speaker.say(`${med.nickname || speakableName(med.name)} dolabına kaydedildi.`, 'high');
     toast('Dolaba kaydedildi');
