@@ -426,3 +426,23 @@ test('kalite: düz yüzeyde ya da karanlıkta bulanıklık kararı verilmez', ()
   assert.deepEqual(_feed({ brightness: 0.6, lapNorm: 0.01, std: 3, glare: 0 }, 20).active, []);
   assert.deepEqual(_feed({ brightness: 0.05, lapNorm: 0.01, std: 30, glare: 0 }, 20).active, ['karanlik']);
 });
+
+// ---------- performans ölçümü ----------
+test('performans: varsayılanlar ölçümden sonra değişmedi, ölçüm raporu doğru hesaplanır', async () => {
+  globalThis.document ??= { createElement: () => ({ getContext: () => ({}) }) };
+  const { Scanner, PERF_DEFAULTS } = await import('../js/scanner.js');
+  assert.deepEqual(PERF_DEFAULTS, { fullMaxW: 1600, fullEvery: 2 }, 'docs/performans.md: hiçbir seçenek okuma süresini güvenilir biçimde kısaltmadı');
+  const sc = new Scanner({ settings: { perf: { fullEvery: 4 } }, sound: {}, speaker: {} });
+  assert.equal(sc.perf.fullEvery, 4, 'geliştirici ayarı varsayılanı ezer');
+  const now = performance.now();
+  // 11 adım, 100 ms arayla: 10 kare/sn; süreler 1..11 ms
+  for (let i = 0; i <= 10; i++) sc.dev.steps.push({ t: now - 1000 + i * 100, ms: i + 1 });
+  for (let i = 0; i <= 4; i++) sc.dev.decodes.push({ t: now - 1000 + i * 250, ms: 20 + i, round: 30 + i });
+  sc.dev.steps.push({ t: now - 60000, ms: 999 });      // pencerenin dışında: sayılmaz
+  const r = sc.perfReport(5000);
+  assert.equal(r.analysisFps, 10);
+  assert.equal(r.stepP50, 6);
+  assert.equal(r.stepP95, 11);
+  assert.equal(r.decodeFps, 4);
+  assert.equal(r.decodeP50, 22);
+});

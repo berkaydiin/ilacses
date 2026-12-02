@@ -1,0 +1,185 @@
+{
+ "roi4@1x": {
+  "ayar": {
+   "fullEvery": 4
+  },
+  "yavaslatma": 1,
+  "analysisFps": 10,
+  "stepP50": 22.9,
+  "stepP95": 54.5,
+  "decodeFps": 8.8,
+  "decodeP50": 14.1,
+  "decodeP95": 55.3,
+  "roundP50": 24,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1600,
+   "fullEvery": 4,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 130,
+  "denemeler": [
+   130,
+   195,
+   133,
+   115,
+   88
+  ]
+ },
+ "roi4@4x": {
+  "ayar": {
+   "fullEvery": 4
+  },
+  "yavaslatma": 4,
+  "analysisFps": 7.9,
+  "stepP50": 87.6,
+  "stepP95": 217.6,
+  "decodeFps": 4.7,
+  "decodeP50": 23.9,
+  "decodeP95": 64.5,
+  "roundP50": 108.1,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1600,
+   "fullEvery": 4,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 368,
+  "denemeler": [
+   474,
+   368,
+   307,
+   414,
+   315
+  ]
+ },
+ "roi4@6x": {
+  "ayar": {
+   "fullEvery": 4
+  },
+  "yavaslatma": 6,
+  "analysisFps": 5.6,
+  "stepP50": 139.2,
+  "stepP95": 359.9,
+  "decodeFps": 3.5,
+  "decodeP50": 19.8,
+  "decodeP95": 82.8,
+  "roundP50": 125.7,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1600,
+   "fullEvery": 4,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 555,
+  "denemeler": [
+   461,
+   627,
+   547,
+   621,
+   555
+  ]
+ },
+ "roi4+1280@1x": {
+  "ayar": {
+   "fullEvery": 4,
+   "fullMaxW": 1280
+  },
+  "yavaslatma": 1,
+  "analysisFps": 10,
+  "stepP50": 20.7,
+  "stepP95": 37.5,
+  "decodeFps": 10,
+  "decodeP50": 11.4,
+  "decodeP95": 27,
+  "roundP50": 19.2,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1280,
+   "fullEvery": 4,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 128,
+  "denemeler": [
+   152,
+   163,
+   128,
+   122,
+   122
+  ]
+ },
+ "roi4+1280@4x": {
+  "ayar": {
+   "fullEvery": 4,
+   "fullMaxW": 1280
+  },
+  "yavaslatma": 4,
+  "analysisFps": 7.8,
+  "stepP50": 97.7,
+  "stepP95": 191.4,
+  "decodeFps": 4.7,
+  "decodeP50": 24.2,
+  "decodeP95": 52.6,
+  "roundP50": 120.8,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1280,
+   "fullEvery": 4,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 314,
+  "denemeler": [
+   258,
+   271,
+   376,
+   316,
+   314
+  ]
+ },
+ "roi4+1280@6x": {
+  "ayar": {
+   "fullEvery": 4,
+   "fullMaxW": 1280
+  },
+  "yavaslatma": 6,
+  "analysisFps": 5.9,
+  "stepP50": 146.8,
+  "stepP95": 286.9,
+  "decodeFps": 3.3,
+  "decodeP50": 27.9,
+  "decodeP95": 71.1,
+  "roundP50": 206,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1280,
+   "fullEvery": 4,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 448,
+  "denemeler": [
+   448,
+   539,
+   544,
+   336,
+   364
+  ]
+ }
+}

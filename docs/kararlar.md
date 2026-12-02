@@ -38,3 +38,25 @@ parlama olmayan görüntüde %15 doymuş piksel gösterdi. Basılı kodda beyaz,
 **1.7 Eşik dosyası elle yazılmıyor.** `js/quality-config.js`, `tools/kalibre_kalite.mjs` tarafından
 üretiliyor. Elle değişiklik bir sonraki kalibrasyonda kaybolur. Kalibrasyon dışı ürün kararları
 (karanlık alt sınırı 0,18, bekleme süreleri) aracın içinde, gerekçeleriyle yazılı.
+
+## 2. Performans
+
+**2.1 Varsayılan davranış değişmedi (gözden geçir).** Beş seçenek ve birleşimleri ölçüldü (docs/performans.md).
+Hiçbiri, karekodun okunma süresini ölçüm gürültüsünün ötesinde kısaltmadı. Aynı ayar üç ayrı çalıştırmada
+6x'te 467-656 ms arası verdi. "Fayda sağlamayanı geri al" kuralına uyarak varsayılanları eski haliyle
+bıraktım. Fayda sağlamayan kod yollarını (OffscreenCanvas, kare atlama, yarım kare, zamana bağlı tam kare)
+sildim.
+
+**2.2 "Hep ilgi bölgesi" seçeneği, sürekli döngüyü hızlandırdığı halde alınmadı.** 6x'te analiz hızı
+5,6'dan 7,0 kare/sn'ye çıktı, okuma süresi değişmedi. Ama bu seçenekte bulucu kod sandığı bir yere
+kilitlenirse tam kare hiç çözülmüyor. Gerçek kutularda bulucunun yanlış alarm oranını bilmiyoruz, sentetik
+sahnelerde de ölçemiyoruz. Telefonda `?gelistirici=1` ile `fullEvery` büyütülerek denenebilir.
+
+**2.3 CPU yavaşlatması ana iş parçacığını taklit ediyor, çözücü işçiyi tam etmiyor.** Bu, ölçümün eski
+telefonu tam yansıtmadığı anlamına geliyor. Telefonda ölçmek şart (telefonda yapılacaklar listesinde).
+
+**2.4 SIMD yapılamadı.** zxing-wasm'ın hazır wasm'ında SIMD yok. Yeniden derlemek için gereken emscripten bu
+ortamda kurulamadı (pip ve ağ izinleri). İş atlanmadı ama bu madde yapılamadı; ayrıntı docs/performans.md'de.
+
+**2.5 Geliştirici kipi oturumluk.** `?gelistirici=1` bir kez açılınca o sekme kapanana kadar sürüyor
+(sessionStorage). Kalıcı bir ayar eklemedim; sıradan kullanıcı yanlışlıkla açmasın.

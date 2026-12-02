@@ -19,6 +19,13 @@ function loadSettings() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch { return { ...DEFAULTS }; }
 }
 const settings = loadSettings();
+// Geliştirici kipi: adres sonuna ?gelistirici=1 eklenince bu sekme boyunca taramada ölçümler ekranda görünür
+const DEV = (() => {
+  try {
+    if (new URLSearchParams(location.search).has('gelistirici')) sessionStorage.setItem('ilacses.gelistirici', '1');
+    return sessionStorage.getItem('ilacses.gelistirici') === '1';
+  } catch { return false; }
+})();
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* yok */ } applySettings(); }
 
 const speaker = new Speaker({ liveAssertive: $('#live-assertive'), livePolite: $('#live-polite'), status: $('#status') });
@@ -34,6 +41,17 @@ const scanner = new Scanner({
     location.hash = '#/';
   },
 });
+
+if (DEV) {
+  try { Object.assign(scanner.perf, JSON.parse(localStorage.getItem('ilacses.perf') || '{}')); } catch { /* yok say */ }
+  const box = $('#dev-stats');
+  box.hidden = false;
+  setInterval(() => {
+    if (!scanner.running) return;
+    const r = scanner.perfReport(3000);
+    box.textContent = `Analiz ${r.analysisFps} kare/sn · adım ${r.stepP50}/${r.stepP95} ms · çözme ${r.decodeFps}/sn, ${r.decodeP50} ms`;
+  }, 1000);
+}
 
 function applySettings() {
   speaker.mode = settings.mode;

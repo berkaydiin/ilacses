@@ -122,6 +122,7 @@ with sync_playwright() as p:
     page.wait_for_selector('#view-scan:not([hidden])')
     check('kamera açılır', wait_spoken(page, r'Kamera açık', 5))
     check('fener yoksa fener düğmesi gizli', not page.is_visible('#btn-torch'))
+    check('geliştirici ölçümleri normal kipte görünmez', not page.is_visible('#dev-stats'))
     nocode = wait_spoken(page, r'Kod görünmüyor', 8)
     check('kod yokken uyarı', nocode, nocode or '')
     page.screenshot(path=SHOTS / '03-tarama.png')
@@ -583,6 +584,17 @@ with sync_playwright() as p:
         check(f'kalite uyarıları kod okunmadan gelir ({label})', qp.is_visible('#view-scan') and not qp.is_visible('#view-result'))
         check(f'kalite: sayfa hatası yok ({label})', not qerr, ' | '.join(qerr[:3]))
         qctx.close()
+    # Geliştirici kipi: ?gelistirici=1 ile taramada kare/sn ve süreler ekranda
+    dctx = qb.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR', permissions=['camera'], has_touch=True, is_mobile=True)
+    dctx.add_init_script(FAKE_TTS + """try { localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: true, onboardVersion: 2, mode: 'ses' }));
+      sessionStorage.setItem('ilacses.ipucu', '1'); } catch (e) {}""")
+    dp = dctx.new_page()
+    dp.goto(URL + '?gelistirici=1'); dp.wait_for_function('window.ilacses && ilacses.scanner', timeout=10000)
+    dp.click('#btn-scan'); dp.wait_for_timeout(3500)
+    rep = dp.evaluate('ilacses.scanner.perfReport(3000)')
+    txt = dp.inner_text('#dev-stats') if dp.is_visible('#dev-stats') else ''
+    check('geliştirici kipinde ölçümler ekranda', 'kare/sn' in txt and rep['analysisFps'] and rep['analysisFps'] > 0, f'{txt} | {rep}')
+    dctx.close()
     qb.close()
 
 print(f"\n{sum(ok for _, ok, _ in results)}/{len(results)} kontrol geçti")

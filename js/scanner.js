@@ -16,6 +16,15 @@ const NO_CODE_REPEAT = 7000;
 const SAME_BOX_COOLDOWN = 8000;  // sürekli taramada aynı kutuyu tekrar okumama süresi
 const BARCODE_WAIT = 1500;       // çizgili barkod bulununca karekodu bekleme süresi
 const IDLE_STOP = 120000;        // iki dakika hiç kod görünmezse kamera kapanır (pil)
+// Çözücüye giden kare ayarları. Ölçülen seçenekler ve sonuçları docs/performans.md'de; denenen değişikliklerin hiçbiri
+// okuma süresini güvenilir biçimde kısaltmadığı için varsayılanlar önceki davranışla aynı. Geliştirici kipinde
+// (adres sonunda ?gelistirici=1) localStorage 'ilacses.perf' ile değiştirilebilir; telefonda ölçmek için.
+export const PERF_DEFAULTS = {
+  fullMaxW: 1600,      // tam kare çözülürken en fazla bu genişliğe küçültülür
+  fullEvery: 2,        // kod görünüyorsa her N çözmeden biri tam kare, diğerleri kodun çevresi (2 = sırayla)
+};
+const DEV_KEEP = 400;  // geliştirici ölçümleri için saklanan son örnek sayısı
+
 // Kalite uyarısı yalnızca kullanıcıya yön tarif etmediğimiz durumlarda söylenir (yön daha işe yarar)
 const QUALITY_KEYS = new Set(['yok', 'karanlik', 'iyi', 'sabit']);
 const SIDE_HINT = 'Karekod genellikle kutunun dar yan yüzünde, küçük bir kare olarak durur. Kutuyu yan çevir.';
@@ -44,7 +53,27 @@ export class Scanner {
     this.idleStop = IDLE_STOP;
     this.quality = new QualityMonitor();
     this.lastQuality = null;
+    this.perf = { ...PERF_DEFAULTS, ...(settings?.perf || {}) };
+    this.dev = { steps: [], decodes: [], startAt: 0, firstReadMs: null };
+    this.lastStepMs = 0;
   }
+
+  /** Son windowMs içindeki ölçümler (geliştirici kipi ve ölçüm aracı için) */
+  perfReport(windowMs = 10000) {
+    const now = performance.now();
+    const pick = (arr) => arr.filter((x) => now - x.t <= windowMs);
+    const pct = (vals, p) => { if (!vals.length) return null; const v = [...vals].sort((a, b) => a - b); return v[Math.min(v.length - 1, Math.floor(p * v.length))]; };
+    const rate = (arr) => (arr.length > 1 ? (arr.length - 1) / ((arr.at(-1).t - arr[0].t) / 1000) : 0);
+    const st = pick(this.dev.steps), de = pick(this.dev.decodes);
+    const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
+    return {
+      analysisFps: r1(rate(st)), stepP50: r1(pct(st.map((x) => x.ms), 0.5)), stepP95: r1(pct(st.map((x) => x.ms), 0.95)),
+      decodeFps: r1(rate(de)), decodeP50: r1(pct(de.map((x) => x.ms), 0.5)), decodeP95: r1(pct(de.map((x) => x.ms), 0.95)),
+      roundP50: r1(pct(de.map((x) => x.round), 0.5)), firstReadMs: this.dev.firstReadMs, perf: { ...this.perf },
+    };
+  }
+
+  #devPush(list, item) { list.push(item); if (list.length > DEV_KEEP) list.shift(); }
 
   // ---------- çözücü ----------
   #ensureWorker() {
@@ -116,6 +145,7 @@ export class Scanner {
 
     this.running = true; this.paused = false;
     this.smooth = null; this.lastSeen = 0; this.startedAt = performance.now();
+    this.dev.steps.length = 0; this.dev.decodes.length = 0; this.dev.firstReadMs = null;
     this.lastGuide = { key: null, at: 0, said: performance.now(), streak: 0 };
     this.quality.reset();
     this.onState?.('scanning');
@@ -184,6 +214,7 @@ export class Scanner {
     const vw = v.videoWidth, vh = v.videoHeight;
     if (!vw || !vh) return;
     this.stats.frames++;
+    const tStep = performance.now();
 
     // 1) Küçük kare: yönlendirme
     const w = 320, h = Math.round(vh * w / vw);
@@ -211,25 +242,29 @@ export class Scanner {
     // 3) zxing: sırayla tam kare ve kodun çevresi
     if (!this.workerBusy && this.worker) {
       const region = this.#decodeRegion(vw, vh);
+      const t0 = performance.now();
+      const done = (d) => {
+        this.workerBusy = false;
+        this.stats.decodes++; this.stats.decodeMs = performance.now() - t0;
+        this.#devPush(this.dev.decodes, { t: performance.now(), ms: d.ms || 0, round: performance.now() - t0 });
+        for (const r of d.results || []) this.#handleText(r.text, r.format, 'zxing');
+      };
+      this.workerBusy = true;
       this.ctxFull.imageSmoothingEnabled = true;
       if (this.cvsFull.width !== region.ow || this.cvsFull.height !== region.oh) { this.cvsFull.width = region.ow; this.cvsFull.height = region.oh; }
       this.ctxFull.drawImage(v, region.sx, region.sy, region.sw, region.sh, 0, 0, region.ow, region.oh);
       const full = this.ctxFull.getImageData(0, 0, region.ow, region.oh);
-      this.workerBusy = true;
-      const t0 = performance.now();
-      this.decode({ image: full }, [full.data.buffer]).then((d) => {
-        this.workerBusy = false;
-        this.stats.decodes++; this.stats.decodeMs = performance.now() - t0;
-        for (const r of d.results || []) this.#handleText(r.text, r.format, 'zxing');
-      });
+      this.decode({ image: full }, [full.data.buffer]).then(done);
     }
+    this.lastStepMs = performance.now() - tStep;
+    this.#devPush(this.dev.steps, { t: performance.now(), ms: this.lastStepMs });
   }
 
   #decodeRegion(vw, vh) {
-    const maxW = 1600;
-    this.decodeToggle ^= 1;
+    const maxW = this.perf.fullMaxW;
     const s = this.smooth;
-    if (this.decodeToggle && s && performance.now() - this.lastSeen < 600) {
+    this.decodeToggle = (this.decodeToggle + 1) % this.perf.fullEvery;
+    if (this.decodeToggle !== 0 && s && performance.now() - this.lastSeen < 600) {
       // Kodun çevresinden geniş bir kesit, tam çözünürlükte (küçük kodlar için)
       const side = Math.max(s.size * Math.min(vw, vh) * 1.9, 200);
       const sx = Math.max(0, s.cx * vw - side / 2), sy = Math.max(0, s.cy * vh - side / 2);
@@ -340,6 +375,7 @@ export class Scanner {
   }
 
   #accept(parsed, key) {
+    if (this.dev.firstReadMs == null) this.dev.firstReadMs = Math.round(performance.now() - this.startedAt);
     this.lastAccepted = { key, at: performance.now(), gtin: parsed.gtin };
     this.sound.stopProximity();
     this.pause();

@@ -1,0 +1,278 @@
+{
+ "temel@1x": {
+  "ayar": {},
+  "yavaslatma": 1,
+  "analysisFps": 10,
+  "stepP50": 25.6,
+  "stepP95": 56.3,
+  "decodeFps": 8.7,
+  "decodeP50": 27.8,
+  "decodeP95": 62,
+  "roundP50": 53.9,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1600,
+   "fullEvery": 2,
+   "fullGapMs": 0,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 162,
+  "denemeler": [
+   162,
+   196,
+   167,
+   141,
+   143
+  ]
+ },
+ "temel@4x": {
+  "ayar": {},
+  "yavaslatma": 4,
+  "analysisFps": 6.8,
+  "stepP50": 101.2,
+  "stepP95": 257.9,
+  "decodeFps": 3.5,
+  "decodeP50": 36.5,
+  "decodeP95": 89.8,
+  "roundP50": 193.1,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1600,
+   "fullEvery": 2,
+   "fullGapMs": 0,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 303,
+  "denemeler": [
+   282,
+   303,
+   349,
+   283,
+   418
+  ]
+ },
+ "temel@6x": {
+  "ayar": {},
+  "yavaslatma": 6,
+  "analysisFps": 4.6,
+  "stepP50": 173.4,
+  "stepP95": 413.2,
+  "decodeFps": 2.4,
+  "decodeP50": 48.7,
+  "decodeP95": 109.7,
+  "roundP50": 310.2,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1600,
+   "fullEvery": 2,
+   "fullGapMs": 0,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 467,
+  "denemeler": [
+   372,
+   474,
+   467,
+   420,
+   527
+  ]
+ },
+ "roiZaman@1x": {
+  "ayar": {
+   "fullGapMs": 1500
+  },
+  "yavaslatma": 1,
+  "analysisFps": 10,
+  "stepP50": 21.7,
+  "stepP95": 47.7,
+  "decodeFps": 9.6,
+  "decodeP50": 11.8,
+  "decodeP95": 38.3,
+  "roundP50": 20.5,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1600,
+   "fullEvery": 2,
+   "fullGapMs": 1500,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 96,
+  "denemeler": [
+   140,
+   85,
+   77,
+   96,
+   216
+  ]
+ },
+ "roiZaman@4x": {
+  "ayar": {
+   "fullGapMs": 1500
+  },
+  "yavaslatma": 4,
+  "analysisFps": 8.1,
+  "stepP50": 79.5,
+  "stepP95": 185.3,
+  "decodeFps": 5.2,
+  "decodeP50": 19.7,
+  "decodeP95": 47.9,
+  "roundP50": 87.8,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1600,
+   "fullEvery": 2,
+   "fullGapMs": 1500,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 681,
+  "denemeler": [
+   681,
+   854,
+   279,
+   710,
+   597
+  ]
+ },
+ "roiZaman@6x": {
+  "ayar": {
+   "fullGapMs": 1500
+  },
+  "yavaslatma": 6,
+  "analysisFps": 6.4,
+  "stepP50": 122.6,
+  "stepP95": 314.9,
+  "decodeFps": 4,
+  "decodeP50": 18.8,
+  "decodeP95": 64.2,
+  "roundP50": 133.2,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1600,
+   "fullEvery": 2,
+   "fullGapMs": 1500,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 923,
+  "denemeler": [
+   841,
+   950,
+   876,
+   923,
+   989
+  ]
+ },
+ "roiZaman+1280@1x": {
+  "ayar": {
+   "fullGapMs": 1500,
+   "fullMaxW": 1280
+  },
+  "yavaslatma": 1,
+  "analysisFps": 10,
+  "stepP50": 18.5,
+  "stepP95": 32.5,
+  "decodeFps": 10,
+  "decodeP50": 11.4,
+  "decodeP95": 29.5,
+  "roundP50": 18,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1280,
+   "fullEvery": 2,
+   "fullGapMs": 1500,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 175,
+  "denemeler": [
+   98,
+   191,
+   175,
+   140,
+   182
+  ]
+ },
+ "roiZaman+1280@4x": {
+  "ayar": {
+   "fullGapMs": 1500,
+   "fullMaxW": 1280
+  },
+  "yavaslatma": 4,
+  "analysisFps": 7.9,
+  "stepP50": 90.6,
+  "stepP95": 193,
+  "decodeFps": 4.7,
+  "decodeP50": 24.7,
+  "decodeP95": 69.1,
+  "roundP50": 107.9,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1280,
+   "fullEvery": 2,
+   "fullGapMs": 1500,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 669,
+  "denemeler": [
+   458,
+   669,
+   474,
+   874,
+   813
+  ]
+ },
+ "roiZaman+1280@6x": {
+  "ayar": {
+   "fullGapMs": 1500,
+   "fullMaxW": 1280
+  },
+  "yavaslatma": 6,
+  "analysisFps": 6.9,
+  "stepP50": 116.9,
+  "stepP95": 209,
+  "decodeFps": 4,
+  "decodeP50": 19.6,
+  "decodeP95": 49.5,
+  "roundP50": 120.8,
+  "firstReadMs": null,
+  "perf": {
+   "fullMaxW": 1280,
+   "fullEvery": 2,
+   "fullGapMs": 1500,
+   "adaptive": false,
+   "offscreen": false
+  },
+  "offscreenUsed": false,
+  "okundu_mu": false,
+  "okuma_ms": 728,
+  "denemeler": [
+   755,
+   800,
+   556,
+   661,
+   728
+  ]
+ }
+}
