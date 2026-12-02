@@ -34,9 +34,20 @@ def find_columns(df):
         c = next((i for i, x in enumerate(cells) if re.search(r'BARKOD|GTIN|BARCODE', x)), None)
         n = next((i for i, x in enumerate(cells) if i != c and re.search(r'(ILAC|URUN|PREPARAT).*(ADI?\b|ISIM)|^ADI?$|^ILAC$|^URUN$', x)), None)
         e = next((i for i, x in enumerate(cells) if re.search(r'ETKIN MADDE|ETKEN MADDE|ACTIVE', x)), None)
+        a = next((i for i, x in enumerate(cells) if re.search(r'^ATC', x)), None)
         if c is not None and n is not None:
-            return r, c, n, e
+            return r, c, n, e, a
     return None
+
+ATC_OK = re.compile(r'^[A-Z][0-9]{2}[A-Z]{2}(?:[0-9]{2})?$')   # 4. düzey (C07AB) ya da 5. düzey (C07AB12)
+
+
+def clean_atc(raw):
+    """Listedeki ATC kodunu olduğu gibi alır; yalnızca boşluk ve büyük/küçük harf düzeltilir.
+    4. ya da 5. düzey biçimine uymayan (birden çok kod, 3. düzey, O/0 karışıklığı) kodlar boş sayılır: tahmin yok."""
+    a = re.sub(r'\s+', '', str(raw or '').replace('\xa0', '')).upper()
+    return a if ATC_OK.match(a) else ''
+
 
 def build_payload(path):
     """Excel'i okur. Döner: (payload, istatistik). Sütun bulunamazsa ValueError."""
@@ -45,8 +56,8 @@ def build_payload(path):
     found = find_columns(df)
     if not found:
         raise ValueError('Barkod ve ilaç adı sütunları bulunamadı. Başlıkları kontrol et.')
-    head, code_col, name_col, ing_col = found
-    out, skipped, total = {}, 0, 0
+    head, code_col, name_col, ing_col, atc_col = found
+    out, skipped, total, atc_bad = {}, 0, 0, 0
     for _, row in df.iloc[head + 1:].iterrows():
         total += 1
         code = re.sub(r'\D', '', str(row[code_col] or '').replace('.0', ''))
@@ -58,16 +69,20 @@ def build_payload(path):
         g = code.zfill(14)
         if not check_digit_ok(g):
             skipped += 1; continue
-        out.setdefault(g, (name, ing))
+        raw_atc = row[atc_col] if atc_col is not None else ''
+        atc = clean_atc(raw_atc)
+        if not atc and str(raw_atc or '').strip() not in ('', 'nan'): atc_bad += 1
+        out.setdefault(g, (name, ing, atc))
     stamp = re.search(r'(\d{2})\.(\d{2})\.(\d{4})', Path(path).name)
     version = f'{stamp[3]}-{stamp[2]}-{stamp[1]}' if stamp else date.today().isoformat()
     payload = {
         'source': 'TİTCK Ruhsatlı Beşeri Tıbbi Ürünler Listesi',
         'version': version, 'built': date.today().isoformat(),
-        'fields': ['gtin', 'name', 'ingredient'],
-        'rows': [[g, n, i] for g, (n, i) in out.items()],
+        'fields': ['gtin', 'name', 'ingredient', 'atc'],
+        'rows': [[g, n, i, a] for g, (n, i, a) in out.items()],
     }
-    return payload, {'satir': total, 'atlanan': skipped, 'ilac': len(out), 'etkin_madde_sutunu': ing_col is not None}
+    return payload, {'satir': total, 'atlanan': skipped, 'ilac': len(out), 'etkin_madde_sutunu': ing_col is not None,
+                     'atc_sutunu': atc_col is not None, 'atc_gecerli': sum(1 for v in out.values() if v[2]), 'atc_bozuk': atc_bad}
 
 
 def write_payload(payload, dest_dir):

@@ -155,6 +155,8 @@ export async function loadDemo() {
  * onProgress(yazılan, toplam) ile ilerleme bildirilir.
  */
 const BUNDLE_KEY = 'ilacses.paketListe';
+// Liste biçimi değişince (ör. ATC kodu sütunu eklendi) aynı tarihli liste de yeniden yüklensin
+const BUNDLE_FORMAT = 'b2';
 export async function ensureBundled(onProgress) {
   try {
     let have = null;
@@ -163,17 +165,17 @@ export async function ensureBundled(onProgress) {
     if (have) {
       try {
         const v = await (await fetch(new URL('../data/ilaclar-surum.json', import.meta.url))).json();
-        if (v.version === have && (await count()) > 0) return 0;
+        if (`${v.version}/${BUNDLE_FORMAT}` === have && (await count()) > 0) return 0;
       } catch { if ((await count()) > 0) return 0; }   // internet yok: eldeki liste yeterli
     }
     const r = await fetch(new URL('../data/ilaclar.json', import.meta.url));
     if (!r.ok) return 0;
     const j = await r.json();
-    const version = j.version || j.built || '';
-    if (version && have === version && (await count()) > 0) return 0;
+    const version = `${j.version || j.built || ''}/${BUNDLE_FORMAT}`;
+    if (have === version && (await count()) > 0) return 0;
     const src = j.source || 'paket';
     const list = j.rows
-      ? j.rows.map(([gtin, name, ingredient]) => ({ gtin, name, ingredient: ingredient || '', source: src }))
+      ? j.rows.map(([gtin, name, ingredient, atc]) => ({ gtin, name, ingredient: ingredient || '', atc: atc || '', source: src }))
       : (Array.isArray(j) ? j : j.products || []).map((p) => ({ gtin: p.gtin, name: p.name, ingredient: p.ingredient || '', source: src }));
     if (!list.length) return 0;
     const chunk = 4000;
@@ -186,7 +188,7 @@ export async function ensureBundled(onProgress) {
   } catch { return 0; }
 }
 
-export function bundledVersion() { try { const v = localStorage.getItem(BUNDLE_KEY); return v === 'kapali' ? null : v; } catch { return null; } }
+export function bundledVersion() { try { const v = localStorage.getItem(BUNDLE_KEY); return v === 'kapali' ? null : v?.split('/')[0] || v; } catch { return null; } }
 /** Kullanıcı listeyi sildiyse uygulama açılışta geri yüklemesin */
 export function setBundleEnabled(on) { try { if (on) localStorage.removeItem(BUNDLE_KEY); else localStorage.setItem(BUNDLE_KEY, 'kapali'); } catch { /* yok */ } }
 export function bundleDisabled() { try { return localStorage.getItem(BUNDLE_KEY) === 'kapali'; } catch { return false; } }

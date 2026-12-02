@@ -29,6 +29,7 @@ SENTINELS = ['08699508750917', '08699522480432', '08699531380181', '086995400141
 MAX_CHANGE = 0.10     # önceki sürüme göre ilaç sayısı en fazla %10 değişebilir
 MAX_SKIPPED = 0.05    # geçersiz barkodlu satır oranı en fazla %5
 MIN_INGREDIENT = 0.90 # etkin maddesi dolu ürün oranı en az %90
+MIN_ATC = 0.90        # geçerli ATC kodu (4. ya da 5. düzey) olan ürün oranı en az %90
 
 
 def find_latest_url(html):
@@ -76,6 +77,10 @@ def validate(payload, stats, previous, min_count):
         filled = sum(1 for r in payload['rows'] if r[2])
         if n and filled / n < MIN_INGREDIENT:
             errors.append(f'Etkin maddesi dolu ürün oranı düşük: {filled}/{n}.')
+    if not stats.get('atc_sutunu'):
+        errors.append('ATC kodu sütunu bulunamadı.')
+    elif n and stats['atc_gecerli'] / n < MIN_ATC:
+        errors.append(f"Geçerli ATC kodu olan ürün oranı düşük: {stats['atc_gecerli']}/{n}.")
     if any(not r[1].strip() for r in payload['rows']):
         errors.append('Adı boş ürün var.')
     gtins = {r[0] for r in payload['rows']}
@@ -151,6 +156,8 @@ def main(argv=None):
                      'eklenen': len(new - old) if old else None, 'cikan': len(old - new) if old else None, 'tarih': date.today().isoformat()})
         hist_path.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
         if a.damgalama:
+            # Eczacı raporu yeni listeye göre yeniden üretilsin (sayılar elle yazılmaz), sonra önbellek damgası
+            subprocess.run([sys.executable, str(ROOT / 'tools' / 'eczaci_raporu.py'), '--excel', str(src)], check=True)
             subprocess.run([sys.executable, str(ROOT / 'tools' / 'sw_surum.py')], check=True)
         report([f"Güncellendi: {meta['version']} ({meta['count']} ilaç).", *head], a.rapor)
         output(sonuc='guncellendi', surum=meta['version'])

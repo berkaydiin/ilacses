@@ -140,3 +140,31 @@ tarihler telefonda denenmeli.
 
 **4.6 Yazıdaki tarih geçmişse ve karekodda tarih yoksa** "süresi dolmuş görünüyor, kare kodu okut ya da
 eczacına sor" deniyor. Kesin bir "kullanma" denmiyor, çünkü kaynak OCR.
+
+## 5. Benzer etkili ilaç (ATC 4. düzey)
+
+**5.1 Varsayılan olarak kapalı, ayar metninde "eczacı kontrolünden geçmedi" yazıyor.** docs/eczaci-kontrol.md
+bir eczacı tarafından onaylanmadan açılmamalı.
+
+**5.2 Bozuk ATC kodları düzeltilmedi.** TİTCK listesinde 4. ya da 5. düzey biçimine uymayan 402 ham kod
+var. Örnekler: "B05D", "R05X" (3. düzey), "DO3AX" (sıfır yerine O harfi gibi duruyor), "V03AB17, V04CG05"
+(iki kod). Bunlar boş sayıldı ve bu ürünler uyarıya hiç girmiyor. O'yu sıfıra çevirmek kolaydı, ama
+"kural uydurma" ilkesine aykırı olurdu.
+
+**5.3 Aynı 5. düzey kodlu ama etken madde adı farklı yazılmış ürünler** (ör. listede hem "metoprolol
+süksinat" hem "metaprolol süksinat" yazımı var) "aynı etken madde" uyarısını değil, "benzer etkili"
+uyarısını alıyor. ATC 5. düzeyin aynı madde olduğunu söylemek yeni bir kural olurdu; yapmadım. Eczacı
+raporundaki 3. soru bununla ilgili.
+
+**5.4 Grup adı söylenmiyor.** WHO'nun ATC grup adları (ör. "beta blokerler, seçici") TİTCK listesinde
+yok. Ezberden yazmak uydurma sayılırdı. Konuşmada yalnızca "aynı alt grupta", ekranda ise kod (C07AB)
+var.
+
+**5.5 Liste biçimi değişti (ATC sütunu eklendi).** Mevcut kullanıcıların telefonundaki liste, sürüm aynı
+(2026-11-27) olsa bile bir kez yeniden yükleniyor (`BUNDLE_FORMAT`). İlk açılışta yaklaşık 2,5 MB yeniden
+iniyor. Dolaptaki eski kayıtlara ATC kodu listeden ekleniyor.
+
+**5.6 Eczacı raporu veriyle birlikte güncelleniyor.** Haftalık iş akışı yeni liste geldiğinde raporu da
+yeniden üretiyor. Ama eczacının işaretlediği "uyarı uygun mu?" sütunu her üretimde boşalıyor. Onay
+alındıktan sonra o liste ayrı bir dosyaya (ör. data/atc-onay.json) taşınmalı. Bunu yapmadım, çünkü henüz
+bir onay yok.

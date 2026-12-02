@@ -639,6 +639,38 @@ with sync_playwright() as p:
         check(f'OCR: yazı okunamıyorsa sessiz kalınır ({label})', not extra, ' | '.join(extra))
         check(f'OCR: sayfa hatası yok ({label})', not oerr, ' | '.join(oerr[:3]))
         octx.close()
+
+    # Benzer etkili ilaç uyarısı (ATC 4. düzey): varsayılan kapalı; açılınca iki kipte de söylenir
+    for mode, on in [('ses', False), ('ses', True), ('ekranokuyucu', True)]:
+        actx = ob.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR')
+        extra = ', atcWarning: true' if on else ''
+        actx.add_init_script(FAKE_TTS + LIVE + f"""try {{ localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({{ onboarded: true, onboardVersion: 2, mode: '{mode}', ocr: false{extra} }}));
+          sessionStorage.setItem('ilacses.ipucu', '1'); }} catch (e) {{}}""")
+        ap = actx.new_page()
+        ap.goto(URL); ap.wait_for_function('window.ilacses && ilacses.db', timeout=10000)
+        ap.wait_for_function('ilacses.db.count().then(n => n > 20000)', timeout=60000, polling=500)
+        label = 'sesli kip' if mode == 'ses' else 'ekran okuyucu kipi'
+        if not on:
+            check('benzer etkili ilaç uyarısı varsayılan olarak kapalı', ap.evaluate('ilacses.settings.atcWarning') is False)
+            ap.goto(URL + '#/ayarlar'); ap.wait_for_timeout(400)
+            check('benzer etkili ilaç ayarı ayarlarda var ve işaretsiz', ap.is_visible('#s-atc') and not ap.is_checked('#s-atc'))
+            ap.goto(URL + '#/')
+        ap.evaluate("""ilacses.cabinet.upsertMed({ gtin: '08699786030107', name: 'BELOC DURULES 200 MG YAVAŞ SALIMLI FİLM TABLET, 20 ADET',
+          ingredient: 'metoprolol tartarat', atc: 'C07AB02', nickname: 'Beloc', times: [] })""")
+        heard = (lambda: spoken(ap)) if mode == 'ses' else (lambda: ap.evaluate('window.__live'))
+        n0 = len(heard())
+        ap.set_input_files('#file-photo', str(ROOT / 'test' / 'fixtures' / 'gercek-gtin-cromtol.png'))
+        ap.wait_for_selector('#view-result:not([hidden])', timeout=20000)
+        end = time.time() + 8
+        hit = None
+        while time.time() < end and not hit:
+            hit = next((t for t in heard()[n0:] if 'Beloc ile ilaç sınıflandırmasında aynı alt grupta' in t), None)
+            time.sleep(0.3)
+        if on:
+            check(f'benzer etkili ilaç uyarısı ({label})', hit and 'Benzer etkili ilaç' in ap.inner_text('#result-facts'), hit or '')
+        else:
+            check('ayar kapalıyken benzer etkili ilaç uyarısı yok', not hit and 'Benzer etkili ilaç' not in ap.inner_text('#result-facts'))
+        actx.close()
     ob.close()
 
     # Çevrimdışı ve güncelleme: sitenin kopyası ayrı bir sunucudan açılır, sonra sw.js değiştirilir.

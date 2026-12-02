@@ -626,3 +626,52 @@ im.save(sys.argv[2])`, src, masked, JSON.stringify(codes)]);
     assert.equal(decideOcr(ai, c).action, 'sessiz', JSON.stringify(c));
   } finally { await w.terminate(); }
 });
+
+// ---------- benzer etkili ilaç (ATC 4. düzey) ----------
+import { atcLevel4 } from '../js/cabinet.js';
+test('ATC 4. düzey: yalnızca geçerli kodlar, tahmin yok', () => {
+  assert.equal(atcLevel4('C07AB12'), 'C07AB');
+  assert.equal(atcLevel4('c07ab'), 'C07AB');
+  for (const bad of ['', null, 'R05X', 'B05D', 'DO3AX', 'N06AX2I', 'V03AB17, V04CG05', 'C07']) assert.equal(atcLevel4(bad), null, String(bad));
+  const r = _py(['-c', 'import sys; sys.path.insert(0,"tools"); from build_db import clean_atc; print([clean_atc(x) for x in ["C01BB01\\xa0", " c07ab12 ", "DO3AX", "V03AB17, V04CG05", "R05X", "nan", None]])']);
+  assert.equal(r.out.trim(), "['C01BB01', 'C07AB12', '', '', '', '', '']");
+});
+
+test('benzer etkili ilaç uyarısı: varsayılan kapalı; açıkken aynı alt grup ve farklı etken madde', () => {
+  const c = new Cabinet(memStore());
+  c.upsertMed({ gtin: '08699786751408', name: 'BELOC ZOK 50 MG', ingredient: 'metoprolol süksinat', atc: 'C07AB02', nickname: 'Beloc' });
+  const parsed = parseGs1('(01)08699536011097(17)280430(10)T2611');
+  const product = { gtin: '08699536011097', name: 'CROMTOL 5 MG TABLET, 28 TABLET', ingredient: 'nebivolol hcl', atc: 'C07AB12' };
+  const now = new Date(2026, 11, 2);
+  const off = evaluateScan(parsed, product, c, now);
+  assert.ok(!off.flags.similarEffect, 'ayar kapalıyken uyarı yok');
+  assert.ok(!off.speech.includes('alt grupta'));
+  const on = evaluateScan(parsed, product, c, now, { atcWarning: true });
+  assert.ok(on.flags.similarEffect);
+  assert.match(on.speech, /dolabındaki Beloc ile ilaç sınıflandırmasında aynı alt grupta\. Benzer etkili olabilirler/);
+  assert.ok(on.facts.some((f) => f.label === 'Benzer etkili ilaç' && f.value.includes('ATC C07AB')));
+  // Farklı alt grup: uyarı yok
+  assert.ok(!evaluateScan(parsed, { ...product, atc: 'C09AA02' }, c, now, { atcWarning: true }).flags.similarEffect);
+  // Geçersiz kod: uyarı yok (tahmin yok)
+  assert.ok(!evaluateScan(parsed, { ...product, atc: 'C07A' }, c, now, { atcWarning: true }).flags.similarEffect);
+  // Aynı etken madde zaten uyarılıyorsa ikinci uyarı yok
+  c.upsertMed({ gtin: '08699786751408', name: 'BELOC ZOK 50 MG', ingredient: 'nebivolol', atc: 'C07AB12', nickname: 'Beloc' });
+  const same = evaluateScan(parsed, product, c, now, { atcWarning: true });
+  assert.ok(same.flags.sameIngredient && !same.flags.similarEffect);
+});
+
+test('TİTCK listesinden ATC kodu okunur ve doğrulanır', () => {
+  const r = _py(['-c', `import sys, json; sys.path.insert(0,"tools"); import build_db
+p, st = build_db.build_payload("${FIXTURE}"); print(json.dumps({"f": p["fields"], "st": st, "r": p["rows"][0]}))`]);
+  const j = JSON.parse(r.out);
+  assert.deepEqual(j.f, ['gtin', 'name', 'ingredient', 'atc']);
+  assert.ok(j.st.atc_sutunu && j.st.atc_gecerli >= 55, JSON.stringify(j.st));
+  assert.match(j.r[3], /^[A-Z][0-9]{2}[A-Z]{2}([0-9]{2})?$/);
+});
+
+test('eczacı raporu yayımlanan listeyle aynı sürümden üretilmiş', () => {
+  const rep = fs.readFileSync('docs/eczaci-kontrol.md', 'utf8');
+  const v = JSON.parse(fs.readFileSync('data/ilaclar-surum.json')).version;
+  assert.match(rep, new RegExp(`listesinin ${v} sürümünden`));
+  assert.match(rep, /varsayılan olarak kapalı/);
+});

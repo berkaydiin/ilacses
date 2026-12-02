@@ -14,7 +14,7 @@ import { displayName, speakableName, expiryText, spanText, durationText, clockTe
 export const VERSION = '1.9.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
-const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true };
+const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true, atcWarning: false };
 
 // ---------- ayarlar ----------
 function loadSettings() {
@@ -401,7 +401,7 @@ async function showResult(parsed, { fromHistory = false, image = null, codes = [
   // İlk açılışta liste hâlâ yazılıyorsa birkaç saniye bekle; yoksa ilaç "listede yok" sanılır
   await Promise.race([bundleReady, new Promise((r) => setTimeout(r, 8000))]);
   const product = await db.lookup(parsed.gtin);
-  const ev = evaluateScan(parsed, product, cabinet, new Date());
+  const ev = evaluateScan(parsed, product, cabinet, new Date(), { atcWarning: settings.atcWarning });
   if (ev.med) cabinet.addBox(parsed.gtin, parsed);
   lastScan = { parsed, product, ev };
   // Geçmişten açılan kayıt yeni bir okutma değildir
@@ -759,7 +759,7 @@ async function renderEdit(gtin) {
   const med = cabinet.get(gtin);
   const fromScan = lastScan?.parsed.gtin === gtin ? lastScan : null;
   const product = fromScan?.product || await db.lookup(gtin);
-  editing = { gtin, parsed: fromScan?.parsed || null, ingredient: product?.ingredient || med?.ingredient || '' };
+  editing = { gtin, parsed: fromScan?.parsed || null, ingredient: product?.ingredient || med?.ingredient || '', atc: product?.atc || med?.atc || '' };
   $('#f-ing').textContent = editing.ingredient ? `Etken madde: ${editing.ingredient}` : '';
   $('#f-ing').hidden = !editing.ingredient;
   $('#edit-h').textContent = med ? 'İlacı düzenle' : 'İlacı dolaba ekle';
@@ -794,7 +794,7 @@ $('#edit-form').addEventListener('submit', (e) => {
   const times = [...document.querySelectorAll('#f-times .time')]
     .filter((r) => r.querySelector('input[type=checkbox]').checked)
     .map((r) => r.querySelector('input[type=time]').value).filter(Boolean);
-  const med = cabinet.upsertMed({ gtin: editing.gtin, name, nickname: $('#f-nick').value, times, note: $('#f-note').value, ingredient: editing.ingredient || undefined, owner: $('#f-owner').value, paoDays: $('#f-pao').value });
+  const med = cabinet.upsertMed({ gtin: editing.gtin, name, nickname: $('#f-nick').value, times, note: $('#f-note').value, ingredient: editing.ingredient || undefined, atc: editing.atc || undefined, owner: $('#f-owner').value, paoDays: $('#f-pao').value });
   if (editing.parsed) cabinet.addBox(editing.gtin, editing.parsed);
   location.hash = '#/dolap';
   if (med.times.length) {
@@ -835,7 +835,7 @@ if (SR) {
   });
 }
 
-const SETTING_BOXES = [['s-ocr', 'ocr'], ['s-screenspeech', 'screenSpeech'], ['s-touchread', 'touchRead'], ['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-haptics', 'haptics'], ['s-hapticguide', 'hapticGuide'], ['s-voice', 'voiceCommands'], ['s-zoom', 'zoom'], ['s-torch', 'autoTorch'], ['s-continuous', 'continuous']];
+const SETTING_BOXES = [['s-ocr', 'ocr'], ['s-atc', 'atcWarning'], ['s-screenspeech', 'screenSpeech'], ['s-touchread', 'touchRead'], ['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-haptics', 'haptics'], ['s-hapticguide', 'hapticGuide'], ['s-voice', 'voiceCommands'], ['s-zoom', 'zoom'], ['s-torch', 'autoTorch'], ['s-continuous', 'continuous']];
 
 // ---------- sesli komutlar ----------
 // Uygulama kendi sesini komut sanmasın diye yalnızca konuşma bittikten sonra, kısa bir süre dinlenir.
@@ -1093,7 +1093,11 @@ const bundleReady = db.ensureBundled((done, total) => {
 }).then(async (n) => {
   // Dolaptaki eski kayıtlara listeden etken madde ekle (aynı etken madde uyarısı için)
   for (const m of cabinet.meds) {
-    if (!m.ingredient) { const p = await db.lookup(m.gtin); if (p?.ingredient) cabinet.setIngredient(m.gtin, p.ingredient); }
+    if (!m.ingredient || !m.atc) {
+      const p = await db.lookup(m.gtin);
+      if (p?.ingredient && !m.ingredient) cabinet.setIngredient(m.gtin, p.ingredient);
+      if (p?.atc && !m.atc) cabinet.setAtc(m.gtin, p.atc);
+    }
   }
   if (currentView === 'home') renderHome();
   if (n && currentView === 'settings') renderSettings();

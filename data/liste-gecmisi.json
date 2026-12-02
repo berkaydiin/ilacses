@@ -7,5 +7,14 @@
   "eklenen": null,
   "cikan": null,
   "tarih": "2026-11-29"
+ },
+ {
+  "version": "2026-11-27",
+  "count": 23041,
+  "sha256": "eb06bfddcb6c47c420ba17f075b22af9942965547bf5ba880d9a4930d472eb8a",
+  "kaynak": "aynı dosya, ATC kodu sütunu eklendi",
+  "eklenen": 0,
+  "cikan": 0,
+  "tarih": "2026-12-02"
  }
 ]

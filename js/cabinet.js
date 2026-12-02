@@ -112,12 +112,13 @@ export class Cabinet {
   get isEmpty() { return Object.keys(this.state.meds).length === 0; }
   get(gtin) { return this.state.meds[gtin] || null; }
 
-  upsertMed({ gtin, name, nickname = '', times = [], note = '', ingredient, owner, paoDays }) {
+  upsertMed({ gtin, name, nickname = '', times = [], note = '', ingredient, owner, paoDays, atc }) {
     const now = Date.now();
     const prev = this.state.meds[gtin];
     this.state.meds[gtin] = {
       gtin, name: name || prev?.name || '', nickname: nickname.trim(), note: note.trim(),
       ingredient: ingredient ?? prev?.ingredient ?? '',
+      atc: atc ?? prev?.atc ?? '',
       owner: (owner ?? prev?.owner ?? '').trim(),
       paoDays: Math.max(0, Math.min(3650, parseInt(paoDays ?? prev?.paoDays ?? 0, 10) || 0)),
       times: [...new Set(times)].filter((t) => /^\d{1,2}:\d{2}$/.test(t)).sort((a, b) => toMin(a) - toMin(b)),
@@ -131,6 +132,13 @@ export class Cabinet {
   setIngredient(gtin, ingredient) {
     const med = this.state.meds[gtin];
     if (med && ingredient && med.ingredient !== ingredient) { med.ingredient = ingredient; this.save(); return true; }
+    return false;
+  }
+
+  /** Eski kayıtlara listeden ATC kodu eklemek için */
+  setAtc(gtin, atc) {
+    const med = this.state.meds[gtin];
+    if (med && atc && med.atc !== atc) { med.atc = atc; this.save(); return true; }
     return false;
   }
 
@@ -390,10 +398,16 @@ const medLabel = (med, product) => med?.nickname || '';
  * Dönüş: { level, title, subtitle, facts[], speech, flags, med, name }
  *   level: 'danger' (tarihi geçmiş / çift doz), 'warning' (yakın tarih / dolapta yok / tanınmadı), 'ok'
  */
-export function evaluateScan(parsed, product, cabinet, now = new Date()) {
+/** ATC kodunun 4. düzeyi (kimyasal/farmakolojik/terapötik alt grup): C07AB12 -> C07AB. Geçersiz kodda null. */
+export function atcLevel4(atc) {
+  const a = String(atc || '').trim().toUpperCase();
+  return /^[A-Z][0-9]{2}[A-Z]{2}(?:[0-9]{2})?$/.test(a) ? a.slice(0, 5) : null;
+}
+
+export function evaluateScan(parsed, product, cabinet, now = new Date(), { atcWarning = false } = {}) {
   const med = cabinet.get(parsed.gtin);
   const rawName = med?.name || product?.name || '';
-  const flags = { expired: false, nearExpiry: false, notInCabinet: false, unknownName: !rawName, doubleDose: false, doseDue: false, useOtherFirst: false, runningLow: false, sameIngredient: false, paoExpired: false, paoNear: false, canOpen: false, lowConfidence: parsed.confidence === 'low' };
+  const flags = { expired: false, nearExpiry: false, notInCabinet: false, unknownName: !rawName, doubleDose: false, doseDue: false, useOtherFirst: false, runningLow: false, sameIngredient: false, similarEffect: false, paoExpired: false, paoNear: false, canOpen: false, lowConfidence: parsed.confidence === 'low' };
   const speech = [];
   const facts = [];
   let level = 'ok';
@@ -454,6 +468,22 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
       facts.push({ label: 'Aynı etken madde', value: clashes.map((m) => m.nickname || displayName(m.name)).join(', '), tone: 'warning' });
     } else {
       ingredientSentence = `Etken madde: ${speakableIngredient(ingredient)}.`;
+    }
+  }
+
+  // 3c) Benzer etkili ilaç (ayarlarda açılırsa; varsayılan kapalı): TİTCK listesindeki ATC kodunun 4. düzeyi
+  // aynı, etken maddesi farklı ilaçlar. Kendi kuralımız yok: yalnızca listedeki kodlar karşılaştırılır.
+  let atcSentence = '';
+  const atc4 = atcWarning ? atcLevel4(product?.atc || med?.atc) : null;
+  if (atc4) {
+    const sameOwner = (m) => !med?.owner || !m.owner || m.owner.toLocaleLowerCase('tr-TR') === med.owner.toLocaleLowerCase('tr-TR');
+    const similar = cabinet.meds.filter((m) => m.gtin !== parsed.gtin && sameOwner(m) && atcLevel4(m.atc) === atc4
+      && !(ingredient && m.ingredient && sharedIngredients(ingredient, m.ingredient).length));   // aynı etken madde zaten söylendi
+    if (similar.length) {
+      flags.similarEffect = true; bump('warning');
+      const names = similar.map((m) => m.nickname || speakableName(m.name)).join(' ve ');
+      atcSentence = `Dikkat. Bu ilaç, dolabındaki ${names} ile ilaç sınıflandırmasında aynı alt grupta. Benzer etkili olabilirler. İkisini birlikte kullanmadan önce eczacına ya da doktoruna sor.`;
+      facts.push({ label: 'Benzer etkili ilaç', value: `${similar.map((m) => m.nickname || displayName(m.name)).join(', ')} (ATC ${atc4})`, tone: 'warning' });
     }
   }
 
@@ -548,6 +578,7 @@ export function evaluateScan(parsed, product, cabinet, now = new Date()) {
   speech.push(nameSentence);
   if (med?.owner) speech.push(`Bu ilaç ${med.owner} için.`);
   if (ingredientSentence) speech.push(ingredientSentence);
+  if (atcSentence) speech.push(atcSentence);
   if (cabinetSentence) speech.push(cabinetSentence);
   if (!flags.expired && expirySentence) speech.push(expirySentence);
   if (!flags.doubleDose && doseSentence) speech.push(doseSentence);
