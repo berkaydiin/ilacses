@@ -103,3 +103,40 @@ sisteminde reddedildi. Yerine YAML yapısını Python'la denetleyen bir test yaz
 **3.7 Listeyi kim yayımlıyor?** Doğrulama geçerse iş akışı `github-actions[bot]` adıyla main dalına
 commit atıyor. Pages, sitenin main dalından yayımlandığı için yeni liste kendiliğinden yayına çıkmalı.
 Bunu da gerçekte denemedim.
+
+## 4. OCR yedeği (kutunun yazısından tarih)
+
+**4.1 OCR varsayılan olarak açık (gözden geçir).** Görüntü telefondan çıkmıyor, bütün dosyalar sitenin
+kendisinden geliyor. İlk kullanımda yaklaşık 6 MB indiriliyor (çekirdek 2,9 MB + karakter verisi 2,9 MB +
+kütüphane). Telefon "veri tasarrufu" kipindeyse ve dosyalar daha önce inmemişse OCR hiç başlamıyor.
+Ayarlardan kapatılabiliyor. Bunu açık bıraktım, çünkü karekoddaki tarihle kutudaki yazının çelişmesi
+güvenlik açısından önemli bir uyarı.
+
+**4.2 OCR her okumadan sonra arka planda çalışıyor, sonucu bekletmiyor.** İlaç adı ve karekoddaki tarih
+hemen söyleniyor. OCR sonucu geldiğinde yalnızca şu iki durumda ikinci bir cümle söyleniyor:
+- karekodda tarih yoksa;
+- yazıdaki tarih karekodla çelişiyorsa.
+
+Bu arada başka bir kutu okutulduysa ya da sonuç ekranından çıkıldıysa OCR sonucu atılıyor. Sürekli tarama
+kipinde de, bir sonraki kutuya geçilince düşüyor (gözden geçir: sürekli kipte uyuşmazlık uyarısı
+kaçabilir).
+
+**4.3 "Düşük güven" tanımı:**
+- yazıda SKT, EXP, "Son Kullanma" gibi bir etiket bulunmalı;
+- tarihi oluşturan kelimelerin Tesseract güveni 70'in altında olmamalı;
+- birbirinden farklı iki SKT olmamalı.
+
+Bunlardan biri tutmazsa hiçbir şey söylenmiyor. 70 değeri sentetik görüntülerde seçildi: net yazıda
+kelime güveni 91-97, bulanık yazıda Tesseract hiç metin döndürmedi. Gerçek kutularla kalibre edilmedi.
+
+**4.4 Okunan kodların üstü OCR'den önce beyazla örtülüyor.** Örtülmeden denendiğinde çizgili barkodun
+yanındaki "SKT: 04/2028" satırı, Tesseract'ın hiçbir sayfa düzeni kipinde (3, 6, 11) okunamadı. Örtülünce
+güven 91-92 ile okundu.
+
+**4.5 Yalnızca İngilizce karakter verisi kullanılıyor.** SKT/EXP etiketleri ve rakamlar ASCII. Türkçe veri
+paketi 15 MB'tan büyük, indirme yükünü ikiye katlardı. Ay adları (NİS, ŞUB) normalize edilerek tanınıyor.
+Ancak Tesseract "İ" ve "Ş" harflerini İngilizce veriyle yanlış okuyabilir. "NİS 2028" gibi ay adlı
+tarihler telefonda denenmeli.
+
+**4.6 Yazıdaki tarih geçmişse ve karekodda tarih yoksa** "süresi dolmuş görünüyor, kare kodu okut ya da
+eczacına sor" deniyor. Kesin bir "kullanma" denmiyor, çünkü kaynak OCR.

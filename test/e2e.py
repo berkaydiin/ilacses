@@ -599,6 +599,48 @@ with sync_playwright() as p:
     dctx.close()
     qb.close()
 
+    # Kutunun yazısından tarih (OCR yedeği), iki kipte: karekodsuz barkodda yazıdaki tarih söylenir,
+    # karekodla çelişen yazıda uyarı verilir, yazı okunamıyorsa hiçbir şey söylenmez.
+    ob = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True)
+    FIXO = ROOT / 'test' / 'fixtures' / 'ocr'
+    for mode in ['ses', 'ekranokuyucu']:
+        octx = ob.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR')
+        octx.add_init_script(FAKE_TTS + LIVE + f"""try {{ localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({{ onboarded: true, onboardVersion: 2, mode: '{mode}' }}));
+          sessionStorage.setItem('ilacses.ipucu', '1'); }} catch (e) {{}}""")
+        op = octx.new_page()
+        oerr = []
+        op.on('pageerror', lambda e: oerr.append(str(e)))
+        op.goto(URL); op.wait_for_function('window.ilacses && ilacses.db', timeout=10000)
+        op.wait_for_function('ilacses.db.count().then(n => n > 20000)', timeout=60000, polling=500)
+        heard = (lambda: spoken(op)) if mode == 'ses' else (lambda: op.evaluate('window.__live'))
+        label = 'sesli kip' if mode == 'ses' else 'ekran okuyucu kipi'
+        def photo(name, pattern, timeout=40):
+            op.goto(URL + '#/'); op.wait_for_timeout(300)
+            n0 = len(heard())
+            op.set_input_files('#file-photo', str(FIXO / f'{name}.png'))
+            end = time.time() + timeout
+            while time.time() < end:
+                hit = [t for t in heard()[n0:] if re.search(pattern, t)]
+                if hit: return hit[0]
+                time.sleep(0.3)
+            return None
+        t0 = time.time()
+        a = photo('barkod-skt', r'yazıda son kullanma tarihi Nisan 2028')
+        check(f'OCR: karekod yokken yazıdaki tarih söylenir ({label})', a, f'{time.time() - t0:.1f} sn (ilk yükleme dahil)')
+        b = photo('karekod-uyusmaz', r'Dikkat\. Kutunun üstündeki yazıda son kullanma tarihi Mayıs 2027 .*karekodda ise (30 )?Nisan 2028')
+        check(f'OCR: karekodla çelişen yazıda uyarı ({label})', b)
+        check(f'OCR: uyuşmazlık sonuç ekranında da yazılı ({label})', 'karekodla uyuşmuyor' in op.inner_text('#result-facts'))
+        n0 = len(heard())
+        op.goto(URL + '#/'); op.wait_for_timeout(300)
+        op.set_input_files('#file-photo', str(FIXO / 'karekod-bulanik-yazi.png'))
+        op.wait_for_selector('#view-result:not([hidden])', timeout=20000)
+        op.wait_for_timeout(8000)
+        extra = [t for t in heard()[n0:] if 'yazıda' in t]
+        check(f'OCR: yazı okunamıyorsa sessiz kalınır ({label})', not extra, ' | '.join(extra))
+        check(f'OCR: sayfa hatası yok ({label})', not oerr, ' | '.join(oerr[:3]))
+        octx.close()
+    ob.close()
+
     # Çevrimdışı ve güncelleme: sitenin kopyası ayrı bir sunucudan açılır, sonra sw.js değiştirilir.
     # Yeni sürüm beklemeli, kullanıcıya iki kipte de söylenmeli, "Şimdi güncelle" ile etkinleşmeli.
     import shutil, subprocess, socket

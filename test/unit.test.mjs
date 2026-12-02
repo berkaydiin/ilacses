@@ -1,5 +1,5 @@
 // Çalıştırma: node --test test/
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseGs1, isValidGtin, parseGs1Date, toGtin14, buildGs1, gtinCheckDigit, GS } from '../js/gs1.js';
 import { speakableName, displayName, expiryText, spanText, durationText, slotName } from '../js/tr.js';
@@ -429,8 +429,10 @@ test('kalite: düz yüzeyde ya da karanlıkta bulanıklık kararı verilmez', ()
 
 // ---------- performans ölçümü ----------
 test('performans: varsayılanlar ölçümden sonra değişmedi, ölçüm raporu doğru hesaplanır', async () => {
+  const hadDoc = 'document' in globalThis;
   globalThis.document ??= { createElement: () => ({ getContext: () => ({}) }) };
   const { Scanner, PERF_DEFAULTS } = await import('../js/scanner.js');
+  if (!hadDoc) after(() => { delete globalThis.document; });   // sonraki testler tarayıcı sanmasın
   assert.deepEqual(PERF_DEFAULTS, { fullMaxW: 1600, fullEvery: 2 }, 'docs/performans.md: hiçbir seçenek okuma süresini güvenilir biçimde kısaltmadı');
   const sc = new Scanner({ settings: { perf: { fullEvery: 4 } }, sound: {}, speaker: {} });
   assert.equal(sc.perf.fullEvery, 4, 'geliştirici ayarı varsayılanı ezer');
@@ -531,4 +533,96 @@ print(json.dumps({'cron': on['schedule'][0]['cron'], 'perm': w['permissions'],
   assert.match(w.issue_if, /outcome == 'failure'/);
   assert.equal(w.coe, true);
   assert.deepEqual(w.perm, { contents: 'write', issues: 'write' });
+});
+
+// ---------- yazıdan son kullanma tarihi (OCR yedeği) ----------
+import { parseExpiryText, findDates, sameExpiry, decideOcr } from '../js/skt.js';
+const W = (...t) => t.map((x) => ({ text: x, confidence: 92 }));
+const iso = (r) => r && r.date.iso;
+
+test('SKT/EXP ayrıştırıcı: Türkiye ve AB kutularındaki biçimler', () => {
+  const cases = [
+    ['SKT: 04/2028', '2028-04-30', 'month'], ['S.K.T. 04.2028', '2028-04-30', 'month'], ['SKT 30.04.2028', '2028-04-30', 'day'],
+    ['Son Kullanma Tarihi: 15.11.2027', '2027-11-15', 'day'], ['SON KUL. TAR.: 03-2029', '2029-03-31', 'month'],
+    ['EXP 2028-04', '2028-04-30', 'month'], ['EXP: 2028/04/15', '2028-04-15', 'day'], ['Exp. 04/28', '2028-04-30', 'month'],
+    ['EXP NİS 2028', '2028-04-30', 'month'], ['EXP APR 2028', '2028-04-30', 'month'], ['SKT: ŞUB 2027', '2027-02-28', 'month'],
+    ['skt:30.04.28', '2028-04-30', 'day'],
+  ];
+  for (const [text, want, prec] of cases) {
+    const r = parseExpiryText(text, W(...text.split(/\s+/)));
+    assert.equal(iso(r), want, text); assert.equal(r.date.precision, prec, text); assert.equal(r.label, 'exp', text);
+  }
+});
+
+test('SKT ayrıştırıcı: üretim tarihi atlanır, OCR harf karışıklığı düzeltilir, geçersiz tarih alınmaz', () => {
+  const t = 'ÜRT. TAR.: 01.2025\nSKT: 01.2028\nPARTİ: T2611';
+  assert.equal(iso(parseExpiryText(t, W('01.2025', '01.2028'))), '2028-01-31');
+  assert.equal(findDates(t).find((d) => d.date.year === 2025).label, 'mfg');
+  assert.equal(iso(parseExpiryText('MFG 2025-02 EXP 2027-02', W('2025-02', '2027-02'))), '2027-02-28');
+  assert.equal(iso(parseExpiryText('SKT: O4/2O28', W('O4/2O28'))), '2028-04-30', 'O harfi sıfır');
+  assert.equal(parseExpiryText('SKT: 31.02.2028', W('31.02.2028')), null, '31 Şubat yok');
+  assert.equal(parseExpiryText('SKT: 13/2028', W('13/2028')), null, '13. ay yok');
+  assert.equal(parseExpiryText('Reçete ile satılır. 25 °C altında saklayınız.'), null);
+});
+
+test('SKT ayrıştırıcı: düşük güvende ya da belirsizlikte "low" döner', () => {
+  assert.equal(parseExpiryText('SKT: 04/2028', [{ text: '04/2028', confidence: 41 }]).confidence, 'low', 'kelime güveni düşük');
+  assert.equal(parseExpiryText('SKT: 04/2028').confidence, 'low', 'kelime güveni bilinmiyor');
+  assert.equal(parseExpiryText('04/2028', W('04/2028')).confidence, 'low', 'etiket yok');
+  assert.equal(parseExpiryText('SKT 04/2028 SKT 05/2029', W('04/2028', '05/2029')).confidence, 'low', 'iki farklı SKT');
+  assert.equal(parseExpiryText('SKT 04/2028', W('04/2028')).confidence, 'high');
+});
+
+test('karekod ana kaynak: aynıysa sessiz, farklıysa uyarı, karekodsuzsa bildir, düşük güvende sessiz', () => {
+  const ai = parseGs1Date('280400');                // Nisan 2028, ay sonu
+  const hi = (t) => parseExpiryText(t, W(...t.split(' ')));
+  assert.ok(sameExpiry(ai, hi('SKT 04/2028').date));
+  assert.ok(sameExpiry(ai, hi('SKT 30.04.2028').date));
+  assert.ok(!sameExpiry(parseGs1Date('280415'), hi('SKT 30.04.2028').date));
+  assert.equal(decideOcr(ai, hi('SKT 04/2028')).action, 'sessiz');
+  const u = decideOcr(ai, hi('SKT 05/2027'));
+  assert.equal(u.action, 'uyari');
+  assert.match(u.text, /Mayıs 2027/); assert.match(u.text, /karekodda ise Nisan 2028/); assert.match(u.text, /esas alıyorum/);
+  const b = decideOcr(null, hi('SKT 04/2028'), new Date(2026, 11, 2));
+  assert.equal(b.action, 'bildir'); assert.match(b.text, /Nisan 2028/);
+  assert.match(decideOcr(null, hi('SKT 04/2025'), new Date(2026, 11, 2)).text, /süresi .* önce dolmuş/);
+  assert.equal(decideOcr(ai, parseExpiryText('SKT 05/2027', [{ text: '05/2027', confidence: 30 }])).action, 'sessiz', 'düşük güvende uyarı da yok');
+  assert.equal(decideOcr(null, null).action, 'sessiz');
+});
+
+test('OCR yedeği gerçek Tesseract ile: net yazı okunur, uyuşmazlık yakalanır, bulanık yazıda sessiz kalınır', async () => {
+  const { createWorker } = await import('tesseract.js');
+  const w = await createWorker('eng', 1, { langPath: path.resolve('vendor/tesseract/lang'), cachePath: path.join(os.tmpdir(), 'ilacses-tess'), gzip: true, logger: () => {} });
+  await w.setParameters({ tessedit_pageseg_mode: '11' });
+  // Uygulamadaki gibi: zxing'in bulduğu kodların üstü OCR'den önce beyazla örtülür (js/ocr.js prepare)
+  const { readBarcodes, prepareZXingModule } = await import('zxing-wasm/reader');
+  const wasm = fs.readFileSync('vendor/zxing_reader.wasm');
+  prepareZXingModule({ overrides: { wasmBinary: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) }, fireImmediately: true });
+  const read = async (f) => {
+    const src = `test/fixtures/ocr/${f}.png`;
+    const codes = (await readBarcodes(new Uint8Array(fs.readFileSync(src)), { formats: ['DataMatrix', 'EAN13'], tryHarder: true, textMode: 'HRI' })).map((r) => r.position);
+    const masked = path.join(os.tmpdir(), `ilacses-ocr-${f}.png`);
+    _exec('python3', ['-c', `
+import sys, json
+from PIL import Image, ImageDraw
+im = Image.open(sys.argv[1]).convert('RGB'); d = ImageDraw.Draw(im)
+for q in json.loads(sys.argv[3]):
+    xs = [p['x'] for p in q.values()]; ys = [p['y'] for p in q.values()]
+    w, h = max(xs) - min(xs), max(ys) - min(ys); m = 0.12; e = 0.1 * w
+    d.rectangle([min(xs) - w * m, min(ys) - h * m - e, max(xs) + w * m, max(ys) + h * m + e], fill=(255, 255, 255))
+im.save(sys.argv[2])`, src, masked, JSON.stringify(codes)]);
+    const { data } = await w.recognize(masked);
+    return parseExpiryText(data.text, (data.words || []).map((x) => ({ text: x.text, confidence: x.confidence })));
+  };
+  const ai = parseGs1Date('280430');
+  try {
+    const a = await read('barkod-skt');
+    assert.equal(a?.date.iso, '2028-04-30'); assert.equal(a.confidence, 'high');
+    assert.equal(decideOcr(null, a, new Date(2026, 11, 2)).action, 'bildir');
+    const b = await read('karekod-uyusmaz');
+    assert.equal(b?.date.iso, '2027-05-31');
+    assert.equal(decideOcr(ai, b).action, 'uyari');
+    const c = await read('karekod-bulanik-yazi');
+    assert.equal(decideOcr(ai, c).action, 'sessiz', JSON.stringify(c));
+  } finally { await w.terminate(); }
 });

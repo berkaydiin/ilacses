@@ -56,6 +56,8 @@ export class Scanner {
     this.perf = { ...PERF_DEFAULTS, ...(settings?.perf || {}) };
     this.dev = { steps: [], decodes: [], startAt: 0, firstReadMs: null };
     this.lastStepMs = 0;
+    this.seenCodes = new Map();      // bu taramada okunan kodların yeri (OCR'den önce örtmek için)
+    this.lastCodes = [];
   }
 
   /** Son windowMs içindeki ölçümler (geliştirici kipi ve ölçüm aracı için) */
@@ -146,6 +148,7 @@ export class Scanner {
     this.running = true; this.paused = false;
     this.smooth = null; this.lastSeen = 0; this.startedAt = performance.now();
     this.dev.steps.length = 0; this.dev.decodes.length = 0; this.dev.firstReadMs = null;
+    this.seenCodes.clear();
     this.lastGuide = { key: null, at: 0, said: performance.now(), streak: 0 };
     this.quality.reset();
     this.onState?.('scanning');
@@ -235,7 +238,10 @@ export class Scanner {
     if (this.detector && !this.detecting) {
       this.detecting = true;
       this.detector.detect(v).then((codes) => {
-        for (const c of codes) this.#handleText(c.rawValue, c.format === 'data_matrix' ? 'DataMatrix' : 'EAN13', 'native');
+        for (const c of codes) {
+          const [tl, tr, br, bl] = c.cornerPoints || [];
+          this.#handleText(c.rawValue, c.format === 'data_matrix' ? 'DataMatrix' : 'EAN13', 'native', tl && { topLeft: tl, topRight: tr, bottomRight: br, bottomLeft: bl });
+        }
       }).catch(() => {}).finally(() => { this.detecting = false; });
     }
 
@@ -247,7 +253,10 @@ export class Scanner {
         this.workerBusy = false;
         this.stats.decodes++; this.stats.decodeMs = performance.now() - t0;
         this.#devPush(this.dev.decodes, { t: performance.now(), ms: d.ms || 0, round: performance.now() - t0 });
-        for (const r of d.results || []) this.#handleText(r.text, r.format, 'zxing');
+        // Kodun yeri: çözülen kesitten video koordinatlarına (kutunun yazısı okunurken kod örtülsün)
+        const k = region.sw / region.ow;
+        const toVideo = (q) => q && Object.fromEntries(Object.entries(q).map(([n, pt]) => [n, { x: region.sx + pt.x * k, y: region.sy + pt.y * k }]));
+        for (const r of d.results || []) this.#handleText(r.text, r.format, 'zxing', toVideo(r.position));
       };
       this.workerBusy = true;
       this.ctxFull.imageSmoothingEnabled = true;
@@ -349,11 +358,12 @@ export class Scanner {
     }
   }
 
-  #handleText(text, format, source) {
+  #handleText(text, format, source, position = null) {
     if (!this.running || this.paused || !text) return;
     const parsed = parseGs1(text);
     if (!parsed.ok) return;                                       // kontrol hanesi tutmayan yanlış okuma
     parsed.format = format; parsed.source = source;
+    if (position) this.seenCodes.set(text, position);
     const key = parsed.serial ? `${parsed.gtin}/${parsed.serial}` : `${parsed.gtin}/${parsed.batch || ''}/${parsed.ais['17'] || ''}`;
     const now = performance.now();
     if (this.lastAccepted.gtin === parsed.gtin && now - this.lastAccepted.at < SAME_BOX_COOLDOWN && (this.lastAccepted.key === key || parsed.kind === 'barcode')) return;
@@ -376,10 +386,24 @@ export class Scanner {
 
   #accept(parsed, key) {
     if (this.dev.firstReadMs == null) this.dev.firstReadMs = Math.round(performance.now() - this.startedAt);
+    this.lastFrame = this.#snapshot();
+    this.lastCodes = [...this.seenCodes.values()];               // video koordinatlarında, okunan kodlar
+    this.seenCodes.clear();
     this.lastAccepted = { key, at: performance.now(), gtin: parsed.gtin };
     this.sound.stopProximity();
     this.pause();
     this.onResult?.(parsed);
+  }
+
+  /** Kabul anındaki kare (kutunun yazısından tarih okumak için); video koordinatlarıyla aynı ölçek için en fazla 2000 piksel */
+  #snapshot() {
+    const v = this.video, vw = v.videoWidth, vh = v.videoHeight;
+    if (!vw || !vh) return null;
+    const s = Math.min(1, 2000 / vw);
+    const c = document.createElement('canvas');
+    c.width = Math.round(vw * s); c.height = Math.round(vh * s);
+    try { c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); } catch { return null; }
+    return c;
   }
 
   #drawOverlay(c) {

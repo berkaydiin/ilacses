@@ -7,12 +7,14 @@ import { shareOrDownloadIcs, googleCalendarLinks, resultShareText, shareText } f
 import { addScan, listScans, clearScans } from './history.js';
 import { parseGs1, toGtin14, isValidGtin } from './gs1.js';
 import * as db from './db.js';
+import { parseExpiryText, decideOcr } from './skt.js';
+import { readText, ocrSupported, ocrReady, quadBox } from './ocr.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
 export const VERSION = '1.9.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
-const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
+const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true };
 
 // ---------- ayarlar ----------
 function loadSettings() {
@@ -33,7 +35,12 @@ const sound = new Sound();
 const cabinet = new Cabinet();
 const scanner = new Scanner({
   video: $('#video'), overlay: $('#overlay'), speaker, sound, settings,
-  onResult: (p) => showResult(p),
+  onResult: (p) => {
+    // Anlık görüntü videodan küçültülmüş olabilir: kod kutularını aynı ölçeğe getir
+    const f = scanner.lastFrame, k = f ? f.width / (scanner.video.videoWidth || f.width) : 1;
+    const codes = scanner.lastCodes.map(quadBox).map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: b.x1 * k, y1: b.y1 * k }));
+    showResult(p, { image: f, codes });
+  },
   onState: () => {},
   onIdle: () => {
     scanner.stop();
@@ -381,7 +388,7 @@ async function onPhoto(e) {
   const parsed = results.map((r) => parseGs1(r.text)).filter((p) => p.ok)
     .sort((a, b) => (a.kind === 'gs1' ? -1 : 1) - (b.kind === 'gs1' ? -1 : 1))[0];
   if (!parsed) { speaker.say('Bu fotoğrafta karekod bulamadım. Kodu yakından ve net çekmeyi dene.', 'high'); toast('Fotoğrafta karekod bulunamadı'); return; }
-  showResult(parsed);
+  showResult(parsed, { image: f, codes: results.filter((r) => r.position).map((r) => quadBox(r.position)) });
 }
 $('#file-photo').addEventListener('change', onPhoto);
 $('#file-photo-2').addEventListener('change', onPhoto);
@@ -390,7 +397,7 @@ $('#file-photo-2').addEventListener('change', onPhoto);
 let lastScan = null;
 let undoTimer = null;
 
-async function showResult(parsed, { fromHistory = false } = {}) {
+async function showResult(parsed, { fromHistory = false, image = null, codes = [] } = {}) {
   // İlk açılışta liste hâlâ yazılıyorsa birkaç saniye bekle; yoksa ilaç "listede yok" sanılır
   await Promise.race([bundleReady, new Promise((r) => setTimeout(r, 8000))]);
   const product = await db.lookup(parsed.gtin);
@@ -452,6 +459,35 @@ async function showResult(parsed, { fromHistory = false } = {}) {
   } else if (settings.voiceCommands && SR && settings.mode !== 'ekranokuyucu') {
     speaker.onend = () => { speaker.onend = null; listenCommands(); };
   }
+  if (image && !fromHistory) ocrFollowUp(lastScan, image, codes);
+}
+
+// ---------- kutunun yazısından tarih (OCR yedeği) ----------
+// Karekoddaki tarih (GS1 AI 17) her zaman esastır. Yazıdan okunan tarih yalnızca karekodda tarih yoksa
+// bilgi olarak, karekodla çelişiyorsa uyarı olarak söylenir; okuma güveni düşükse hiçbir şey söylenmez.
+let ocrToken = 0;
+async function ocrFollowUp(scan, image, codes) {
+  if (!settings.ocr || !ocrSupported()) return;
+  if (navigator.connection?.saveData && !ocrReady()) return;     // veri tasarrufunda ilk indirmeyi yapma
+  const token = ++ocrToken;
+  let d;
+  try {
+    const { text, words } = await readText(image, codes);
+    d = decideOcr(scan.parsed.expiry || null, parseExpiryText(text, words));
+  } catch { return; }                                             // OCR yüklenemedi: sessiz kal
+  // Bu arada başka bir kutu okutulduysa ya da ekrandan çıkıldıysa söyleme
+  if (token !== ocrToken || lastScan !== scan || currentView !== 'result') return;
+  scan.ocr = d;
+  if (d.fact) {
+    const row = document.createElement('div');
+    const dd = Object.assign(document.createElement('dd'), { textContent: d.fact.value, className: d.fact.tone ? `is-${d.fact.tone}` : '' });
+    row.append(Object.assign(document.createElement('dt'), { textContent: d.fact.label }), dd);
+    $('#result-facts').append(row);
+  }
+  if (d.action === 'sessiz') return;
+  if (d.action === 'uyari' || d.fact?.tone === 'danger') sound.warning();
+  scan.ev.speech += ` ${d.text}`;                                   // "Tekrar dinle" bunu da okusun
+  speaker.say(d.text, 'normal');
 }
 
 $('#btn-again').addEventListener('click', () => { speaker.onend = null; history.replaceState(null, '', '#/tara'); startScan(); });
@@ -799,7 +835,7 @@ if (SR) {
   });
 }
 
-const SETTING_BOXES = [['s-screenspeech', 'screenSpeech'], ['s-touchread', 'touchRead'], ['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-haptics', 'haptics'], ['s-hapticguide', 'hapticGuide'], ['s-voice', 'voiceCommands'], ['s-zoom', 'zoom'], ['s-torch', 'autoTorch'], ['s-continuous', 'continuous']];
+const SETTING_BOXES = [['s-ocr', 'ocr'], ['s-screenspeech', 'screenSpeech'], ['s-touchread', 'touchRead'], ['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-haptics', 'haptics'], ['s-hapticguide', 'hapticGuide'], ['s-voice', 'voiceCommands'], ['s-zoom', 'zoom'], ['s-torch', 'autoTorch'], ['s-continuous', 'continuous']];
 
 // ---------- sesli komutlar ----------
 // Uygulama kendi sesini komut sanmasın diye yalnızca konuşma bittikten sonra, kısa bir süre dinlenir.
