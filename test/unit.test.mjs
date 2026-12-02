@@ -675,3 +675,90 @@ test('eczacı raporu yayımlanan listeyle aynı sürümden üretilmiş', () => {
   assert.match(rep, new RegExp(`listesinin ${v} sürümünden`));
   assert.match(rep, /varsayılan olarak kapalı/);
 });
+
+// ---------- güvenlik: şifreli kasa ve parolalı yedek ----------
+import { IDBFactory } from 'fake-indexeddb';
+import { openVault } from '../js/kasa.js';
+import { encryptBackup, decryptBackup, isEncryptedBackup, PBKDF2_ITERATIONS } from '../js/yedek.js';
+
+const OLD_CABINET = JSON.stringify({ meds: { '08699536011097': { gtin: '08699536011097', name: 'CROMTOL 5 MG TABLET, 28 TABLET', nickname: 'Tansiyon ilacım', ingredient: 'nebivolol hcl', times: ['20:00'], boxes: { K1: { expiry: { iso: '2028-04-30' } } } } }, log: [{ gtin: '08699536011097', ts: Date.now() - 3600000 }] });
+const OLD_HISTORY = JSON.stringify([{ raw: '(01)08699536011097', gtin: '08699536011097', title: 'Cromtol', level: 'ok', expiry: '2028-04-30', ts: 1764600000000 }]);
+const hasBytes = (u8, text) => Buffer.from(u8).includes(Buffer.from(text));
+
+test('kasa: eski düz kayıtlar kayıpsız taşınır, diskte düz metin kalmaz, anahtar dışarı aktarılamaz', async () => {
+  const idb = new IDBFactory(), ls = memStore();
+  ls.setItem('ilacses.dolap.v1', OLD_CABINET); ls.setItem('ilacses.gecmis.v1', OLD_HISTORY); ls.setItem('ilacses.ayarlar.v1', '{"mode":"ses"}');
+  const v = await openVault({ storage: ls, idb });
+  assert.ok(v.encrypted);
+  assert.equal(v.storage.getItem('ilacses.dolap.v1'), OLD_CABINET, 'dolap birebir aynı');
+  assert.equal(v.storage.getItem('ilacses.gecmis.v1'), OLD_HISTORY, 'geçmiş birebir aynı');
+  assert.equal(ls.getItem('ilacses.dolap.v1'), null, 'düz metin silindi');
+  assert.equal(ls.getItem('ilacses.gecmis.v1'), null);
+  assert.equal(ls.getItem('ilacses.ayarlar.v1'), '{"mode":"ses"}', 'ayarlar şifrelenmez, yerinde');
+  const rec = await v.raw('ilacses.dolap.v1');
+  assert.ok(rec.ct instanceof Uint8Array && rec.iv.length === 12);
+  assert.ok(!hasBytes(rec.ct, 'CROMTOL') && !hasBytes(rec.ct, 'nebivolol'), 'şifreli veride ilaç adı yok');
+  const key = await v.raw('__anahtar');
+  assert.equal(key.extractable, false);
+  await assert.rejects(crypto.subtle.exportKey('raw', key));
+  // Yaz, kapat, yeniden aç: aynı veri
+  const c = new Cabinet(v.storage);
+  c.upsertMed({ gtin: '08699786030107', name: 'BELOC DURULES 200 MG', ingredient: 'metoprolol tartarat' });
+  await v.flush();
+  const v2 = await openVault({ storage: ls, idb });
+  const c2 = new Cabinet(v2.storage);
+  assert.equal(c2.get('08699536011097').nickname, 'Tansiyon ilacım');
+  assert.equal(c2.get('08699786030107').ingredient, 'metoprolol tartarat');
+  assert.equal(c2.state.log.length, 1);
+});
+
+test('kasa: taşıma doğrulanamazsa düz metin silinmez; çözülemeyen kayıt kenara alınır', async () => {
+  const idb = new IDBFactory(), ls = memStore();
+  ls.setItem('ilacses.dolap.v1', OLD_CABINET);
+  // Geri okunan veri farklı çıkarsa (bozuk depolama benzetimi) taşıma yapılmamalı
+  const lying = { ...crypto.subtle, generateKey: (...a) => crypto.subtle.generateKey(...a), encrypt: (...a) => crypto.subtle.encrypt(...a),
+    decrypt: async (...a) => new TextEncoder().encode('başka bir şey').buffer };
+  const v = await openVault({ storage: ls, idb, subtle: lying });
+  assert.equal(v.encrypted, false);
+  assert.equal(ls.getItem('ilacses.dolap.v1'), OLD_CABINET, 'düz metin yerinde');
+  assert.equal(v.storage.getItem('ilacses.dolap.v1'), OLD_CABINET, 'uygulama veriyi görüyor');
+  // Gerçek şifrelemeyle tekrar: bu kez taşınır
+  const ok = await openVault({ storage: ls, idb });
+  assert.ok(ok.encrypted); assert.equal(ok.storage.getItem('ilacses.dolap.v1'), OLD_CABINET);
+  // Kayıt bozulursa: açılış çökmez, kayıt silinmez kenara alınır
+  const idb2 = new IDBFactory(), ls2 = memStore();
+  ls2.setItem('ilacses.dolap.v1', OLD_CABINET);
+  const v3 = await openVault({ storage: ls2, idb: idb2 });
+  const rec = await v3.raw('ilacses.dolap.v1'); rec.ct[0] ^= 0xff;
+  await new Promise((res) => { const r = idb2.open('ilacses-kasa', 1); r.onsuccess = () => { const t = r.result.transaction('kayit', 'readwrite'); t.objectStore('kayit').put(rec, 'ilacses.dolap.v1'); t.oncomplete = res; }; });
+  const v4 = await openVault({ storage: ls2, idb: idb2 });
+  assert.equal(v4.storage.getItem('ilacses.dolap.v1'), null);
+  const keys = await new Promise((res) => { const r = idb2.open('ilacses-kasa', 1); r.onsuccess = () => { const q = r.result.transaction('kayit').objectStore('kayit').getAllKeys(); q.onsuccess = () => res(q.result); }; });
+  assert.ok(keys.some((k) => String(k).startsWith('bozuk:ilacses.dolap.v1')), 'bozuk kayıt kenarda');
+});
+
+test('kasa: IndexedDB ya da WebCrypto yoksa eski davranış (düz localStorage), veri kaybı yok', async () => {
+  const ls = memStore(); ls.setItem('ilacses.dolap.v1', OLD_CABINET);
+  const v = await openVault({ storage: ls, idb: null });
+  assert.equal(v.encrypted, false);
+  assert.equal(v.storage.getItem('ilacses.dolap.v1'), OLD_CABINET);
+});
+
+test('parolalı yedek: doğru parolayla açılır, yanlışta açık hata, kısa parola reddedilir, dosyada düz metin yok', async () => {
+  const c = new Cabinet(memStore()); c.importJson(OLD_CABINET);
+  const plain = c.exportJson();
+  const enc = await encryptBackup(plain, 'doğru-parola-1');
+  const j = JSON.parse(enc);
+  assert.equal(j.kdf.tekrar, PBKDF2_ITERATIONS); assert.equal(PBKDF2_ITERATIONS, 600000);
+  assert.ok(isEncryptedBackup(enc) && !isEncryptedBackup(plain));
+  assert.ok(!enc.includes('CROMTOL') && !enc.includes('nebivolol') && !enc.includes('Tansiyon'), 'yedek dosyasında düz metin yok');
+  assert.equal(await decryptBackup(enc, 'doğru-parola-1'), plain);
+  await assert.rejects(decryptBackup(enc, 'yanlış-parola'), /Parola yanlış/);
+  await assert.rejects(encryptBackup(plain, 'kısa'), /en az 8/);
+  // Bozulmuş dosya
+  const bad = JSON.parse(enc); bad.veri = bad.veri.slice(0, -8) + 'AAAAAAA='; 
+  await assert.rejects(decryptBackup(JSON.stringify(bad), 'doğru-parola-1'), /bozulmuş/);
+  // Eski parolasız yedek hâlâ açılır
+  const c2 = new Cabinet(memStore()); c2.importJson(plain);
+  assert.equal(c2.get('08699536011097').nickname, 'Tansiyon ilacım');
+});

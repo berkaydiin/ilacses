@@ -287,3 +287,6 @@ video::cue { font: 500 22px/1.35 'Red Hat Text', sans-serif; color: #fff; backgr
   .wcag td[data-label="Ölçüt"]::before { content: none; }
   .wcag td[data-label="Ölçüt"] { font-weight: 500; }
 }
+
+/* Simge tanımları (görünmez); stil özniteliği yerine sınıf: sıkı CSP satır içi stile izin vermiyor */
+.svg-defs { position: absolute; }

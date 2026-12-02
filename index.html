@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>İlaçSes: ilaç kutusunu sesli okuyan uygulama</title>
   <meta name="description" content="İlaç kutusundaki karekodu okur; ilacın adını, son kullanma tarihini ve doz durumunu sesli söyler. Görme engelliler için tasarlandı.">
@@ -19,7 +20,7 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <svg width="0" height="0" class="svg-defs" aria-hidden="true">
     <symbol id="logo" viewBox="7 8 50 50"><path fill="currentColor" d="M12 8h5v5h-5zM12 13h5v5h-5zM12 18h5v5h-5zM12 23h5v5h-5zM12 28h5v5h-5zM12 33h5v5h-5zM12 38h5v5h-5zM12 43h5v5h-5zM17 43h5v5h-5zM22 8h5v5h-5zM22 18h5v5h-5zM22 28h5v5h-5zM22 33h5v5h-5zM22 43h5v5h-5zM27 18h5v5h-5zM27 43h5v5h-5zM32 8h5v5h-5zM32 23h5v5h-5zM32 28h5v5h-5zM32 43h5v5h-5zM37 18h5v5h-5zM37 33h5v5h-5zM37 43h5v5h-5zM42 8h5v5h-5zM42 43h5v5h-5zM47 13h5v5h-5zM47 23h5v5h-5zM47 33h5v5h-5zM47 43h5v5h-5zM12 48v10l12-10z"/></symbol>
   </svg>
   <!-- Ekran okuyucu bildirimleri -->
@@ -310,7 +311,7 @@
 
       <section class="field" aria-labelledby="bk-h">
         <h2 id="bk-h">Yedek</h2>
-        <p class="field__help">Dolabın yalnızca bu telefonda durur. Telefon değiştirirken yedeği al.</p>
+        <p class="field__help">Dolabın yalnızca bu telefonda, şifreli olarak durur. Telefon değiştirirken yedeği al. Yedek, senin seçeceğin bir parolayla şifrelenir; parolayı unutursan yedek açılamaz.</p>
         <button id="btn-export" class="btn btn--secondary" type="button">Dolabın yedeğini indir</button>
         <label class="btn btn--secondary file-btn">
           Yedekten geri yükle
@@ -420,6 +421,23 @@
       <button id="btn-rp-share" class="btn btn--primary" type="button">Doktoruma ya da yakınıma gönder</button>
       <button id="btn-rp-close" class="btn btn--secondary" type="button">Kapat</button>
     </div>
+  </dialog>
+
+  <dialog id="pass-dialog" aria-labelledby="pd-h" aria-describedby="pd-desc">
+    <form id="pass-form" novalidate>
+      <h2 id="pd-h">Yedek parolası</h2>
+      <p id="pd-desc"></p>
+      <div class="field">
+        <label class="field__label" for="pd-pass">Parola</label>
+        <input id="pd-pass" type="password" autocomplete="new-password" required aria-describedby="pd-err" data-secret>
+        <p id="pd-err" class="field__error" hidden></p>
+      </div>
+      <label class="choice"><input type="checkbox" id="pd-show"> Parolayı göster</label>
+      <div class="form__actions">
+        <button id="pd-ok" class="btn btn--primary btn--xl" type="submit">Yedeği indir</button>
+        <button id="pd-cancel" class="btn btn--secondary" type="button">Vazgeç</button>
+      </div>
+    </form>
   </dialog>
 
   <p id="status" class="sr-only" aria-hidden="true"></p>

@@ -84,6 +84,18 @@ def wait_new(page, pattern, since, timeout=20):
         time.sleep(0.2)
     return None
 
+def wait_js(page, expr, timeout=10000, polling=200):
+    """wait_for_function'ın CSP'ye takılmayan karşılığı: sıkı CSP sayfada eval'e izin vermediği için
+    koşul Playwright'ın kendi kanalından (page.evaluate) yoklanır"""
+    end = time.time() + timeout / 1000
+    while True:
+        try:
+            if page.evaluate(expr): return True
+        except Exception:
+            pass
+        if time.time() > end: raise TimeoutError(f'beklenen koşul gelmedi: {expr}')
+        time.sleep(polling / 1000)
+
 def axe(page, label):
     page.add_script_tag(content=AXE)
     r = page.evaluate("""async () => { const r = await axe.run(document, { runOnly: ['wcag2a','wcag2aa','wcag21aa','best-practice'] });
@@ -95,7 +107,8 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=[
         '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CAM}',
         '--autoplay-policy=no-user-gesture-required'])
-    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='tr-TR',
+    # axe satır içi betikle eklendiği için bu oturumda CSP aşılır; CSP'nin kendisi aşağıda ayrı bir oturumda sınanır
+    ctx = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='tr-TR',
                               permissions=['camera'], has_touch=True, is_mobile=True)
     ctx.add_init_script(FAKE_TTS)
     page = ctx.new_page()
@@ -165,7 +178,7 @@ with sync_playwright() as p:
     t_again = time.time()
     page.click('#btn-again')
     try:
-        page.wait_for_function('document.querySelector("#view-result").hidden === false && window.__spoken.at(-1).text.includes("önce aldın")', timeout=40000)
+        wait_js(page, 'document.querySelector("#view-result").hidden === false && window.__spoken.at(-1).text.includes("önce aldın")', timeout=40000)
     except Exception:
         print('HATA AYIKLAMA:', page.evaluate('location.hash'), [x[:60] for x in spoken(page)[-5:]], page.evaluate('({run: ilacses.scanner.running, paused: ilacses.scanner.paused, view: ilacses.view})'))
         raise
@@ -231,7 +244,7 @@ with sync_playwright() as p:
     page.click('#btn-rd-close')
     page.goto(URL + '#/'); page.wait_for_selector('#view-home:not([hidden])')
     page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/scenes/scene-00.jpg'))
-    page.wait_for_function('window.__spoken.length && /Parasetamol/.test(window.__spoken.at(-1).text)', timeout=15000)
+    wait_js(page, 'window.__spoken.length && /Parasetamol/.test(window.__spoken.at(-1).text)', timeout=15000)
     check('sahip söylenir', 'Bu ilaç Annem için.' in spoken(page)[-1], spoken(page)[-1][:160])
     check('"Bu kutuyu bugün açtım" görünür', page.is_visible('#btn-opened'))
     page.click('#btn-opened')
@@ -257,7 +270,7 @@ with sync_playwright() as p:
     page.goto(URL + '#/')
     page.wait_for_selector('#view-home:not([hidden])')
     page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/scenes/scene-02.jpg'))
-    page.wait_for_function('window.__spoken.at(-1).text.startsWith("Dikkat. Bu kutunun")', timeout=15000)
+    wait_js(page, 'window.__spoken.at(-1).text.startsWith("Dikkat. Bu kutunun")', timeout=15000)
     res4 = spoken(page)[-1]
     check('tarihi geçmiş kutu: önce uyarı', re.search(r'^Dikkat\. Bu kutunun son kullanma tarihi geçmiş\. Tarih 20 Ekim 2026', res4), res4)
     check('dolapta olmayan ilaç uyarısı', 'dolabında kayıtlı değil' in res4)
@@ -278,24 +291,24 @@ with sync_playwright() as p:
     axe(page, 'yardım')
 
     # Uygulamayla gelen TİTCK listesi: gerçek bir GTIN'in adı ve etken maddesi söylenir
-    page.wait_for_function('localStorage.getItem("ilacses.paketListe")', timeout=30000)
+    wait_js(page, 'localStorage.getItem("ilacses.paketListe")', timeout=30000)
     n_db = page.evaluate('ilacses.db.count()')
     check('TİTCK listesi ilk açılışta yüklenir', n_db > 20000, f'{n_db} ilaç')
     page.goto(URL + '#/'); page.wait_for_selector('#view-home:not([hidden])')
     page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/gercek-gtin-cromtol.png'))
-    page.wait_for_function('window.__spoken.length && /Cromtol/.test(window.__spoken.at(-1).text)', timeout=15000)
+    wait_js(page, 'window.__spoken.length && /Cromtol/.test(window.__spoken.at(-1).text)', timeout=15000)
     r_real = spoken(page)[-1]
     check('gerçek barkod: ad ve etken madde', r_real.startswith('Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hidroklorür.'), r_real)
     page.screenshot(path=SHOTS / '16-gercek-liste.png', full_page=True)
 
     # Uygulama arka plana geçince kamera durur, dönünce yeniden açılır
     page.goto(URL + '#/tara')
-    page.wait_for_function('ilacses.scanner.running', timeout=10000)
+    wait_js(page, 'ilacses.scanner.running', timeout=10000)
     page.evaluate("Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))")
     page.wait_for_timeout(300)
     stopped = not page.evaluate('ilacses.scanner.running')
     page.evaluate("Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))")
-    page.wait_for_function('ilacses.scanner.running', timeout=10000)
+    wait_js(page, 'ilacses.scanner.running', timeout=10000)
     check('arka plana geçince kamera durur, dönünce açılır', stopped)
     page.click('#btn-stop')
 
@@ -308,7 +321,7 @@ with sync_playwright() as p:
     # Excel içe aktarma (TİTCK benzeri dosya)
     page.goto(URL + '#/ayarlar'); page.wait_for_timeout(300)
     page.set_input_files('#file-db', str(ROOT / 'test/fixtures/titck_ornek.xlsx'))
-    page.wait_for_function('document.querySelector("#db-status").textContent.includes("eklendi")', timeout=15000)
+    wait_js(page, 'document.querySelector("#db-status").textContent.includes("eklendi")', timeout=15000)
     check('Excel listesi içe aktarılır', '2 ilaç eklendi' in page.inner_text('#db-status'), page.inner_text('#db-status'))
     check('aranan ilaç bulunur', page.evaluate('ilacses.db.lookup("08699821190094").then(p => p && p.name)') == 'ACNEGEN 20 MG 30 KAPSUL')
 
@@ -320,18 +333,18 @@ with sync_playwright() as p:
     page.reload(); page.wait_for_selector('#btn-scan', timeout=10000)
     check('internetsiz açılır', page.is_visible('#btn-scan'))
     page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/scenes/scene-03.jpg'))
-    page.wait_for_function('window.__spoken.length && /Son kullanma tarihi/.test(window.__spoken.at(-1).text)', timeout=15000)
+    wait_js(page, 'window.__spoken.length && /Son kullanma tarihi/.test(window.__spoken.at(-1).text)', timeout=15000)
     check('internetsiz kod çözülür', True, spoken(page)[-1])
     ctx.set_offline(False)
 
     # İlaç arama ve adla dolaba ekleme (TİTCK listesinden)
     page.goto(URL + '#/ara'); page.wait_for_selector('#view-search:not([hidden])')
     page.fill('#q', 'cromtol 5')
-    page.wait_for_function("document.querySelectorAll('#search-results li').length > 0", timeout=10000)
+    wait_js(page, "document.querySelectorAll('#search-results li').length > 0", timeout=10000)
     first = page.inner_text('#search-results li:first-child .res__name')
     check('adla arama: ilk sonuç doğru', first.startswith('Cromtol 5 mg tablet'), first)
     page.fill('#q', 'nebivolol')
-    try: page.wait_for_function("document.querySelectorAll('#search-results li').length >= 5", timeout=10000)
+    try: wait_js(page, "document.querySelectorAll('#search-results li').length >= 5", timeout=10000)
     except Exception: pass
     check('etken maddeyle arama', page.locator('#search-results li').count() >= 5, page.inner_text('#search-status'))
     axe(page, 'ilaç arama')
@@ -351,7 +364,7 @@ with sync_playwright() as p:
     page.click('#hist-list li:first-child button')
     page.wait_for_selector('#view-result:not([hidden])')
     check('geçmişten sonuç yeniden okunur', wait_new(page, r'Son kullanma', n0, 8))
-    n_hist2 = page.evaluate("JSON.parse(localStorage.getItem('ilacses.gecmis.v1')).length")
+    n_hist2 = page.evaluate("ilacses.listScans().length")
     check('geçmişten açmak yeni kayıt eklemez', n_hist2 == n_hist, f'{n_hist} -> {n_hist2}')
     page.click('#btn-say-slow'); page.wait_for_timeout(300)
     last = page.evaluate('window.__spoken.at(-1)')
@@ -374,7 +387,7 @@ with sync_playwright() as p:
     # Barkod numarasıyla arama
     page.goto(URL + '#/ara'); page.wait_for_selector('#view-search:not([hidden])')
     page.fill('#q', '8699821190094')
-    page.wait_for_function("document.querySelectorAll('#search-results li').length === 1", timeout=8000)
+    wait_js(page, "document.querySelectorAll('#search-results li').length === 1", timeout=8000)
     check('barkod numarasıyla arama', page.inner_text('#search-results li .res__name').startswith('Acnegen'), page.inner_text('#search-results li .res__name'))
     page.fill('#q', '8699821190095'); page.wait_for_timeout(600)
     check('hatalı barkod numarası söylenir', 'geçerli değil' in page.inner_text('#search-status'), page.inner_text('#search-status'))
@@ -447,13 +460,13 @@ with sync_playwright() as p:
     page.reload(); page.wait_for_selector('#view-settings:not([hidden])'); page.wait_for_timeout(1500)
     check('silinen liste açılışta geri gelmez', page.evaluate('ilacses.db.count()') == 0 and page.is_visible('#btn-restore-db'))
     page.click('#btn-restore-db')
-    page.wait_for_function('/ilaç yüklendi/.test(document.querySelector("#db-status").textContent)', timeout=40000)
+    wait_js(page, '/ilaç yüklendi/.test(document.querySelector("#db-status").textContent)', timeout=40000)
     check('hazır liste geri yüklenir', page.evaluate('ilacses.db.count()') > 20000, page.inner_text('#db-status'))
 
     # Bütün verileri sil: geçmiş de silinir
     page.once('dialog', lambda d: d.accept())
     page.click('#btn-reset'); page.wait_for_timeout(1500)
-    check('"Bütün verileri sil" geçmişi de siler', page.evaluate("JSON.parse(localStorage.getItem('ilacses.gecmis.v1') || '[]').length") == 0
+    check('"Bütün verileri sil" geçmişi de siler', page.evaluate("ilacses.listScans().length") == 0
           and page.evaluate('ilacses.cabinet.meds.length') == 0)
 
     # Görmeden kullanım: sıfırlamadan sonra ilk açılış yeniden sorulur
@@ -570,7 +583,7 @@ with sync_playwright() as p:
         qp = qctx.new_page()
         qerr = []
         qp.on('pageerror', lambda e: qerr.append(str(e)))
-        qp.goto(URL); qp.wait_for_function('window.ilacses && ilacses.db', timeout=10000)
+        qp.goto(URL); wait_js(qp, 'window.ilacses && ilacses.db', timeout=10000)
         qp.click('#btn-scan')
         got = {}
         texts = qp.evaluate('import("./js/quality.js").then(m => m.QUALITY_TEXT)')
@@ -591,7 +604,7 @@ with sync_playwright() as p:
     dctx.add_init_script(FAKE_TTS + """try { localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: true, onboardVersion: 2, mode: 'ses' }));
       sessionStorage.setItem('ilacses.ipucu', '1'); } catch (e) {}""")
     dp = dctx.new_page()
-    dp.goto(URL + '?gelistirici=1'); dp.wait_for_function('window.ilacses && ilacses.scanner', timeout=10000)
+    dp.goto(URL + '?gelistirici=1'); wait_js(dp, 'window.ilacses && ilacses.scanner', timeout=10000)
     dp.click('#btn-scan'); dp.wait_for_timeout(3500)
     rep = dp.evaluate('ilacses.scanner.perfReport(3000)')
     txt = dp.inner_text('#dev-stats') if dp.is_visible('#dev-stats') else ''
@@ -610,8 +623,8 @@ with sync_playwright() as p:
         op = octx.new_page()
         oerr = []
         op.on('pageerror', lambda e: oerr.append(str(e)))
-        op.goto(URL); op.wait_for_function('window.ilacses && ilacses.db', timeout=10000)
-        op.wait_for_function('ilacses.db.count().then(n => n > 20000)', timeout=60000, polling=500)
+        op.goto(URL); wait_js(op, 'window.ilacses && ilacses.db', timeout=10000)
+        wait_js(op, 'ilacses.db.count().then(n => n > 20000)', timeout=60000, polling=500)
         heard = (lambda: spoken(op)) if mode == 'ses' else (lambda: op.evaluate('window.__live'))
         label = 'sesli kip' if mode == 'ses' else 'ekran okuyucu kipi'
         def photo(name, pattern, timeout=40):
@@ -647,8 +660,8 @@ with sync_playwright() as p:
         actx.add_init_script(FAKE_TTS + LIVE + f"""try {{ localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({{ onboarded: true, onboardVersion: 2, mode: '{mode}', ocr: false{extra} }}));
           sessionStorage.setItem('ilacses.ipucu', '1'); }} catch (e) {{}}""")
         ap = actx.new_page()
-        ap.goto(URL); ap.wait_for_function('window.ilacses && ilacses.db', timeout=10000)
-        ap.wait_for_function('ilacses.db.count().then(n => n > 20000)', timeout=60000, polling=500)
+        ap.goto(URL); wait_js(ap, 'window.ilacses && ilacses.db', timeout=10000)
+        wait_js(ap, 'ilacses.db.count().then(n => n > 20000)', timeout=60000, polling=500)
         label = 'sesli kip' if mode == 'ses' else 'ekran okuyucu kipi'
         if not on:
             check('benzer etkili ilaç uyarısı varsayılan olarak kapalı', ap.evaluate('ilacses.settings.atcWarning') is False)
@@ -673,6 +686,106 @@ with sync_playwright() as p:
         actx.close()
     ob.close()
 
+    # Güvenlik: sıkı CSP (bütün sayfalar, ihlal yok), başka sunucuya istek yok, şifreli kasa, parolalı yedek
+    CSPLOG = """window.__csp = [];
+      document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective + ' ' + (e.blockedURI || '') + ' ' + (e.sourceFile || '') + ':' + e.lineNumber));"""
+    cb = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=[
+        '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CAM}'])
+    cctx = cb.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR', permissions=['camera'], has_touch=True, is_mobile=True)
+    cctx.add_init_script(FAKE_TTS + CSPLOG + """try { if (!sessionStorage.getItem('tohum')) {
+        sessionStorage.setItem('tohum', '1'); sessionStorage.setItem('ilacses.ipucu', '1');
+        localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: true, onboardVersion: 2, mode: 'ses' }));
+        // Eski sürümün düz metin kayıtları: açılışta şifreli kasaya taşınmalı
+        localStorage.setItem('ilacses.dolap.v1', JSON.stringify({ meds: { '08699536011097': { gtin: '08699536011097', name: 'CROMTOL 5 MG TABLET, 28 TABLET',
+          nickname: 'Tansiyon ilacım', ingredient: 'nebivolol hcl', times: ['20:00'], boxes: {} } }, log: [{ gtin: '08699536011097', ts: Date.now() - 3600000 }] }));
+        localStorage.setItem('ilacses.gecmis.v1', JSON.stringify([{ raw: 'eski', gtin: '08699536011097', title: 'Cromtol', level: 'ok', ts: Date.now() - 7200000 }]));
+      } } catch (e) {}""")
+    third = []
+    cctx.on('request', lambda r: None if r.url.startswith(('http://localhost:8765/', 'data:', 'blob:')) else third.append(r.url))
+    cp = cctx.new_page()
+    cerr = []
+    cp.on('pageerror', lambda e: cerr.append(str(e)))
+    csp_all = {}
+    cp.goto(URL); wait_js(cp, 'window.ilacses && ilacses.db', timeout=10000)
+    check('kasa: eski düz kayıtlar kayıpsız taşınır', cp.evaluate("ilacses.cabinet.get('08699536011097')?.nickname") == 'Tansiyon ilacım'
+          and cp.evaluate("ilacses.cabinet.state.log.length") == 1 and cp.evaluate("ilacses.listScans().length") == 1)
+    check('kasa: düz metin silindi, kayıtlar şifreli', cp.evaluate("""(async () => {
+        const plainGone = localStorage.getItem('ilacses.dolap.v1') === null && localStorage.getItem('ilacses.gecmis.v1') === null;
+        const rec = await ilacses.vault.raw('ilacses.dolap.v1');
+        const txt = new TextDecoder().decode(rec.ct);
+        const key = await ilacses.vault.raw('__anahtar');
+        return ilacses.vault.encrypted && plainGone && !txt.includes('CROMTOL') && key.extractable === false;
+      })()"""))
+    cp.reload(); wait_js(cp, 'window.ilacses && ilacses.cabinet', timeout=10000)
+    check('kasa: yeniden açılınca veri aynı', cp.evaluate("ilacses.cabinet.get('08699536011097')?.nickname") == 'Tansiyon ilacım')
+    wait_js(cp, 'ilacses.db.count().then(n => n > 20000)', timeout=60000, polling=500)
+    cp.click('#btn-scan')
+    cp.wait_for_selector('#view-result:not([hidden])', timeout=40000)
+    cp.wait_for_timeout(6000)                                  # OCR (wasm, işçi) de CSP altında çalışsın
+    csp_all['uygulama: tarama, sonuç, OCR'] = cp.evaluate('window.__csp')
+    cp.goto(URL + '#/ayarlar'); cp.wait_for_timeout(400)
+    cp.click('#btn-export'); cp.wait_for_selector('#pass-dialog[open]'); cp.click('#pd-cancel')
+    csp_all['uygulama: ayarlar ve parola penceresi'] = cp.evaluate('window.__csp')
+    for page_url, wait in [('tanitim.html', 800), ('en.html', 800), ('demo.html', 1500), ('404.html', 300), ('erisilebilirlik.html', 300)]:
+        cp.goto('http://localhost:8765/' + page_url); cp.wait_for_timeout(wait)
+        csp_all[page_url] = cp.evaluate('window.__csp')
+    bad = {k: v for k, v in csp_all.items() if v}
+    check('CSP: hiçbir sayfada ve akışta ihlal yok (satır içi betik/stil yok)', not bad, json.dumps(bad, ensure_ascii=False)[:600])
+    check('CSP: bütün sayfalarda sıkı politika var', all(
+        "script-src 'self' 'wasm-unsafe-eval'" in (ROOT / f).read_text(encoding='utf-8') and "object-src 'none'" in (ROOT / f).read_text(encoding='utf-8')
+        for f in ['index.html', 'tanitim.html', 'en.html', 'demo.html', '404.html', 'erisilebilirlik.html']))
+    check('veri telefondan çıkmaz: başka hiçbir sunucuya istek yok', not third, ' | '.join(third[:5]))
+    check('güvenlik oturumunda sayfa hatası yok', not cerr, ' | '.join(cerr[:3]))
+    cctx.close(); cb.close()
+
+    # Parolalı yedek, iki kipte: kısa parola reddedilir, yanlış parola açık hata verir, doğru parola geri yükler
+    yb = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True)
+    for mode in ['ses', 'ekranokuyucu']:
+        yctx = yb.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR', accept_downloads=True)
+        yctx.add_init_script(FAKE_TTS + LIVE + f"""try {{ localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({{ onboarded: true, onboardVersion: 2, mode: '{mode}' }}));
+          sessionStorage.setItem('ilacses.ipucu', '1'); }} catch (e) {{}}""")
+        yp = yctx.new_page()
+        yp.goto(URL); wait_js(yp, 'window.ilacses && ilacses.cabinet', timeout=10000)
+        yp.evaluate("ilacses.cabinet.upsertMed({ gtin: '08699536011097', name: 'CROMTOL 5 MG TABLET, 28 TABLET', nickname: 'Tansiyon ilacım', times: ['20:00'] })")
+        heard = (lambda: spoken(yp)) if mode == 'ses' else (lambda: yp.evaluate('window.__live'))
+        label = 'sesli kip' if mode == 'ses' else 'ekran okuyucu kipi'
+        def said(pattern, since, timeout=8):
+            end = time.time() + timeout
+            while time.time() < end:
+                if any(re.search(pattern, t) for t in heard()[since:]): return True
+                time.sleep(0.2)
+            return False
+        yp.goto(URL + '#/ayarlar'); yp.wait_for_timeout(400)
+        PW = 'gizli-parola-42'
+        yp.click('#btn-export'); yp.wait_for_selector('#pass-dialog[open]')
+        n0 = len(heard())
+        yp.fill('#pd-pass', 'kisa'); yp.click('#pd-ok')
+        check(f'yedek: kısa parola reddedilir ve söylenir ({label})', said(r'en az 8 karakter', n0) and yp.is_visible('#pd-err'))
+        yp.check('#pd-show'); yp.fill('#pd-pass', PW)
+        # Görmeden kullanımda (dokununca oku) odaklanan kutunun adı ve içeriği okunur; parola kutusunun içeriği okunmamalı
+        yp.evaluate('ilacses.settings.touchRead = true')
+        yp.focus('#pd-ok'); yp.focus('#pd-pass'); yp.wait_for_timeout(300)
+        yp.evaluate('ilacses.settings.touchRead = false')
+        announced = mode != 'ses' or any(t.startswith('Parola, parola kutusu') for t in heard())
+        check(f'yedek: parola hiçbir koşulda sesli okunmaz, kutunun adı okunur ({label})', not any(PW in t for t in heard()) and announced)
+        with yp.expect_download() as dl:
+            yp.click('#pd-ok')
+        path_dl = dl.value.path()
+        body = Path(path_dl).read_text(encoding='utf-8')
+        check(f'yedek: dosya şifreli, içinde ilaç adı yok ({label})', '"bicim": "ilacses-yedek"' in body.replace('":"', '": "') and 'CROMTOL' not in body and 'Tansiyon' not in body)
+        check(f'yedek: indirildiği söylenir ({label})', said(r'Parolalı yedek indirildi', n0))
+        yp.evaluate('ilacses.cabinet.clear()')
+        n1 = len(heard())
+        yp.set_input_files('#file-backup', path_dl); yp.wait_for_selector('#pass-dialog[open]')
+        yp.fill('#pd-pass', 'yanlis-parola'); yp.click('#pd-ok')
+        check(f'yedek: yanlış parolada açık hata, veri değişmez ({label})', said(r'Parola yanlış', n1) and yp.evaluate("ilacses.cabinet.isEmpty"))
+        n2 = len(heard())
+        yp.set_input_files('#file-backup', path_dl); yp.wait_for_selector('#pass-dialog[open]')
+        yp.fill('#pd-pass', PW); yp.click('#pd-ok')
+        check(f'yedek: doğru parolayla geri yüklenir ({label})', said(r'Yedek geri yüklendi', n2) and yp.evaluate("ilacses.cabinet.get('08699536011097')?.nickname") == 'Tansiyon ilacım')
+        yctx.close()
+    yb.close()
+
     # Çevrimdışı ve güncelleme: sitenin kopyası ayrı bir sunucudan açılır, sonra sw.js değiştirilir.
     # Yeni sürüm beklemeli, kullanıcıya iki kipte de söylenmeli, "Şimdi güncelle" ile etkinleşmeli.
     import shutil, subprocess, socket
@@ -693,7 +806,7 @@ with sync_playwright() as p:
               sessionStorage.setItem('ilacses.ipucu', '1'); }} catch (e) {{}}""")
             sp = sctx.new_page()
             sp.goto('http://localhost:8766/index.html')
-            sp.wait_for_function('navigator.serviceWorker.controller !== null', timeout=30000)
+            wait_js(sp, 'navigator.serviceWorker.controller !== null', timeout=30000)
             label = 'sesli kip' if mode == 'ses' else 'ekran okuyucu kipi'
             old_cache = sp.evaluate('caches.keys()')
             check(f'ilk kurulumda güncelleme haberi yok ({label})', not sp.is_visible('#update-bar'))
@@ -715,7 +828,7 @@ with sync_playwright() as p:
             check(f'yeni sürüm onay gelene kadar bekler ({label})', sp.evaluate('navigator.serviceWorker.getRegistration().then(r => !!r.waiting)'))
             with sp.expect_navigation(timeout=15000):
                 sp.click('#btn-update')
-            sp.wait_for_function('navigator.serviceWorker.controller !== null', timeout=15000)
+            wait_js(sp, 'navigator.serviceWorker.controller !== null', timeout=15000)
             keys = sp.evaluate('caches.keys()')
             check(f'"Şimdi güncelle" yeni sürümü etkinleştirir, eski önbellek silinir ({label})', keys == [new_name], f'{old_cache} -> {keys}')
             sctx.close()

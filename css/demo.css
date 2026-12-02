@@ -1,0 +1,8 @@
+    .sheet { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 24px; }
+    .box { background: #fff; color: #111; border: 2px solid var(--line); border-radius: var(--r-lg); padding: 20px; display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; }
+    .box canvas { width: 120px; height: 120px; image-rendering: pixelated; }
+    .box h2 { font-size: 20px; margin: 0 0 4px; }
+    .box p { margin: 0; font-size: 15px; color: #444; }
+    .tag { display: inline-block; font-size: 13px; font-weight: 500; padding: 2px 8px; border-radius: 6px; margin-top: 8px; }
+    .tag.is-danger { background: var(--danger-bg); color: var(--danger); } .tag.is-warning { background: var(--warn-bg); color: var(--warn); } .tag.is-ok { background: var(--ok-bg); color: var(--ok); }
+    @media print { .no-print { display: none !important; } body { background: #fff; } .box { break-inside: avoid; } }

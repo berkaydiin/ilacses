@@ -168,3 +168,42 @@ iniyor. Dolaptaki eski kayıtlara ATC kodu listeden ekleniyor.
 yeniden üretiyor. Ama eczacının işaretlediği "uyarı uygun mu?" sütunu her üretimde boşalıyor. Onay
 alındıktan sonra o liste ayrı bir dosyaya (ör. data/atc-onay.json) taşınmalı. Bunu yapmadım, çünkü henüz
 bir onay yok.
+
+## 6. Güvenlik
+
+**6.1 Şifrelenenler: dolap, doz kayıtları ve okutma geçmişi. Ayarlar şifrelenmedi (gözden geçir).**
+Ayarlar, kasa açılmadan önce lazım (hangi kipte konuşulacağı). "Görmeden kullanım" seçimi düz metinde
+kalıyor. Gerekçe ve risk docs/tehdit-modeli.md'de (T1, T2).
+
+**6.2 Şifrelemenin sınırı açıkça yazıldı.** Anahtar dışarı aktarılamıyor ama aynı tarayıcı profilinde
+duruyor. Telefonu açık ele geçiren biri ya da profili bütünüyle kopyalayan kararlı biri veriyi
+görebilir. Uygulama içi PIN eklemedim; her açılışta parola yazmak görme engelli kullanıcı için ağır bir
+yük. WebAuthn (parmak izi) ile isteğe bağlı kilit bir sonraki adım olabilir.
+
+**6.3 Kayıpsız taşıma sırası:** şifreli yaz → geri oku → çöz → birebir karşılaştır → ancak o zaman düz
+metni sil. Herhangi bir adım başarısız olursa düz metin yerinde kalıyor ve uygulama o açılışta düz metinle
+çalışıyor. Çözülemeyen şifreli kayıt silinmiyor, `bozuk:` önekiyle kenara alınıyor. Bunu geri getiren bir
+arayüz yok.
+
+**6.4 Yazmalar eşzamansız.** Dolap bellekte tutuluyor, her değişiklik sırayla şifrelenip yazılıyor
+(milisaniyeler). "Aldım"a basıp sekmeyi o milisaniyeler içinde kapatmak, son değişikliği kaybettirebilir.
+Önceki sürümde localStorage'a anında yazılıyordu. Risk küçük ama sıfır değil.
+
+**6.5 Yedek artık parolasız üretilmiyor.** Parola en az 8 karakter, PBKDF2-SHA-256 ile 600.000 tekrar
+(OWASP 2023 önerisi). Eski cihazda anahtar türetme bir iki saniye sürebilir. Parola unutulursa yedek
+açılamıyor; bu, parola penceresinde söyleniyor. Eski parolasız yedekler hâlâ geri yüklenebiliyor.
+
+**6.6 CSP `<meta>` etiketiyle verildi.** GitHub Pages HTTP başlığı ayarlamaya izin vermiyor. Bu yüzden
+`frame-ancestors` (tıklama tuzağı) ve ihlal raporlama yok. Bunun için satır içi bütün betik ve stiller
+dosyalara taşındı: demo sayfası, 404 sayfası, SVG tanımları. `wasm-unsafe-eval` gerekli, çünkü zxing ve
+Tesseract WebAssembly.
+
+**6.7 Testlerde CSP'yi yalnızca axe için aşıyorum.** axe-core sayfaya satır içi betikle ekleniyor ve sıkı
+CSP bunu doğru olarak engelliyor. Ana uçtan uca oturum ve erişilebilirlik denetimi `bypass_csp` ile
+çalışıyor. CSP ayrı bir oturumda, aşılmadan sınanıyor: tarama, OCR, ayarlar ve bütün sayfalar, sıfır ihlal.
+Playwright'ın `wait_for_function`'ı sayfada `eval` kullandığı için yerine CSP'ye takılmayan bir yoklama
+yardımcısı (`wait_js`) yazdım. Sonuç olarak OCR, ATC, kalite ve güncelleme testleri de CSP altında çalışıyor.
+
+**6.8 Parola kutusunun içeriği hiçbir kipte sesli okunmuyor.** Görmeden kullanım kipi, odaklanan yazı
+kutusunun içeriğini okuyordu. "Parolayı göster" açılınca kutu "text" olduğu için parola sesli
+okunacaktı. Kutu `data-secret` ile işaretlendi; yalnızca adı ("Parola, parola kutusu") okunuyor.

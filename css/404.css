@@ -1,0 +1,5 @@
+    .nf { min-height: 100svh; display: grid; align-items: center; padding: 64px 0; }
+    .nf__in { display: grid; gap: 24px; justify-items: start; }
+    .nf svg { color: var(--accent); }
+    .nf h1 { font-size: 56px; }
+    @media (max-width: 600px) { .nf h1 { font-size: 36px; } }

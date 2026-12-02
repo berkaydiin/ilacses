@@ -98,6 +98,7 @@ page = f'''<!doctype html>
 <html lang="tr">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Erişilebilirlik uygunluk raporu · İlaçSes</title>
   <meta name="description" content="İlaçSes'in WCAG 2.1 AA ölçütlerine göre ölçüt ölçüt uygunluk durumu ve nasıl doğrulandığı.">

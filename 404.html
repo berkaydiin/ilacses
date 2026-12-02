@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sayfa bulunamadı · İlaçSes</title>
   <meta name="robots" content="noindex">
@@ -9,13 +10,7 @@
   <!-- Alt klasörde açılsa da çalışsın diye adresler sitenin köküne göre yazıldı -->
   <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/site.css">
-  <style>
-    .nf { min-height: 100svh; display: grid; align-items: center; padding: 64px 0; }
-    .nf__in { display: grid; gap: 24px; justify-items: start; }
-    .nf svg { color: var(--accent); }
-    .nf h1 { font-size: 56px; }
-    @media (max-width: 600px) { .nf h1 { font-size: 36px; } }
-  </style>
+  <link rel="stylesheet" href="/css/404.css">
 </head>
 <body>
   <main class="nf">

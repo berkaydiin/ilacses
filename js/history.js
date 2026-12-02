@@ -2,8 +2,12 @@
 const KEY = 'ilacses.gecmis.v1';
 const MAX = 30;
 
-function read() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
-function write(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX))); } catch { /* yok */ } }
+// Uygulama açılışta şifreli kasayı verir (js/kasa.js); verilmezse düz localStorage
+let store = null;
+export function setHistoryStorage(s) { store = s; }
+const st = () => store || globalThis.localStorage;
+function read() { try { return JSON.parse(st().getItem(KEY)) || []; } catch { return []; } }
+function write(list) { try { st().setItem(KEY, JSON.stringify(list.slice(0, MAX))); } catch { /* yok */ } }
 
 export function addScan({ raw, gtin, title, level, expiry }) {
   const list = read().filter((x) => !(x.raw === raw && Date.now() - x.ts < 60000));   // aynı kutu art arda yazılmaz

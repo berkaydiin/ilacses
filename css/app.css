@@ -282,3 +282,6 @@ input[type="number"] { font: 400 20px var(--font); color: var(--ink); background
 /* Geliştirici kipi ölçümleri (?gelistirici=1) */
 .dev-stats { position: absolute; top: 8px; left: 8px; right: 8px; margin: 0; padding: 6px 8px; border-radius: 6px;
   background: rgba(0, 0, 0, .72); color: #fff; font: 12px/1.4 ui-monospace, monospace; z-index: 3; }
+
+/* Simge tanımları (görünmez); stil özniteliği yerine sınıf: sıkı CSP satır içi stile izin vermiyor */
+.svg-defs { position: absolute; }

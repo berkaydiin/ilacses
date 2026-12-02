@@ -155,7 +155,7 @@ with sync_playwright() as p:
     for theme in ('light', 'contrast'):
         for (w, hgt, label) in ((390, 844, 'telefon'), (320, 640, '320px'), (844, 390, 'yatay')):
             cfg = f'{theme}/{label}'
-            ctx = b.new_context(viewport={'width': w, 'height': hgt}, locale='tr-TR', permissions=['camera'])
+            ctx = b.new_context(bypass_csp=True, viewport={'width': w, 'height': hgt}, locale='tr-TR', permissions=['camera'])
             ctx.add_init_script(FAKE)
             ctx.add_init_script("try { localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: %s, onboardVersion: %s, theme: '%s' })) } catch (e) {}" % ('false' if label == 'telefon' else 'true', '0' if label == 'telefon' else '2', theme))
             page = ctx.new_page()
@@ -198,7 +198,7 @@ with sync_playwright() as p:
             ctx.close()
     # Tanıtım siteleri (tek tema)
     for (w, hgt, label) in ((1440, 900, 'masaüstü'), (390, 844, 'telefon'), (320, 640, '320px')):
-        ctx = b.new_context(viewport={'width': w, 'height': hgt}, locale='tr-TR')
+        ctx = b.new_context(bypass_csp=True, viewport={'width': w, 'height': hgt}, locale='tr-TR')
         page = ctx.new_page()
         for url, name in (('tanitim.html', 'tanıtım (TR)'), ('en.html', 'tanıtım (EN)'), ('demo.html', 'demo karekodları'), ('erisilebilirlik.html', 'erişilebilirlik raporu')):
             if not (ROOT / url).exists(): continue

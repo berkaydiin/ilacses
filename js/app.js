@@ -4,7 +4,9 @@ import { Sound } from './sound.js';
 import { Scanner } from './scanner.js';
 import { Cabinet, evaluateScan, boxKey, planSpeech, adherenceText } from './cabinet.js';
 import { shareOrDownloadIcs, googleCalendarLinks, resultShareText, shareText } from './reminders.js';
-import { addScan, listScans, clearScans } from './history.js';
+import { addScan, listScans, clearScans, setHistoryStorage } from './history.js';
+import { openVault } from './kasa.js';
+import { encryptBackup, decryptBackup, isEncryptedBackup, MIN_PASSWORD } from './yedek.js';
 import { parseGs1, toGtin14, isValidGtin } from './gs1.js';
 import * as db from './db.js';
 import { parseExpiryText, decideOcr } from './skt.js';
@@ -32,7 +34,10 @@ function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringif
 
 const speaker = new Speaker({ liveAssertive: $('#live-assertive'), livePolite: $('#live-polite'), status: $('#status') });
 const sound = new Sound();
-const cabinet = new Cabinet();
+// Dolap ve geçmiş şifreli kasada (AES-GCM, dışarı aktarılamayan anahtar). Eski düz kayıtlar kayıpsız taşınır.
+const vault = await openVault();
+setHistoryStorage(vault.storage);
+const cabinet = new Cabinet(vault.storage);
 const scanner = new Scanner({
   video: $('#video'), overlay: $('#overlay'), speaker, sound, settings,
   onResult: (p) => {
@@ -108,7 +113,7 @@ const TITLES = { home: 'İlaçSes: ilaç kutusunu sesli okuyan uygulama', scan: 
 function show(view, arg) {
   if (view !== 'result') stopListening();
   // Ekran değişince bir önceki ekranın penceresi açık kalmasın
-  if (view !== currentView) document.querySelectorAll('#remind-dialog[open], #report-dialog[open]').forEach((d) => d.close?.());
+  if (view !== currentView) document.querySelectorAll('#remind-dialog[open], #report-dialog[open], #pass-dialog[open]').forEach((d) => d.close?.());
   currentView = view;
   if (waitingWorker && view !== 'scan') setTimeout(offerUpdate, 1500);   // taramada ertelenen güncelleme haberi
   document.title = view === 'home' ? TITLES.home : `${TITLES[view]} · İlaçSes`;
@@ -213,10 +218,12 @@ document.addEventListener('change', (e) => {
 });
 // Yazı kutusuna gelince adını söyle
 document.addEventListener('focusin', (e) => {
-  if (!settings.touchRead || settings.mode !== 'ses' || !e.target.matches('input[type=text], input[type=search], input[type=time], input[type=range], select, textarea')) return;
+  if (!settings.touchRead || settings.mode !== 'ses' || !e.target.matches('input[type=text], input[type=search], input[type=time], input[type=range], input[type=password], select, textarea')) return;
   const el = e.target;
   const label = (el.labels?.[0]?.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ');
-  if (label) speaker.say(`${label}, ${el.tagName === 'SELECT' ? 'seçim listesi' : el.type === 'range' ? 'kaydırıcı' : 'yazı kutusu'}.${el.value && el.type !== 'range' ? ` İçinde yazan: ${el.value}.` : ''}`, 'high');
+  // Parola kutusunun içeriği hiçbir zaman yüksek sesle okunmaz ("Parolayı göster" açık olsa da)
+  const secret = el.type === 'password' || el.dataset.secret != null;
+  if (label) speaker.say(`${label}, ${el.tagName === 'SELECT' ? 'seçim listesi' : el.type === 'range' ? 'kaydırıcı' : secret ? 'parola kutusu' : 'yazı kutusu'}.${el.value && el.type !== 'range' && !secret ? ` İçinde yazan: ${el.value}.` : ''}`, 'high');
 });
 
 $('#btn-screen-say').addEventListener('click', () => { unlock(); speaker.say(screenSummary(currentView, true), 'high', { tag: 'ekran' }); });
@@ -1008,21 +1015,65 @@ $('#btn-restore-db').addEventListener('click', async () => {
   speaker.say(st.textContent, 'high');
   renderSettings();
 });
-$('#btn-export').addEventListener('click', () => {
-  const blob = new Blob([cabinet.exportJson()], { type: 'application/json' });
+// ---------- parolalı yedek ----------
+// Parola penceresi: kip 'indir' (yeni parola) ya da 'ac' (yedeğin parolası). Sonuç her iki kipte de söylenir.
+function askPassword(kind) {
+  const d = $('#pass-dialog'), pass = $('#pd-pass'), err = $('#pd-err');
+  $('#pd-h').textContent = kind === 'indir' ? 'Yedeğe parola koy' : 'Yedeğin parolası';
+  $('#pd-desc').textContent = kind === 'indir'
+    ? `En az ${MIN_PASSWORD} karakterlik bir parola yaz. Yedeği açmak için bu parola gerekecek; unutursan yedek açılamaz.`
+    : 'Bu yedek parolayla şifrelenmiş. Yedeği alırken yazdığın parolayı yaz.';
+  $('#pd-ok').textContent = kind === 'indir' ? 'Yedeği indir' : 'Yedeği aç';
+  pass.value = ''; pass.type = 'password'; $('#pd-show').checked = false;
+  pass.autocomplete = kind === 'indir' ? 'new-password' : 'current-password';
+  err.hidden = true; pass.removeAttribute('aria-invalid');
+  return new Promise((resolve) => {
+    const done = (v) => { $('#pass-form').onsubmit = null; $('#pd-cancel').onclick = null; d.onclose = null; if (d.open) d.close(); resolve(v); };
+    $('#pass-form').onsubmit = (e) => {
+      e.preventDefault();
+      if (kind === 'indir' && pass.value.length < MIN_PASSWORD) {
+        err.textContent = `Parola en az ${MIN_PASSWORD} karakter olmalı.`; err.hidden = false;
+        pass.setAttribute('aria-invalid', 'true'); speaker.say(err.textContent, 'high'); pass.focus(); return;
+      }
+      done(pass.value);
+    };
+    $('#pd-cancel').onclick = () => done(null);
+    d.onclose = () => done(null);
+    d.showModal(); pass.focus();
+    speaker.say($('#pd-desc').textContent, 'normal');
+  });
+}
+$('#pd-show').addEventListener('change', (e) => { $('#pd-pass').type = e.target.checked ? 'text' : 'password'; });
+
+$('#btn-export').addEventListener('click', async () => {
+  const pw = await askPassword('indir');
+  if (pw == null) return;
+  speaker.say('Yedek şifreleniyor.', 'high');
+  const text = await encryptBackup(cabinet.exportJson(), pw);
+  const blob = new Blob([text], { type: 'application/json' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `ilacses-yedek-${new Date().toISOString().slice(0, 10)}.json` });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  speaker.say('Parolalı yedek indirildi. Parolanı unutma.', 'high'); toast('Parolalı yedek indirildi');
 });
 $('#file-backup').addEventListener('change', async (e) => {
   const f = e.target.files?.[0]; e.target.value = '';
   if (!f) return;
-  try { cabinet.importJson(await f.text()); speaker.say('Yedek geri yüklendi.', 'high'); toast('Yedek geri yüklendi'); }
-  catch (err) { speaker.say(err.message, 'high'); toast(err.message); }
+  try {
+    let text = await f.text();
+    if (isEncryptedBackup(text)) {
+      const pw = await askPassword('ac');
+      if (pw == null) return;
+      text = await decryptBackup(text, pw);
+    }
+    cabinet.importJson(text);                 // eski, parolasız yedekler de açılır
+    await vault.flush();
+    speaker.say('Yedek geri yüklendi.', 'high'); toast('Yedek geri yüklendi');
+  } catch (err) { speaker.say(err.message, 'high'); toast(err.message); }
 });
 $('#btn-reset').addEventListener('click', async () => {
   if (!confirm('Dolap, doz kayıtları, ilaç listesi ve ayarlar silinsin mi? Bu geri alınamaz.')) return;
-  cabinet.clear(); clearScans(); await db.clearProducts(); db.setBundleEnabled(true);
+  cabinet.clear(); clearScans(); await vault.flush(); await db.clearProducts(); db.setBundleEnabled(true);
   try { localStorage.removeItem(SETTINGS_KEY); sessionStorage.clear(); } catch { /* yok */ }
   location.hash = '#/'; location.reload();
 });
@@ -1131,7 +1182,7 @@ for (const sel of SAY_BTNS) {
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && talkingBtn) { speaker.onend = null; speaker.stop(); } });
 
 // Test ve otomasyon için küçük bir kapı
-globalThis.ilacses = { scanner, cabinet, speaker, sound, db, showResult, settings, VERSION, listenCommands, get view() { return currentView; } };
+globalThis.ilacses = { scanner, cabinet, speaker, sound, db, showResult, settings, VERSION, listenCommands, vault, listScans, get view() { return currentView; } };
 
 route();
 firstRun();
