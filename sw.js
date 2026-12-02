@@ -1,6 +1,7 @@
 // Çevrimdışı çalışma: uygulama dosyaları ilk açılışta önbelleğe alınır.
-// Dosyalar değişince CACHE adındaki sürümü artır.
-const CACHE = 'ilacses-v1.8.0';
+// CACHE adını elle yazma: tools/sw_surum.py uygulama sürümünü ve dosyaların özetini yazar (testler kontrol eder).
+// Yeni sürüm kurulunca bekler; uygulama kullanıcıya "yeni sürüm hazır" der, kullanıcı onaylayınca etkinleşir.
+const CACHE = 'ilacses-v1.9.0-3e3d8069';
 const CORE = [
   './', 'index.html', 'demo.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/cabinet.js', 'js/db.js', 'js/decoder-worker.js', 'js/gs1.js', 'js/guidance.js',
@@ -15,7 +16,13 @@ const CORE = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // İlk kurulumda bekleyecek eski sürüm yok; tarayıcı hemen etkinleştirir. Güncellemede yeni sürüm bekler.
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)));
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data?.type === 'SKIP_WAITING') self.skipWaiting();
+  if (e.data?.type === 'VERSION') e.source?.postMessage({ type: 'VERSION', cache: CACHE });
 });
 
 self.addEventListener('activate', (e) => {

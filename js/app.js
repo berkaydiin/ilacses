@@ -9,7 +9,7 @@ import { parseGs1, toGtin14, isValidGtin } from './gs1.js';
 import * as db from './db.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.8.0';
+export const VERSION = '1.9.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false };
@@ -83,6 +83,7 @@ function toast(text, ms = 3500) {
 // ---------- yönlendirme (hash) ----------
 const VIEWS = { '': 'home', tara: 'scan', sonuc: 'result', dolap: 'cabinet', duzenle: 'edit', ayarlar: 'settings', yardim: 'help', ara: 'search', gecmis: 'history' };
 let currentView = null;
+let waitingWorker = null, updateAnnounced = false;   // bekleyen yeni sürüm (servis çalışanı bölümü)
 let idleStopTimer = null;
 
 function route() {
@@ -102,6 +103,7 @@ function show(view, arg) {
   // Ekran değişince bir önceki ekranın penceresi açık kalmasın
   if (view !== currentView) document.querySelectorAll('#remind-dialog[open], #report-dialog[open]').forEach((d) => d.close?.());
   currentView = view;
+  if (waitingWorker && view !== 'scan') setTimeout(offerUpdate, 1500);   // taramada ertelenen güncelleme haberi
   document.title = view === 'home' ? TITLES.home : `${TITLES[view]} · İlaçSes`;
   document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach((a) => {
@@ -1016,16 +1018,38 @@ function firstRun() {
 }
 
 // ---------- servis çalışanı (çevrimdışı) ----------
-if ('serviceWorker' in navigator && isSecureContext) {
-  // Sayfa açıkken yeni sürüm gelirse (ilk kurulum değil) haber ver; tarama sırasında yenileme yapılmaz
-  const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController) return;
-    $('#update-bar').hidden = false;
-  });
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+// Yeni sürüm indirilince bekler. Kullanıcıya hem ekranda hem sesle (ya da ekran okuyucuyla) haber verilir;
+// "Şimdi güncelle"ye basınca yeni sürüm etkinleşir ve sayfa yenilenir. Tarama sırasında haber verilmez.
+function offerUpdate() {
+  if (!waitingWorker || currentView === 'scan') return;
+  $('#update-bar').hidden = false;
+  if (!updateAnnounced) {
+    updateAnnounced = true;
+    speaker.say('Uygulamanın yeni sürümü hazır. Güncellemek için ekranın altındaki "Şimdi güncelle" düğmesine bas.', 'normal');
+  }
 }
-$('#btn-update').addEventListener('click', () => location.reload());
+if ('serviceWorker' in navigator && isSecureContext) {
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading || !waitingWorker) return;      // ilk kurulumda yenileme yok
+    reloading = true; location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    const consider = (w) => { if (w && navigator.serviceWorker.controller) { waitingWorker = w; offerUpdate(); } };
+    consider(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w?.addEventListener('statechange', () => { if (w.state === 'installed') consider(w); });
+    });
+    // Uygulama uzun süre açık kalırsa (dolap ekranı) saatte bir ve sekmeye dönünce yeni sürüm var mı bak
+    setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+}
+$('#btn-update').addEventListener('click', () => {
+  if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+  else location.reload();
+});
 
 const bundleReady = db.ensureBundled((done, total) => {
   const hint = $('#db-hint');

@@ -60,3 +60,46 @@ ortamda kurulamadı (pip ve ağ izinleri). İş atlanmadı ama bu madde yapılam
 
 **2.5 Geliştirici kipi oturumluk.** `?gelistirici=1` bir kez açılınca o sekme kapanana kadar sürüyor
 (sessionStorage). Kalıcı bir ayar eklemedim; sıradan kullanıcı yanlışlıkla açmasın.
+
+## 3. Çevrimdışı çalışma ve TİTCK listesi
+
+**3.1 Yeni sürüm artık kendiliğinden devreye girmiyor.** Önceden yeni service worker kurulur kurulmaz
+etkinleşiyordu (`skipWaiting`). Şimdi bekliyor. Uygulama kullanıcıya hem ekranda hem sesle ya da ekran
+okuyucuyla "yeni sürüm hazır" diyor. Kullanıcı "Şimdi güncelle"ye basınca etkinleşip sayfa yenileniyor.
+Gerekçe: Bir görme engelli kullanıcının ekranı, örneğin dolabını dinlerken habersizce yenilenmemeli.
+Tarama sırasında haber verilmiyor; tarama bitince veriliyor.
+
+**3.2 Önbellek sürümü elle yazılmıyor.** `tools/sw_surum.py`, önbelleğe alınan her dosyanın SHA-256
+özetinden ve uygulama sürümünden bir önbellek adı üretiyor. Birim testi, damga eskiyse kalıyor. Böylece bir
+dosya değişip sürüm artırılmazsa, kullanıcılarda eski dosyanın kalması mümkün olmuyor. Uygulama sürümü
+1.9.0 yapıldı.
+
+**3.3 Güncelleme bildirimindeki şerit artık `role="alert"` değil.** Haber her iki kipte de konuşma
+sınıfından (`speaker.say`) gidiyor. Ekran okuyucu kipinde bu zaten bir aria-live bölgesi. Şerit ayrıca
+alert olsaydı ekran okuyucu aynı cümleyi iki kez okurdu.
+
+**3.4 İş akışı haftada bir, pazartesi 09:17'de çalışıyor (gözden geçir).** TİTCK listeyi haftalık
+yayımlıyor. Sayfada son liste 27.11.2026 tarihli, bir önceki 20.11.2026; ikisi de cuma.
+
+**3.5 Doğrulama kuralları (gözden geçir):**
+- en az 15.000 ilaç;
+- önceki sürüme göre sayı en fazla %10 değişebilir;
+- geçersiz barkodlu satır en fazla %5;
+- etkin maddesi dolu ürün oranı en az %90;
+- adı boş ürün olmamalı;
+- liste önceki sürümden eski olmamalı;
+- 1969-1994 arası ruhsatlı, askıda olmayan 9 kontrol ürününden en az 7'si listede olmalı.
+
+Eşikler sezgisel. Gerçek bir haftalık değişimin %10'u aşması (toplu ruhsat iptali gibi) yanlış alarm
+verir. O durumda issue açılır, yayın durur ve sen bakıp elle onaylarsın.
+
+**3.6 İş akışını GitHub'da çalıştırmadım.** Yerel testler var: indirme bağlantısını seçme, doğrulama, yazma,
+sürümleme, hata durumunda hiçbir dosyaya dokunmama, iş akışı dosyasının yapısı. Ama GitHub'ın sunucularının
+titck.gov.tr'ye erişip erişemediğini bilmiyoruz. TİTCK yurt dışı IP'leri ya da otomatik istekleri
+engelliyorsa iş akışı her hafta issue açar. İlk denemeyi Actions sekmesinden "kuru" seçeneğiyle elle
+çalıştırman gerekiyor. actionlint ile denetlemeyi denedim; GitHub'dan çalıştırılabilir dosya indirmek izin
+sisteminde reddedildi. Yerine YAML yapısını Python'la denetleyen bir test yazdım.
+
+**3.7 Listeyi kim yayımlıyor?** Doğrulama geçerse iş akışı `github-actions[bot]` adıyla main dalına
+commit atıyor. Pages, sitenin main dalından yayımlandığı için yeni liste kendiliğinden yayına çıkmalı.
+Bunu da gerçekte denemedim.

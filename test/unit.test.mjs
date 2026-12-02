@@ -446,3 +446,89 @@ test('performans: varsayılanlar ölçümden sonra değişmedi, ölçüm raporu 
   assert.equal(r.decodeFps, 4);
   assert.equal(r.decodeP50, 22);
 });
+
+// ---------- TİTCK listesi güncelleme ve service worker sürümü ----------
+import os from 'node:os';
+import crypto from 'node:crypto';
+import path from 'node:path';
+const _py = (args, opts = {}) => {
+  try { return { code: 0, out: _exec('python3', args, { encoding: 'utf8', ...opts }) }; }
+  catch (e) { return { code: e.status, out: (e.stdout || '') + (e.stderr || '') }; }
+};
+const FIXTURE = 'test/fixtures/titck_gercek_bicim_27.11.2026.xlsx';
+
+test('TİTCK sayfasından en yeni liste bağlantısı seçilir', () => {
+  const html = '<a href="https://titck.gov.tr/storage/Archive/2026/dynamicModulesAttachment/RuhsatlBeeriTbbirnlerListesi20.11.2026_a.xlsx">XLSX</a>'
+    + '<a href="https://titck.gov.tr/storage/Archive/2026/dynamicModulesAttachment/RuhsatlBeeriTbbirnlerListesi27.11.2026_b.xlsx">XLSX</a>'
+    + '<a href="https://titck.gov.tr/storage/Archive/2025/dynamicModulesAttachment/RuhsatlBeeriTbbirnlerListesi31.12.2025_c.xlsx">XLSX</a>'
+    + '<a href="/storage/x/Fiyat_Listesi_01.12.2026.pdf">PDF</a>';
+  const r = _py(['-c', 'import sys; sys.path.insert(0,"tools"); from titck_guncelle import find_latest_url; print(find_latest_url(sys.argv[1]))', html]);
+  assert.match(r.out.trim(), /27\.11\.2026_b\.xlsx$/);
+});
+
+test('TİTCK listesi: doğrulama geçerse yazılır ve sürümlenir, aynı sürüm yeniden yazılmaz', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'titck-'));
+  const r = _py(['tools/titck_guncelle.py', '--kaynak', FIXTURE, '--cikti', dir, '--en-az', '50']);
+  assert.equal(r.code, 0, r.out);
+  const meta = JSON.parse(fs.readFileSync(path.join(dir, 'ilaclar-surum.json')));
+  const body = fs.readFileSync(path.join(dir, 'ilaclar.json'));
+  assert.equal(meta.version, '2026-11-27');
+  assert.equal(meta.count, 60);
+  assert.equal(meta.sha256, crypto.createHash('sha256').update(body).digest('hex'), 'özet dosyanın kendisiyle tutuyor');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'liste-gecmisi.json'))).length, 1);
+  const again = _py(['tools/titck_guncelle.py', '--kaynak', FIXTURE, '--cikti', dir, '--en-az', '50']);
+  assert.equal(again.code, 0); assert.match(again.out, /Değişiklik yok/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'liste-gecmisi.json'))).length, 1);
+});
+
+test('TİTCK listesi: doğrulama geçmezse hiçbir dosya değişmez, rapor yazılır', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'titck-'));
+  const before = JSON.stringify({ version: '2026-11-20', count: 1000, sha256: 'x' });
+  const cases = [
+    [{ version: '2026-11-20', count: 1000 }, /önceki sürüme göre çok değişti/],      // 1000 -> 60
+    [{ version: '2027-01-01', count: 60 }, /önceki sürümden eski/],
+  ];
+  for (const [prev, re] of cases) {
+    fs.writeFileSync(path.join(dir, 'ilaclar-surum.json'), JSON.stringify(prev));
+    const rapor = path.join(dir, 'rapor.md');
+    const r = _py(['tools/titck_guncelle.py', '--kaynak', FIXTURE, '--cikti', dir, '--en-az', '50', '--rapor', rapor]);
+    assert.equal(r.code, 2, r.out);
+    assert.match(fs.readFileSync(rapor, 'utf8'), re);
+    assert.ok(!fs.existsSync(path.join(dir, 'ilaclar.json')), 'liste yazılmadı');
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'ilaclar-surum.json'))), prev, 'sürüm dosyası değişmedi');
+  }
+  // Çok az ilaç (eşik varsayılan 15000) ve okunamayan dosya
+  fs.rmSync(path.join(dir, 'ilaclar-surum.json'));
+  assert.equal(_py(['tools/titck_guncelle.py', '--kaynak', FIXTURE, '--cikti', dir]).code, 2);
+  const bad = path.join(dir, 'bozuk.xlsx'); fs.writeFileSync(bad, 'bu bir excel değil');
+  const r = _py(['tools/titck_guncelle.py', '--kaynak', bad, '--cikti', dir]);
+  assert.equal(r.code, 2); assert.match(r.out, /güncellenemedi/);
+  assert.ok(!fs.existsSync(path.join(dir, 'ilaclar.json')));
+  void before;
+});
+
+test('service worker sürümü önbellekteki dosyalarla güncel (damga eskiyse test kalır)', () => {
+  const r = _py(['tools/sw_surum.py', '--kontrol']);
+  assert.equal(r.code, 0, r.out);
+  const sw = fs.readFileSync('sw.js', 'utf8');
+  const v = fs.readFileSync('js/app.js', 'utf8').match(/export const VERSION = '([^']+)'/)[1];
+  assert.match(sw, new RegExp(`const CACHE = 'ilacses-v${v.replace(/\./g, '\\.')}-[0-9a-f]{8}'`));
+  assert.ok(!/skipWaiting\(\)\)/.test(sw.split("addEventListener('install'")[1].split('});')[0]), 'kurulumda kendiliğinden etkinleşmez');
+});
+
+test('iş akışı dosyası: doğrulama geçmezse yayımlamaz, issue açar', () => {
+  const r = _py(['-c', `
+import yaml, json
+w = yaml.safe_load(open('.github/workflows/titck-liste.yml'))
+on = w.get('on') or w.get(True)
+steps = w['jobs']['guncelle']['steps']
+by = {s.get('name'): s for s in steps}
+print(json.dumps({'cron': on['schedule'][0]['cron'], 'perm': w['permissions'],
+  'pub_if': by['Yayımla']['if'], 'issue_if': by['Hata bildir (issue)']['if'], 'coe': by['İndir, doğrula ve sürümle'].get('continue-on-error')}))`]);
+  assert.equal(r.code, 0, r.out);
+  const w = JSON.parse(r.out);
+  assert.match(w.pub_if, /outcome == 'success'/); assert.match(w.pub_if, /guncellendi/);
+  assert.match(w.issue_if, /outcome == 'failure'/);
+  assert.equal(w.coe, true);
+  assert.deepEqual(w.perm, { contents: 'write', issues: 'write' });
+});

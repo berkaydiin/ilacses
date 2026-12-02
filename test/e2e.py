@@ -403,9 +403,11 @@ with sync_playwright() as p:
     check('boşta kalan kamera kendiliğinden kapanır', stopped and not page.evaluate('ilacses.scanner.running') and page.evaluate('ilacses.view') == 'home')
     page.reload(); page.wait_for_selector('#btn-scan')
 
-    # Güncelleme şeridi (yeni servis çalışanı devreye girince)
-    page.evaluate("navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))")
-    check('yeni sürüm şeridi görünür', page.is_visible('#update-bar'))
+    # Kullanıcı onaylamadan denetleyici değişirse (başka sekme güncelledi) sayfa kendiliğinden yenilenmez;
+    # yeni sürüm akışının tamamı aşağıda ayrı sunucuyla sınanıyor
+    page.evaluate("window.__notReloaded = true; navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))")
+    page.wait_for_timeout(500)
+    check('onaysız sürüm değişiminde sayfa yenilenmez', page.evaluate('window.__notReloaded === true') and not page.is_visible('#update-bar'))
     page.reload(); page.wait_for_selector('#btn-scan')
 
     # Ana sayfada zamanı gelen doza "Aldım"
@@ -596,5 +598,54 @@ with sync_playwright() as p:
     check('geliştirici kipinde ölçümler ekranda', 'kare/sn' in txt and rep['analysisFps'] and rep['analysisFps'] > 0, f'{txt} | {rep}')
     dctx.close()
     qb.close()
+
+    # Çevrimdışı ve güncelleme: sitenin kopyası ayrı bir sunucudan açılır, sonra sw.js değiştirilir.
+    # Yeni sürüm beklemeli, kullanıcıya iki kipte de söylenmeli, "Şimdi güncelle" ile etkinleşmeli.
+    import shutil, subprocess, socket
+    SWDIR = Path('/tmp/ilacses-sw-test')
+    shutil.rmtree(SWDIR, ignore_errors=True)
+    shutil.copytree(ROOT, SWDIR, ignore=shutil.ignore_patterns('node_modules', '.git', 'docs', 'test', 'tools', 'kit', 'video', '*.mp4'))
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8766', '-d', str(SWDIR)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(50):
+        try: socket.create_connection(('localhost', 8766), 0.2).close(); break
+        except OSError: time.sleep(0.1)
+    sb = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True)
+    try:
+        for mode in ['ses', 'ekranokuyucu']:
+            sw_text = (ROOT / 'sw.js').read_text(encoding='utf-8')
+            (SWDIR / 'sw.js').write_text(sw_text, encoding='utf-8')
+            sctx = sb.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR')
+            sctx.add_init_script(FAKE_TTS + LIVE + f"""try {{ localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({{ onboarded: true, onboardVersion: 2, mode: '{mode}' }}));
+              sessionStorage.setItem('ilacses.ipucu', '1'); }} catch (e) {{}}""")
+            sp = sctx.new_page()
+            sp.goto('http://localhost:8766/index.html')
+            sp.wait_for_function('navigator.serviceWorker.controller !== null', timeout=30000)
+            label = 'sesli kip' if mode == 'ses' else 'ekran okuyucu kipi'
+            old_cache = sp.evaluate('caches.keys()')
+            check(f'ilk kurulumda güncelleme haberi yok ({label})', not sp.is_visible('#update-bar'))
+            # Çevrimdışı: ağ kesikken sayfa yeniden açılır
+            sctx.set_offline(True)
+            sp.reload(); sp.wait_for_selector('#btn-scan', timeout=10000)
+            check(f'internetsiz açılır ({label})', sp.is_visible('#btn-scan'))
+            sctx.set_offline(False)
+            # Yeni sürüm yayımlandı
+            new_name = f'ilacses-test-{mode}'
+            (SWDIR / 'sw.js').write_text(re.sub(r"const CACHE = '[^']+';", f"const CACHE = '{new_name}';", sw_text), encoding='utf-8')
+            sp.evaluate('navigator.serviceWorker.getRegistration().then(r => r.update())')
+            sp.wait_for_selector('#update-bar:not([hidden])', timeout=20000)
+            msg = 'Uygulamanın yeni sürümü hazır'
+            heard = (lambda: any(msg in t for t in spoken(sp))) if mode == 'ses' else (lambda: any(msg in t for t in sp.evaluate('window.__live')))
+            end = time.time() + 5
+            while time.time() < end and not heard(): time.sleep(0.2)
+            check(f'yeni sürüm haberi ekranda ve {"sesle" if mode == "ses" else "ekran okuyucuya"} ({label})', heard())
+            check(f'yeni sürüm onay gelene kadar bekler ({label})', sp.evaluate('navigator.serviceWorker.getRegistration().then(r => !!r.waiting)'))
+            with sp.expect_navigation(timeout=15000):
+                sp.click('#btn-update')
+            sp.wait_for_function('navigator.serviceWorker.controller !== null', timeout=15000)
+            keys = sp.evaluate('caches.keys()')
+            check(f'"Şimdi güncelle" yeni sürümü etkinleştirir, eski önbellek silinir ({label})', keys == [new_name], f'{old_cache} -> {keys}')
+            sctx.close()
+    finally:
+        sb.close(); srv.terminate()
 
 print(f"\n{sum(ok for _, ok, _ in results)}/{len(results)} kontrol geçti")
