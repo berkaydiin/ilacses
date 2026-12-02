@@ -33,7 +33,11 @@ Ekip: Mustafa Berk Aydın (geliştirme) ve Egemen Altun (sunum), Üsküdar Ameri
 - Kod birkaç kez bulunamazsa karekodun çoğu kutuda dar yan yüzde olduğu hatırlatılır. İki dakika hiç kod görünmezse kamera pil için kapanır.
 - Kamera izni verilmemişse telefona göre (iPhone, Android, bilgisayar) adım adım izin rehberi ve "Fotoğraftan oku" seçeneği çıkar.
 - Aramada kutudaki barkod numarası (8-14 hane) yazılırsa ilaç doğrudan bulunur; kontrol hanesi tutmayan numara için "rakamları kontrol et" denir.
-- Uygulama açıkken yeni sürüm gelirse üstte "Şimdi yenile" şeridi çıkar. Ana sayfa açık bırakılırsa doz durumu dakikada bir güncellenir.
+- Yeni sürüm kendiliğinden devreye girmez: uygulama "yeni sürüm hazır" der (sesle ya da ekran okuyucuyla), kullanıcı "Şimdi güncelle"ye basınca etkinleşir. Tarama sırasında haber verilmez. Ana sayfa açık bırakılırsa doz durumu dakikada bir güncellenir.
+- Görüntü kalitesi: kod okunamıyorsa nedenini sakin bir cümleyle söyler: karanlık, kutuda parlama ya da bulanıklık. Uyarılar titremesin diye histerezis var, iki uyarı arasında en az 4 saniye geçer. Eşikler sentetik görüntülerle kalibre edildi (`docs/kalite-kalibrasyon.md`).
+- Kutunun yazısından tarih (OCR yedeği): kod okunduktan sonra arka planda kutunun yazısındaki "SKT/EXP" tarihi okunur (Tesseract.js, telefonda). Karekoddaki tarih her zaman esastır. Yazı yalnızca karekodla çelişirse uyarı verilir ya da karekodda tarih yoksa (çizgili barkod) bilgi olarak söylenir. Okuma güveni düşükse hiçbir şey söylenmez.
+- Benzer etkili ilaç (deneysel, varsayılan kapalı): dolapta aynı ATC 4. düzey alt grubundan, etken maddesi farklı bir ilaç varsa "eczacına sor" der. ATC kodları yalnızca TİTCK listesinden; eczacı kontrolü için rapor: `docs/eczaci-kontrol.md`.
+- Dolap ve geçmiş telefonda AES-GCM ile şifreli; anahtar dışarı aktarılamaz. Yedek parolayla şifrelenir. Ne korunup ne korunmadığı: `docs/tehdit-modeli.md`.
 - Ekran okuyucu kullanmayan ama ekranı göremeyen biri için sesli gezinme: her ekran açılınca neresi olduğu ve neler yapılabileceği söylenir; "Dokununca oku" açıkken bir dokunuş düğmenin adını söyler, ikinci dokunuş seçer; sağ üstteki hoparlör düğmesi ekranı baştan anlatır. İlk açılış "Başlamak için dokun" ile başlar (telefonlar ilk dokunuştan önce konuşmaya izin vermez) ve üç seçeneği sesle anlatır.
 - Ses: telefondaki Türkçe sesler kaliteye göre sıralanır (doğal, gelişmiş ve ağ sesleri önde), ağ sesi internetsiz hata verirse telefondaki sese geçilir. Ayarlar'dan ses seçilir. Uzun metin cümle cümle okunur; daha doğal duraklama verir, Chrome'un uzun cümlede sesi kesmesini önler.
 - Titreşim gücü (normal, güçlü, çok güçlü). Tarayıcı titreşimin şiddetini değil süresini ayarlatır; desenlerin titreşen kısımları uzatılır, araları korunur.
@@ -49,9 +53,38 @@ Sitede ayrıca: uygulamanın 47 saniyelik sesli gerçek kaydı (sesli betimlemel
 
 Tasarım: "Frost and slate" paleti (zemin #f7f9fa, yüzey #ecf0f2, metin #1f3038, ikincil #5d6b72, vurgu #0d7480), Red Hat Display başlıklar ve Red Hat Text metin. Her ekranda tek ana düğme var (sonuç ekranında doz bekleniyorsa "Aldım", değilse "Yeni kutu okut"). Aralıklar 4-8-12-16-24-32-48-64 ölçeğinden. Metin boyu az gören kullanıcılar için 19 piksel.
 
+## Mimari
+
+```mermaid
+flowchart LR
+  subgraph Telefon["Telefon: tarayıcı, ilk açılıştan sonra internetsiz"]
+    Kamera["Kamera ya da fotoğraf"] --> Tarama["scanner.js: kamera döngüsü"]
+    Tarama --> Bulucu["guidance.js: kod bulucu ve yön tarifi"]
+    Tarama --> Kalite["quality.js: karanlık, parlama, bulanıklık"]
+    Tarama -->|kare| Cozucu["decoder-worker.js: zxing-wasm, ayrı iş parçacığı"]
+    Cozucu --> GS1["gs1.js: GTIN ve AI 17 tarihi"]
+    GS1 --> Karar["cabinet.js: ne söylenecek"]
+    Liste[("IndexedDB: TİTCK listesi ve ATC kodları")] --> Karar
+    Kasa[("kasa.js: AES-GCM şifreli dolap ve geçmiş")] <--> Karar
+    Karar --> Ses["speak.js ve sound.js: ses, bip, titreşim ya da ekran okuyucu"]
+    Tarama -->|okuma anındaki kare| OCR["ocr.js ve skt.js: Tesseract.js, telefonda"]
+    OCR -->|yalnızca çelişki ya da karekodsuz kutu| Ses
+    Bulucu --> Ses
+    Kalite --> Ses
+    SW["sw.js: sürümlü önbellek, onaylı güncelleme"]
+  end
+  TITCK["TİTCK haftalık Excel listesi"] --> GHA["GitHub Actions: indir, doğrula, sürümle"]
+  GHA -->|doğrulama geçerse| Pages["GitHub Pages: ilacses.app"]
+  GHA -->|geçmezse| Issue["GitHub issue, yayın yok"]
+  Pages -->|uygulama dosyaları ve liste| SW
+  SW --> Liste
+```
+
+Hiçbir ok telefonun dışına çıkmıyor. Uygulamanın bütün dosyaları ve ilaç listesi ilacses.app'ten bir kez iniyor, sonra her şey telefonda çalışıyor. Sıkı CSP (`connect-src 'self'`) başka bir sunucuya istek gitmesini engelliyor; uçtan uca test bunu doğruluyor.
+
 ## Neden karekod
 
-2010'dan beri Türkiye'de satılan her ilaç kutusunda İlaç Takip Sistemi'nin karekodu (GS1 DataMatrix) var. Kodun içinde ürün numarası (GTIN), seri numarası, son kullanma tarihi ve parti numarası yazılı. Fotoğraftan yazı okumaya (OCR) göre farkı şu: karekodda hata düzeltme var ve GTIN'in kontrol hanesi doğrulanabiliyor. Yanlış okunan bir kod reddedilir, kullanıcıya yanlış tarih söylenmez.
+2010'dan beri Türkiye'de satılan her ilaç kutusunda İlaç Takip Sistemi'nin karekodu (GS1 DataMatrix) var. Kodun içinde ürün numarası (GTIN), seri numarası, son kullanma tarihi ve parti numarası yazılı. Fotoğraftan yazı okumaya (OCR) göre farkı şu: karekodda hata düzeltme var ve GTIN'in kontrol hanesi doğrulanabiliyor. Yanlış okunan bir kod reddedilir, kullanıcıya yanlış tarih söylenmez. Bu yüzden OCR yalnızca yedek: karekodla çelişkiyi yakalamak ya da karekodun olmadığı durumda bilgi vermek için.
 
 GTIN'den ilacın adını bulmak için TİTCK'nin yayımladığı ilaç listesi kullanılıyor (aşağıda nasıl yükleneceği var).
 
@@ -76,7 +109,7 @@ Telefonda denemek için uygulamayı https ile yayımlamak gerekiyor. En kolayı 
 
 ## İlaç listesi
 
-Uygulama, TİTCK'nin herkese açık "Ruhsatlı Beşeri Tıbbi Ürünler Listesi"yle birlikte gelir (titck.gov.tr > Önemli Listeler > Ruhsatlı Ürünler Listesi; haftalık XLSX). Şu anki sürüm 27 Kasım 2026 tarihli: 23.041 ilaç; her birinde barkod, ad ve etken madde var. Listede kontrol hanesi tutmayan 111 barkod atlandı; bunlar kutudaki karekodla zaten eşleşemez. Liste ilk açılışta telefona yazılır, sonra internetsiz çalışır (sıkıştırılmış hâli yaklaşık 420 KB).
+Uygulama, TİTCK'nin herkese açık "Ruhsatlı Beşeri Tıbbi Ürünler Listesi"yle birlikte gelir (titck.gov.tr > Önemli Listeler > Ruhsatlı Ürünler Listesi; haftalık XLSX). Şu anki sürüm 27 Kasım 2026 tarihli: 23.041 ilaç; her birinde barkod, ad, etken madde ve (22.529'unda) geçerli ATC kodu var. Listede kontrol hanesi tutmayan 111 barkod atlandı; bunlar kutudaki karekodla zaten eşleşemez. Liste ilk açılışta telefona yazılır, sonra internetsiz çalışır (gzip ile sıkıştırılmış hâli 448 KB; ATC kodları eklenince 420 KB civarından büyüdü).
 
 Listeyi güncellemek için yeni Excel'i indirip:
 
@@ -84,7 +117,9 @@ Listeyi güncellemek için yeni Excel'i indirip:
 python3 tools/build_db.py Ruhsatli_Beseri_Tibbi_Urunler_Listesi_GG.AA.YYYY.xlsx
 ```
 
-`data/ilaclar.json` yenilenir. Yayımlandığında uygulama yeni sürümü fark edip telefondaki listeyi kendisi günceller. Kullanıcı isterse Ayarlar'dan başka bir Excel/CSV de yükleyebilir.
+`data/ilaclar.json` yenilenir. Yayımlandığında uygulama yeni sürümü fark edip telefondaki listeyi kendisi günceller.
+
+Bunu her hafta GitHub Actions da yapıyor (`.github/workflows/titck-liste.yml`, `tools/titck_guncelle.py`): TİTCK sayfasından en yeni Excel'i indirir, doğrular (ilaç sayısı, önceki sürüme göre değişim, uzun süredir ruhsatlı kontrol ürünleri, ATC oranı, sürüm tarihi), geçerse listeyi, sürüm geçmişini (`data/liste-gecmisi.json`), eczacı raporunu ve service worker damgasını güncelleyip yayımlar. Geçmezse hiçbir şey yayımlamaz ve bir issue açar. Kullanıcı isterse Ayarlar'dan başka bir Excel/CSV de yükleyebilir.
 
 Sunum için Ayarlar'da "Demo listesini yükle" düğmesi ve `demo.html` sayfasında yazdırılabilir demo karekodları var. Demo kodlarının tarihleri her açılışta bugüne göre üretilir: biri geçmiş, biri 16 gün sonra doluyor. Demo GTIN'leri `02` önekli; GS1'de bu önek dahili kullanıma ayrılmış, gerçek bir ürünle çakışmaz.
 
@@ -106,11 +141,16 @@ sw.js, manifest.webmanifest çevrimdışı çalışma, ana ekrana ekleme
 tanitim.html, en.html       tanıtım sitesi (css/site.css, js/site.js, js/tanitim-demo.js)
 img/, icons/                gerçek ekran görüntüleri, QR kod, logo ve ikonlar
 js/history.js               son okutulan kutular
+js/quality.js, quality-config.js   görüntü kalitesi ölçüleri ve histerezis; eşikler tools/kalibre_kalite.mjs ile üretilir
+js/ocr.js, js/skt.js        Tesseract.js ile kutunun yazısı (ilk gerektiğinde yüklenir), SKT/EXP ayrıştırıcı ve karar
+js/kasa.js, js/yedek.js     şifreli kasa (AES-GCM) ve parolalı yedek (PBKDF2 + AES-GCM)
+.github/workflows/          haftalık TİTCK listesi iş akışı
+docs/                       kararlar, tehdit modeli, teknik rapor, kalibrasyon, performans, eczacı raporu, ölçüm verileri
 video/                      tanıtım videosu (mp4, sesli), alt yazılar (vtt), kapak
 kit/                        jüri kiti: proje özeti (pdf), logo ve ekran paketleri (zip)
 tools/                      liste dönüştürücü, demo ve test görseli üreticileri
 test/                       birim testleri, sentetik sahneler, uçtan uca test
-vendor/                     zxing-wasm (MIT), SheetJS (Apache-2.0), bwip-js (MIT)
+vendor/                     zxing-wasm (MIT), SheetJS (Apache-2.0), bwip-js (MIT), Tesseract.js ve çekirdeği (Apache-2.0)
 ```
 
 ## Kod bulucu nasıl çalışıyor
@@ -122,14 +162,16 @@ Bulunan bölgenin merkezi ve boyutu "sola kaydır", "yaklaştır" gibi tariflere
 ## Testler
 
 ```bash
-node --test test/unit.test.mjs          # 34 birim testi: GS1, konuşma sırası, Türkçe okunuş, doz pencereleri, günlük plan, 7 günlük uyum, açıldıktan sonraki süre, FEFO, stok, etken madde, takvim dosyası, Excel sütun bulma
+node --test test/unit.test.mjs          # birim testleri: GS1, konuşma, Türkçe okunuş, doz, FEFO, etken madde, görüntü kalitesi, performans raporu, TİTCK iş akışı, SKT ayrıştırıcı ve gerçek Tesseract, ATC, şifreli kasa, parolalı yedek
 node test/eval_scenes.mjs               # 13 sentetik kutu sahnesinde bulucu ve çözücü (12/12 bulundu, 12/12 okundu, kodsuz sahnede yanlış alarm yok)
 python3 -m http.server 8765 &
-python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videosu, 108 kontrol
+python3 tools/make_cam_video.py && python3 test/e2e.py   # gerçek Chrome + sahte kamera videoları; sonuç test/e2e-sonuc.json
 python3 test/a11y_audit.py && python3 tools/make_a11y_page.py   # WCAG 2.1 AA denetimi, erisilebilirlik.html raporunu yeniden üretir
 ```
 
 Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu, sonra solda bulanık kod, sonra ortada net kod. Test şunları doğruluyor: "kod görünmüyor" uyarısı, "sola kaydır" tarifi, ad ve tarihin söylenmesi, dolaba ekleme, kısa adın önce söylenmesi, aynı kutunun hemen yeniden okunması, "Aldım" sonrası çift doz uyarısı, yakına gönderme, "Bu kutu bitti", takvim dosyası, tarihi geçmiş kutuda alarm, TİTCK listesinin ilk açılışta yüklenmesi ve gerçek bir barkodda adın ve etken maddenin söylenmesi, günlük plan, 7 günlük rapor, sahip ve açılış tarihi, sesli komutla doz kaydı (konuşma tanıma taklit edilerek), adla arama, son okutulanlar, çok büyük yazıda kesilen öğe olmaması, iki dilli tanıtım sitesi ve canlı deneme, Excel içe aktarma, internetsiz açılma ve kod çözme, geçmişten açmanın yeni kayıt eklememesi, "Yavaş dinle", ekran okuyucu kipinde mikrofonun açılmaması, barkod numarasıyla arama, kamera izni rehberi, boşta kalan kameranın kapanması, güncelleme şeridi, silinen listenin geri gelmemesi ve düğmeyle geri yüklenmesi, "Bütün verileri sil", tanıtım videosu ve alt yazısı, jüri kiti dosyaları, 404 sayfası. Her ekranda axe-core ile erişilebilirlik taraması yapılıyor (ciddi ihlal yok). Sahne ve video üreticileri `tools/` klasöründe.
+
+Ölçüm araçları: `tools/kalibre_kalite.mjs` (kalite eşikleri), `tools/olc_performans.py` (CPU yavaşlatmalı kare/sn), `tools/olc_ocr_guvenlik.mjs` (OCR ve PBKDF2 süreleri). Sonuçlar `docs/olcumler/` altında. `python3 tools/teknik_rapor.py` bunlardan `docs/teknik-rapor.md`'yi üretir.
 
 ## Erişilebilirlik
 
@@ -142,6 +184,9 @@ Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu
 - iPhone'da titreşim ve fener tarayıcı tarafından desteklenmiyor. Ses ve bip çalışıyor.
 - Geri çekilmiş ilaç (toplatma kararı) kontrolü internet ve İTS erişimi gerektiriyor; şimdilik yok.
 - Uygulama doz önermez. Yalnızca kutuda yazanı ve kullanıcının girdiği saatleri okur.
+- Görüntü kalitesi eşikleri ve OCR güven eşiği sentetik görüntülerle seçildi; gerçek telefon kamerasında doğrulanmadı.
+- Performans ölçümleri başsız Chrome'da CPU yavaşlatmasıyla yapıldı; yavaşlatma çözücü işçiyi orantılı yavaşlatmıyor. Telefonda ölçülmedi.
+- Telefonu kilidi açık ele geçiren biri dolabı görebilir; uygulama içi kilit yok (`docs/tehdit-modeli.md`, T1).
 
 ## Sıradaki adım: kullanıcı testi
 

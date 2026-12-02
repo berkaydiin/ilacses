@@ -1,0 +1,47 @@
+{
+ "tarih": "2026-12-02",
+ "makine": "Intel(R) Xeon(R) Processor @ 2.80GHz, Node v22.23.5",
+ "ocr": {
+  "yukleme_ms": 346,
+  "barkod-skt": {
+   "sureler_ms": [
+    274,
+    203,
+    193
+   ],
+   "tarih": "2028-04-30",
+   "guven": "high",
+   "karar": "bildir"
+  },
+  "karekod-uyusmaz": {
+   "sureler_ms": [
+    284,
+    281,
+    266
+   ],
+   "tarih": "2027-05-31",
+   "guven": "high",
+   "karar": "uyari"
+  },
+  "karekod-bulanik-yazi": {
+   "sureler_ms": [
+    476,
+    606,
+    554
+   ],
+   "tarih": null,
+   "guven": null,
+   "karar": "sessiz"
+  }
+ },
+ "pbkdf2": {
+  "tekrar": 600000,
+  "sureler_ms": [
+   530,
+   474,
+   490,
+   351,
+   299
+  ]
+ }
+}

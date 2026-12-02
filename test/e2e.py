@@ -835,4 +835,20 @@ with sync_playwright() as p:
     finally:
         sb.close(); srv.terminate()
 
+# README'deki mimari diyagramı (Mermaid) gerçekten çiziliyor mu: GitHub'ın kullandığı kütüphaneyle ayrıştır ve çiz
+with sync_playwright() as p:
+    mb = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True)
+    mp = mb.new_page()
+    mp.set_content('<!doctype html><html><body></body></html>')
+    mp.add_script_tag(path=str(ROOT / 'node_modules' / 'mermaid' / 'dist' / 'mermaid.min.js'))
+    src = re.search(r'```mermaid\n(.*?)```', (ROOT / 'README.md').read_text(encoding='utf-8'), re.S)[1]
+    res = mp.evaluate("""async (src) => {
+      try { mermaid.initialize({ startOnLoad: false }); await mermaid.parse(src); const { svg } = await mermaid.render('mimari', src);
+        return { ok: true, dugum: (svg.match(/class="node /g) || []).length }; }
+      catch (e) { return { ok: false, hata: String(e).slice(0, 300) }; } }""", src)
+    check('README mimari diyagramı (Mermaid) hatasız çiziliyor', res.get('ok'), json.dumps(res, ensure_ascii=False))
+    mb.close()
+
 print(f"\n{sum(ok for _, ok, _ in results)}/{len(results)} kontrol geçti")
+(ROOT / 'test' / 'e2e-sonuc.json').write_text(json.dumps({'tarih': time.strftime('%Y-%m-%d'), 'gecen': sum(ok for _, ok, _ in results), 'toplam': len(results),
+    'kontroller': [{'ad': n, 'gecti': ok, 'ayrinti': d[:300]} for n, ok, d in results]}, ensure_ascii=False, indent=1), encoding='utf-8')

@@ -9,7 +9,8 @@ prepareZXingModule({ overrides: { wasmBinary: wasm.buffer.slice(wasm.byteOffset,
 
 const dir = 'test/fixtures/scenes';
 const truth = JSON.parse(fs.readFileSync(`${dir}/truth.json`));
-let okFind = 0, okRead = 0, n = 0;
+let okFind = 0, okRead = 0, n = 0, falseAlarm = 0;
+const rows = [];
 for (const t of truth) {
   const grab = (W) => execFileSync('python3', ['-c', `
 from PIL import Image; import sys
@@ -31,8 +32,10 @@ sys.stdout.buffer.write(im.resize((W,H), Image.BILINEAR).tobytes())`, `${dir}/${
     findOk = !!c && Math.abs(c.cx - t.cx) < 0.08 && Math.abs(c.cy - t.cy) < 0.1;
     if (findOk) okFind++;
     if (p?.ok) okRead++;
-  } else findOk = !a.candidate;
+  } else { findOk = !a.candidate; if (!findOk) falseAlarm++; }
+  rows.push({ file: t.file, kod: !!t.code, bulucu: findOk, okundu: !!p?.ok, ms: +ms });
   const c = a.candidate;
   console.log(`${t.file.padEnd(17)} bulucu:${findOk ? 'DOĞRU' : 'YANLIŞ'} ${c ? `(${c.cx.toFixed(2)},${c.cy.toFixed(2)}) boy ${c.size.toFixed(2)} L ${c.finder.toFixed(2)} koyu ${c.dark.toFixed(2)} güven ${c.confidence.toFixed(2)} keskin ${c.sharpness.toFixed(3)}` : '(yok)'.padEnd(40)} gerçek ${t.code ? `(${t.cx.toFixed(2)},${t.cy.toFixed(2)}) boy ${t.size.toFixed(2)}` : '-'} | yön:${g.key.padEnd(7)} | zxing:${p?.ok ? 'OKUDU' : txt ? 'HATALI' : 'yok'} | ${ms}ms`);
 }
 console.log(`\nBulucu: ${okFind}/${n}  Çözücü: ${okRead}/${n}`);
+fs.writeFileSync('test/sahne-sonuc.json', JSON.stringify({ tarih: new Date().toISOString().slice(0, 10), bulucu: okFind, cozucu: okRead, kodlu: n, kodsuz: truth.length - n, yanlis_alarm: falseAlarm, sahneler: rows }, null, 1));

@@ -1,0 +1,101 @@
+{
+ "tarih": "2026-12-02",
+ "bulucu": 12,
+ "cozucu": 12,
+ "kodlu": 12,
+ "kodsuz": 1,
+ "yanlis_alarm": 0,
+ "sahneler": [
+  {
+   "file": "scene-00.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 18.4
+  },
+  {
+   "file": "scene-01.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 9.5
+  },
+  {
+   "file": "scene-02.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 12.5
+  },
+  {
+   "file": "scene-03.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 1
+  },
+  {
+   "file": "scene-04.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 1.7
+  },
+  {
+   "file": "scene-05.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 1.6
+  },
+  {
+   "file": "scene-06.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 2
+  },
+  {
+   "file": "scene-07.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 1.9
+  },
+  {
+   "file": "scene-08.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 1.7
+  },
+  {
+   "file": "scene-09.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 3.3
+  },
+  {
+   "file": "scene-10.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 3.2
+  },
+  {
+   "file": "scene-11.jpg",
+   "kod": true,
+   "bulucu": true,
+   "okundu": true,
+   "ms": 1.7
+  },
+  {
+   "file": "scene-nocode.jpg",
+   "kod": false,
+   "bulucu": true,
+   "okundu": false,
+   "ms": 2
+  }
+ ]
+}

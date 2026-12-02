@@ -163,8 +163,13 @@ ${table('karanlik', 'brightness', r3)}
 ### Parlama (kodun kapanan alan oranı)
 ${table('parlama', 'glare', r3)}
 `;
-fs.mkdirSync('docs', { recursive: true });
+fs.mkdirSync('docs/olcumler', { recursive: true });
 fs.writeFileSync('docs/kalite-kalibrasyon.md', md);
+fs.writeFileSync('docs/olcumler/kalite.json', JSON.stringify({
+  goruntu: rows.length, bulanik: { ...blur, olcu: 'lapNorm' }, bulanik_ham: { ...blurRaw, olcu: 'lapVar' }, karanlik: dark, parlama: glare,
+  temiz_goruntu: clean.length, temiz_yanlis_alarm: clean.filter((r) => Object.values(isBad(r.m)).some(Boolean)).length,
+  sahne: scenes.length, sahne_kotu: scenes.filter((x) => Object.values(isBad(x.m)).some(Boolean)).map((x) => x.file), esikler: cfg,
+}, null, 1));
 console.log(JSON.stringify(cfg, null, 1));
 console.log('bulanık', blur, '\nkaranlık', dark, '\nparlama', glare);
 for (const s of scenes) console.log(s.file, s.blur, s.dark, JSON.stringify(isBad(s.m)), r3(s.m.lapNorm), r3(s.m.brightness), r3(s.m.glare), r1(s.m.std));

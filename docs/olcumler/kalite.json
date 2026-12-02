@@ -1,0 +1,53 @@
+{
+ "goruntu": 128,
+ "bulanik": {
+  "t": 0.44695070706323903,
+  "ba": 0.9060721062618595,
+  "tpr": 0.9411764705882353,
+  "tnr": 0.8709677419354839,
+  "olcu": "lapNorm"
+ },
+ "bulanik_ham": {
+  "t": 1952.5131364792833,
+  "ba": 0.935483870967742,
+  "tpr": 1,
+  "tnr": 0.8709677419354839,
+  "olcu": "lapVar"
+ },
+ "karanlik": {
+  "t": 0.05236008986928104,
+  "ba": 1,
+  "tpr": 1,
+  "tnr": 1
+ },
+ "parlama": {
+  "t": 0.014251042117058393,
+  "ba": 1,
+  "tpr": 1,
+  "tnr": 1
+ },
+ "temiz_goruntu": 12,
+ "temiz_yanlis_alarm": 0,
+ "sahne": 13,
+ "sahne_kotu": [],
+ "esikler": {
+  "enterFrames": 5,
+  "exitFrames": 8,
+  "minGapMs": 4000,
+  "repeatMs": 10000,
+  "startDelayMs": 1500,
+  "blur": {
+   "enter": 0.447,
+   "exit": 0.581,
+   "minStd": 12
+  },
+  "dark": {
+   "enter": 0.18,
+   "exit": 0.23
+  },
+  "glare": {
+   "enter": 0.014,
+   "exit": 0.009
+  }
+ }
+}

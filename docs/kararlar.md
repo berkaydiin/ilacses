@@ -207,3 +207,20 @@ yardımcısı (`wait_js`) yazdım. Sonuç olarak OCR, ATC, kalite ve güncelleme
 **6.8 Parola kutusunun içeriği hiçbir kipte sesli okunmuyor.** Görmeden kullanım kipi, odaklanan yazı
 kutusunun içeriğini okuyordu. "Parolayı göster" açılınca kutu "text" olduğu için parola sesli
 okunacaktı. Kutu `data-secret` ile işaretlendi; yalnızca adı ("Parola, parola kutusu") okunuyor.
+
+## 7. Belgeleme
+
+**7.1 Teknik rapor elle yazılmadı.** `tools/teknik_rapor.py`, ölçüm dosyalarından üretiyor:
+- test/e2e-sonuc.json, test/sahne-sonuc.json, test/a11y-sonuc.json;
+- docs/olcumler/*.json;
+- birim testlerini kendisi çalıştırıyor.
+
+Bir ölçüm dosyası yoksa bölüm "ölçülmedi" yazıyor. Bu yüzden rapordaki her sayının bir kaynağı var.
+Ölçülmeyenler raporun sonunda ayrıca listeli.
+
+**7.2 Mimari diyagram Mermaid.** GitHub README'de doğrudan çiziyor. Uçtan uca testte, GitHub'ın kullandığı
+kütüphaneyle (mermaid 11) ayrıştırılıp çiziliyor; bozulursa test kalıyor.
+
+**7.3 README'deki sıkıştırılmış liste boyutu güncellendi.** ATC kodları eklenince gzip -9 ile 458.443 bayt
+(448 KB) ölçüldü. Eski "420 KB" değeri artık doğru değildi. "Kontrol hanesi tutmayan 111 barkod" sayısı
+yeniden sayıldı ve değişmedi.

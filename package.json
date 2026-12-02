@@ -15,6 +15,7 @@
     "axe-core": "^4.10.0",
     "bwip-js": "^4.5.0",
     "fake-indexeddb": "^6.2.8",
+    "mermaid": "^11.17.2",
     "tesseract.js": "^5.1.1",
     "tesseract.js-core": "^5.1.1",
     "zxing-wasm": "3.1.8"
