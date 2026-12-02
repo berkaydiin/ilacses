@@ -357,3 +357,72 @@ test('Türkçe sesler kaliteye göre sıralanır', () => {
     { name: 'Microsoft Emel Online (Natural)', lang: 'tr-TR', localService: false }, { name: 'Samantha', lang: 'en-US' }];
   assert.deepEqual(Speaker.turkishVoices(vs).map((v) => v.name), ['Microsoft Emel Online (Natural)', 'Yelda (Gelişmiş)', 'Yelda']);
 });
+
+// ---------- görüntü kalitesi ----------
+import { execFileSync as _exec } from 'node:child_process';
+import fs from 'node:fs';
+import { measureQuality, qualityRoi, glareRoi, QualityMonitor, QUALITY_TEXT } from '../js/quality.js';
+import { QUALITY } from '../js/quality-config.js';
+import { analyzeFrame as _analyze } from '../js/guidance.js';
+const _gray = (f) => {
+  const b = _exec('python3', ['-c', 'from PIL import Image;import sys;im=Image.open(sys.argv[1]).convert("L");im=im.resize((320,round(im.height*320/im.width)),Image.BILINEAR);sys.stdout.buffer.write(im.width.to_bytes(4,"little")+im.tobytes())', f]);
+  const w = b.readUInt32LE(0); const g = new Uint8Array(b.subarray(4));
+  return { gray: g, w, h: g.length / w };
+};
+const _measure = (f) => {
+  const { gray, w, h } = _gray(f);
+  const a = _analyze(gray, w, h);
+  return measureQuality(gray, w, h, qualityRoi(a.candidate, w, h), glareRoi(a.candidate, w, h));
+};
+const _feed = (m, n, mon = new QualityMonitor()) => { for (let i = 0; i < n; i++) mon.update(m); return mon; };
+
+test('kalite: sentetik görüntülerde karanlık, parlama ve bulanıklık ayrı ayrı tanınır', () => {
+  const K = 'test/fixtures/kalite/';
+  const cases = [
+    ['b0-bulanik-0.png', []], ['b2-bulanik-0.png', []], ['b0-karanlik-1.png', []], ['b0-parlama-0.png', []],
+    ['b0-bulanik-6.png', ['bulanik']], ['b2-bulanik-5.png', ['bulanik']],
+    ['b0-karanlik-0.05.png', ['karanlik']], ['b0-parlama-0.5.png', ['parlama']],
+  ];
+  for (const [f, want] of cases) assert.deepEqual(_feed(_measure(K + f), 10).active, want, f);
+});
+
+test('kalite: gerçekçi sahnelerde yanlış alarm yok (karekodsuz yazılı yüzey dahil)', () => {
+  const truth = JSON.parse(fs.readFileSync('test/fixtures/scenes/truth.json'));
+  for (const t of truth) assert.deepEqual(_feed(_measure(`test/fixtures/scenes/${t.file}`), 10).active, [], t.file);
+});
+
+test('kalite: histerezis titremeyi önler, art arda kare sayısı tutmadan durum değişmez', () => {
+  const ok = { brightness: 0.6, lapNorm: 2, std: 60, glare: 0 };
+  const dark = { ...ok, brightness: QUALITY.dark.enter - 0.02 };
+  const between = { ...ok, brightness: (QUALITY.dark.enter + QUALITY.dark.exit) / 2 };   // iki eşiğin arası
+  const mon = new QualityMonitor();
+  _feed(dark, QUALITY.enterFrames - 1, mon);
+  assert.deepEqual(mon.active, [], 'giriş için yeterli kare yok');
+  mon.update(dark);
+  assert.deepEqual(mon.active, ['karanlik']);
+  _feed(between, 50, mon);
+  assert.deepEqual(mon.active, ['karanlik'], 'eşikler arasında kalınca durum korunur');
+  // tek iyi karede kalkmaz; iyi kare dizisi kötü kareyle bölünürse sayaç sıfırlanır
+  _feed(ok, QUALITY.exitFrames - 1, mon); mon.update(dark); _feed(ok, QUALITY.exitFrames - 1, mon);
+  assert.deepEqual(mon.active, ['karanlik']);
+  mon.update(ok);
+  assert.deepEqual(mon.active, []);
+});
+
+test('kalite: iki uyarı arasında en az 4 sn, aynı uyarı 10 sn içinde tekrarlanmaz, öncelik sırası', () => {
+  assert.ok(QUALITY.minGapMs >= 4000);
+  const mon = _feed({ brightness: 0.6, lapNorm: 0.01, std: 60, glare: 0.5 }, 10);
+  assert.deepEqual(mon.active, ['parlama', 'bulanik']);
+  assert.equal(mon.due(0), 'parlama');
+  mon.said('parlama', 0);
+  assert.equal(mon.due(QUALITY.minGapMs - 1), null);
+  assert.equal(mon.due(QUALITY.minGapMs), null, 'aynı uyarı repeatMs dolmadan gelmez');
+  _feed({ brightness: 0.6, lapNorm: 0.01, std: 60, glare: 0 }, QUALITY.exitFrames, mon);
+  assert.equal(mon.due(QUALITY.minGapMs), 'bulanik');
+  assert.ok(Object.values(QUALITY_TEXT).every((t) => !t.includes('!')), 'sakin dil: ünlem yok');
+});
+
+test('kalite: düz yüzeyde ya da karanlıkta bulanıklık kararı verilmez', () => {
+  assert.deepEqual(_feed({ brightness: 0.6, lapNorm: 0.01, std: 3, glare: 0 }, 20).active, []);
+  assert.deepEqual(_feed({ brightness: 0.05, lapNorm: 0.01, std: 30, glare: 0 }, 20).active, ['karanlik']);
+});

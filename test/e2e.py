@@ -547,4 +547,42 @@ with sync_playwright() as p:
     check('konsol hatası yok', not errs, ' | '.join(errs[:5]))
     browser.close()
 
+    # Görüntü kalitesi uyarıları: kamera sırayla karanlık, parlamalı, bulanık kutu gösterir (6'şar sn, kod okunamaz).
+    # Hem sesli kipte (konuşma motoru) hem ekran okuyucu kipinde (aria-live bölgesi) aynı uyarılar gelmeli.
+    QCAM = '/tmp/ilacses-cam-kalite.y4m'
+    qb = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=[
+        '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={QCAM}'])
+    LIVE = """window.__live = [];
+      addEventListener('DOMContentLoaded', () => {
+        for (const id of ['live-polite', 'live-assertive']) {
+          const el = document.getElementById(id);
+          new MutationObserver(() => { const t = el.textContent.trim(); if (t) window.__live.push(t); }).observe(el, { childList: true, characterData: true, subtree: true });
+        }
+      });"""
+    for mode in ['ses', 'ekranokuyucu']:
+        qctx = qb.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR', permissions=['camera'], has_touch=True, is_mobile=True)
+        qctx.add_init_script(FAKE_TTS + LIVE + f"""
+          try {{ localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({{ onboarded: true, onboardVersion: 2, mode: '{mode}', autoTorch: false }}));
+                sessionStorage.setItem('ilacses.ipucu', '1'); }} catch (e) {{}}""")
+        qp = qctx.new_page()
+        qerr = []
+        qp.on('pageerror', lambda e: qerr.append(str(e)))
+        qp.goto(URL); qp.wait_for_function('window.ilacses && ilacses.db', timeout=10000)
+        qp.click('#btn-scan')
+        got = {}
+        texts = qp.evaluate('import("./js/quality.js").then(m => m.QUALITY_TEXT)')
+        end = time.time() + 30
+        while time.time() < end and len(got) < 3:
+            heard = spoken(qp) if mode == 'ses' else qp.evaluate('window.__live')
+            for k, t in texts.items():
+                if k not in got and t in heard: got[k] = round(time.time() - (end - 30), 1)
+            time.sleep(0.3)
+        label = 'sesli kip' if mode == 'ses' else 'ekran okuyucu kipi'
+        for k, name in [('karanlik', 'karanlık'), ('parlama', 'parlama'), ('bulanik', 'bulanıklık')]:
+            check(f'kalite uyarısı: {name} ({label})', k in got, f'{got.get(k)} sn' if k in got else 'duyulmadı')
+        check(f'kalite uyarıları kod okunmadan gelir ({label})', qp.is_visible('#view-scan') and not qp.is_visible('#view-result'))
+        check(f'kalite: sayfa hatası yok ({label})', not qerr, ' | '.join(qerr[:3]))
+        qctx.close()
+    qb.close()
+
 print(f"\n{sum(ok for _, ok, _ in results)}/{len(results)} kontrol geçti")

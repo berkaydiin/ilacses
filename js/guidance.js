@@ -239,7 +239,7 @@ export function guidanceFor(c, { brightness }) {
 
 export const GUIDE_TEXT = {
   yok: 'Kod görünmüyor. Kutuyu yavaşça çevir, başka bir yüzünü dene.',
-  karanlik: 'Ortam karanlık. Işığı aç ya da kutuyu ışığa yaklaştır.',
+  karanlik: 'Görüntü karanlık. Işığı açarsan ya da kutuyu ışığa yaklaştırırsan daha kolay okurum.',
   sol: 'Telefonu biraz sola kaydır.',
   sag: 'Telefonu biraz sağa kaydır.',
   yukari: 'Telefonu biraz yukarı kaydır.',

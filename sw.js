@@ -4,7 +4,7 @@ const CACHE = 'ilacses-v1.8.0';
 const CORE = [
   './', 'index.html', 'demo.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/cabinet.js', 'js/db.js', 'js/decoder-worker.js', 'js/gs1.js', 'js/guidance.js',
-  'js/scanner.js', 'js/sound.js', 'js/speak.js', 'js/tr.js', 'js/reminders.js', 'js/history.js',
+  'js/scanner.js', 'js/quality.js', 'js/quality-config.js', 'js/sound.js', 'js/speak.js', 'js/tr.js', 'js/reminders.js', 'js/history.js',
   'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm',
   'data/demo.json', 'data/ilaclar.json', 'data/ilaclar-surum.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/mark.svg', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'tanitim.html', 'en.html', 'css/site.css', 'js/site.js', 'js/tanitim-demo.js',

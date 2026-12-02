@@ -6,6 +6,7 @@
 
 import { analyzeFrame, guidanceFor, GUIDE_TEXT, toGray } from './guidance.js';
 import { parseGs1 } from './gs1.js';
+import { QualityMonitor, QUALITY_TEXT, measureQuality, qualityRoi, glareRoi } from './quality.js';
 
 const ANALYZE_MS = 100;
 const GUIDE_MIN_GAP = 2200;      // iki yönlendirme cümlesi arası en az süre
@@ -15,6 +16,8 @@ const NO_CODE_REPEAT = 7000;
 const SAME_BOX_COOLDOWN = 8000;  // sürekli taramada aynı kutuyu tekrar okumama süresi
 const BARCODE_WAIT = 1500;       // çizgili barkod bulununca karekodu bekleme süresi
 const IDLE_STOP = 120000;        // iki dakika hiç kod görünmezse kamera kapanır (pil)
+// Kalite uyarısı yalnızca kullanıcıya yön tarif etmediğimiz durumlarda söylenir (yön daha işe yarar)
+const QUALITY_KEYS = new Set(['yok', 'karanlik', 'iyi', 'sabit']);
 const SIDE_HINT = 'Karekod genellikle kutunun dar yan yüzünde, küçük bir kare olarak durur. Kutuyu yan çevir.';
 
 export class Scanner {
@@ -39,6 +42,8 @@ export class Scanner {
     this.grayBuf = null; this.grayHalfBuf = null;
     this.decodeToggle = 0;
     this.idleStop = IDLE_STOP;
+    this.quality = new QualityMonitor();
+    this.lastQuality = null;
   }
 
   // ---------- çözücü ----------
@@ -112,6 +117,7 @@ export class Scanner {
     this.running = true; this.paused = false;
     this.smooth = null; this.lastSeen = 0; this.startedAt = performance.now();
     this.lastGuide = { key: null, at: 0, said: performance.now(), streak: 0 };
+    this.quality.reset();
     this.onState?.('scanning');
     this.#loop();
   }
@@ -156,6 +162,7 @@ export class Scanner {
   resume() {
     this.paused = false; this.smooth = null; this.lastSeen = 0; this.startedAt = performance.now();
     this.lastGuide = { key: null, at: 0, said: performance.now(), streak: 0 };
+    this.quality.reset();
   }
 
   // ---------- döngü ----------
@@ -188,6 +195,8 @@ export class Scanner {
     this.grayBuf = toGray(img.data, w, h, this.grayBuf);
     this.grayHalfBuf = toGray(imgH.data, w >> 1, h >> 1, this.grayHalfBuf);
     const a = analyzeFrame(this.grayBuf, w, h, { gray: this.grayHalfBuf, w: w >> 1, h: h >> 1 });
+    this.lastQuality = measureQuality(this.grayBuf, w, h, qualityRoi(a.candidate, w, h), glareRoi(a.candidate, w, h));
+    this.quality.update(this.lastQuality);
     this.#updateSmooth(a.candidate);
     this.#guide(a);
 
@@ -276,6 +285,8 @@ export class Scanner {
         // Üçüncü uyarıdan sonra kodun yerini anlat; çoğu kişi ön yüzde arar
         L.noCodeCount = (L.noCodeCount || 0) + 1;
         text = g.key === 'yok' && L.noCodeCount % 3 === 0 ? SIDE_HINT : GUIDE_TEXT[g.key];
+        // Karanlığı kalite izleyicisi zaten söylüyor (histerezisli); aynı cümle iki yoldan gelmesin
+        if (text === GUIDE_TEXT.karanlik && this.quality.active.includes('karanlik')) text = null;
         L.lastNoCode = now;
       }
     } else {
@@ -289,8 +300,16 @@ export class Scanner {
       }
     }
     if (g.key !== 'iyi') L.goodSince = 0;
+
+    // Görüntü kalitesi: kod okunamıyorsa ve yön tarif etmiyorsak nedenini söyle (karanlık, parlama, bulanıklık)
+    let qKey = null;
+    if (QUALITY_KEYS.has(g.key) && now - this.startedAt > this.quality.cfg.startDelayMs) {
+      qKey = this.quality.due(now);
+      if (qKey) text = QUALITY_TEXT[qKey];
+    }
     if (text && this.settings.guidance) {
       L.said = now; L.saidKey = g.key;
+      if (qKey) { this.quality.said(qKey, now); L.lastNoCode = now; }
       this.speaker.say(text, 'low');
     }
   }
