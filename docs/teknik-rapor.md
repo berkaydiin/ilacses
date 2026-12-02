@@ -30,12 +30,12 @@ Uçtan uca: kamera sırayla karanlık, parlamalı ve bulanık kutu gösterdi (6'
 
 | Uyarı | Süre |
 |---|---|
-| karanlık (sesli kip) | 1,9 sn |
-| parlama (sesli kip) | 7,0 sn |
-| bulanıklık (sesli kip) | 12,9 sn |
+| karanlık (sesli kip) | 1,7 sn |
+| parlama (sesli kip) | 6,9 sn |
+| bulanıklık (sesli kip) | 12,8 sn |
 | karanlık (ekran okuyucu kipi) | 2,1 sn |
 | parlama (ekran okuyucu kipi) | 7,0 sn |
-| bulanıklık (ekran okuyucu kipi) | 12,8 sn |
+| bulanıklık (ekran okuyucu kipi) | 13,1 sn |
 
 ## Performans
 
