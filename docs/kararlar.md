@@ -224,3 +224,28 @@ kütüphaneyle (mermaid 11) ayrıştırılıp çiziliyor; bozulursa test kalıyo
 **7.3 README'deki sıkıştırılmış liste boyutu güncellendi.** ATC kodları eklenince gzip -9 ile 458.443 bayt
 (448 KB) ölçüldü. Eski "420 KB" değeri artık doğru değildi. "Kontrol hanesi tutmayan 111 barkod" sayısı
 yeniden sayıldı ve değişmedi.
+
+## 8. İlacın adının duyulmaması ve "ne ilacı" (5 Aralık 2026)
+
+**8.1 Hata: ilacın adı söylenmiyordu.** Sonuç cümlesi doğru kuruluyordu ve ilk cümle ilacın adıydı. Uygulama
+sonucu söylemeden önce o an süren yönlendirme konuşmasını kesiyor (`cancel()`). Bazı Android Chrome
+sürümleri, kesmeden hemen sonra sıraya giren ilk cümleyi okumadan "bitti" sayıyor. Arkasından gelen etken
+madde ve tarih cümleleri ise normal okunuyordu. Hatayı tarayıcıda, bu davranışı taklit eden bir ses
+motoruyla birebir yeniden ürettim. Testler gerçek ses motoru yerine taklidini kullandığı için önceden
+yakalanmamıştı. Düzeltme üç parçalı:
+- kesmeden sonra motor gerçekten susana kadar (en fazla 500 ms) bekleniyor;
+- sıraya önce sessiz, boş bir "feda" cümlesi konuyor;
+- ilk cümle gerçekçi bir sürede bitmediyse bütün metin bir kez baştan okunuyor.
+
+Uçtan uca test, motor bir ya da iki cümle yutsa da adın tam bir kez duyulduğunu doğruluyor. **Gerçek
+telefonda doğrulanmadı.**
+
+**8.2 "Ne ilacı" artık söyleniyor ve varsayılan olarak açık (gözden geçir).** Adın hemen ardından "İlaç
+grubu: ..." deniyor: TİTCK listesindeki ATC kodunun 2. düzeyi, yaygın gruplarda 3. düzey. Listede geçerli
+ATC kodu olan 22.529 ilacın hepsine bir ad düşüyor. 5. işte grup adı söylememiştim, çünkü veride grup adı
+yoktu ve "kural uydurma" ilkesine uymak istedim. Sen açıkça istediğin için DSÖ ATC grup başlıklarının sade
+Türkçe karşılıklarını yazdım (`js/atc-gruplari.js`, 89 ad). Bunlar benim çevirim. Eczacının gözden
+geçirmesi için hepsi ürün sayılarıyla `docs/eczaci-kontrol.md`'de listeli. Konuşmada "ilaç grubu"
+deniyor, "bu ilaç şu hastalık için" denmiyor; aynı gruptaki bir ilaç başka bir amaçla da yazılmış olabilir.
+
+**8.3 Uygulama sürümü 1.9.1.**

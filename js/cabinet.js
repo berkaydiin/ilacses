@@ -2,6 +2,7 @@
 // Tarama sonucunu değerlendirip ne söyleneceğine burada karar verilir.
 // Bu dosya tarayıcıya bağımlı değildir; Node'da test edilebilir.
 
+import { drugGroup } from './atc-gruplari.js';
 import { expiryText, spanText, durationText, clockText, slotName, speakableName, speakableIngredient, displayName, AYLAR } from './tr.js';
 
 const KEY = 'ilacses.dolap.v1';
@@ -576,6 +577,12 @@ export function evaluateScan(parsed, product, cabinet, now = new Date(), { atcWa
   if (flags.paoExpired) speech.push(paoSentence);
   if (flags.doubleDose) speech.push(doseSentence);
   speech.push(nameSentence);
+  // Ne ilacı olduğu: etken maddeden çoğu kişi bunu çıkaramaz (TİTCK listesindeki ATC koduna göre ilaç grubu)
+  const group = drugGroup(product?.atc || med?.atc);
+  if (group) {
+    speech.push(`İlaç grubu: ${group}.`);
+    facts.unshift({ label: 'Ne ilacı', value: group.charAt(0).toLocaleUpperCase('tr-TR') + group.slice(1) });
+  }
   if (med?.owner) speech.push(`Bu ilaç ${med.owner} için.`);
   if (ingredientSentence) speech.push(ingredientSentence);
   if (atcSentence) speech.push(atcSentence);

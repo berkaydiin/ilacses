@@ -125,6 +125,7 @@ const synth = {
   },
   // Uygulama uzun metni cümle cümle sıraya koyar; her parça sırayla okunur. Ses üretimi sıraya girerken başlar.
   speak(u) {
+    if (u.partIndex === -1) { setTimeout(() => u.onend && u.onend(), 0); return; }   // sessiz "feda" cümlesi
     u._p = window.__tts ? window.__tts(u.text, u.rate || 1) : null;
     this._q.push(u); this.pending = this.speaking; this.speaking = true;
     if (!this._cur) this._next();

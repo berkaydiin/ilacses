@@ -298,7 +298,7 @@ with sync_playwright() as p:
     page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/gercek-gtin-cromtol.png'))
     wait_js(page, 'window.__spoken.length && /Cromtol/.test(window.__spoken.at(-1).text)', timeout=15000)
     r_real = spoken(page)[-1]
-    check('gerçek barkod: ad ve etken madde', r_real.startswith('Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hidroklorür.'), r_real)
+    check('gerçek barkod: ad, ne ilacı olduğu ve etken madde', r_real.startswith('Cromtol 5 miligram tablet, 28 tablet. İlaç grubu: kalp ve tansiyon ilacı, beta bloker. Etken madde: nebivolol hidroklorür.'), r_real)
     page.screenshot(path=SHOTS / '16-gercek-liste.png', full_page=True)
 
     # Uygulama arka plana geçince kamera durur, dönünce yeniden açılır
@@ -653,6 +653,35 @@ with sync_playwright() as p:
         check(f'OCR: sayfa hatası yok ({label})', not oerr, ' | '.join(oerr[:3]))
         octx.close()
 
+    # Android Chrome hatası: cancel()'dan sonra ilk cümle okunmadan "bitti" sayılıyor; sonuçta ilacın adı kayboluyordu.
+    # Motor bir ya da iki cümle yutsa da ad duyulmalı.
+    for n_swallow in [1, 2]:
+        bctx = ob.new_context()
+        bctx.add_init_script("""window.__heard = []; window.__swallowed = [];
+          const s = { speaking: false, pending: false, _q: [], _cur: null, _t: null, _swallow: 0,
+            getVoices() { return [{ name: 'Test', lang: 'tr-TR', voiceURI: 't', localService: true }]; }, addEventListener() {},
+            cancel() { clearTimeout(this._t); const c = this._cur; this._q = []; this._cur = null; this.speaking = false; this.pending = false;
+              this._swallow = %d; c && c.onerror && c.onerror({ error: 'interrupted' }); },
+            speak(u) { this._q.push(u); this.pending = this.speaking; if (!this._cur) this._next(); },
+            _next() { const u = this._q.shift(); if (!u) { this.speaking = false; this.pending = false; return; }
+              this._cur = u; this.speaking = true; this.pending = this._q.length > 0;
+              if (this._swallow) { this._swallow--; window.__swallowed.push(u.text); this._t = setTimeout(() => { this._cur = null; u.onend && u.onend(); this._next(); }, 5); return; }
+              u.onstart && u.onstart();
+              this._t = setTimeout(() => { this._cur = null; window.__heard.push(u.text); u.onend && u.onend(); this._next(); }, Math.min(1500, 40 * u.text.length)); } };
+          Object.defineProperty(window, 'speechSynthesis', { value: s, configurable: true });
+          window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+          try { localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: true, onboardVersion: 2, mode: 'ses' })); sessionStorage.setItem('ilacses.ipucu', '1'); } catch (e) {}""" % n_swallow)
+        bp = bctx.new_page()
+        bp.goto(URL); wait_js(bp, 'window.ilacses && ilacses.speaker', timeout=10000)
+        bp.evaluate("""() => { ilacses.speaker.say('Kod ortada, telefonu sabit tut, okuyorum.', 'normal');
+          setTimeout(() => ilacses.speaker.say('Cromtol 5 miligram tablet, 28 tablet. Etken madde: nebivolol hidroklorür. Son kullanma tarihi 30 Nisan 2028.', 'high'), 300); }""")
+        bp.wait_for_timeout(8000)
+        heard_b = bp.evaluate('window.__heard')
+        check(f'ses motoru kesmeden sonra {n_swallow} cümle yutsa da ilacın adı duyulur (Android Chrome hatası)',
+              heard_b[:1] == ['Cromtol 5 miligram tablet, 28 tablet.'] and heard_b.count('Cromtol 5 miligram tablet, 28 tablet.') == 1 and 'Son kullanma tarihi 30 Nisan 2028.' in heard_b,
+              json.dumps(heard_b, ensure_ascii=False))
+        bctx.close()
+
     # Benzer etkili ilaç uyarısı (ATC 4. düzey): varsayılan kapalı; açılınca iki kipte de söylenir
     for mode, on in [('ses', False), ('ses', True), ('ekranokuyucu', True)]:
         actx = ob.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR')
@@ -681,6 +710,8 @@ with sync_playwright() as p:
             time.sleep(0.3)
         if on:
             check(f'benzer etkili ilaç uyarısı ({label})', hit and 'Benzer etkili ilaç' in ap.inner_text('#result-facts'), hit or '')
+            grp = next((t for t in heard()[n0:] if t.startswith('Cromtol') and 'İlaç grubu: kalp ve tansiyon ilacı, beta bloker.' in t), None)
+            check(f'gerçek listedeki ilaçta adın hemen ardından ne ilacı olduğu söylenir ({label})', grp and 'Ne ilacı' in ap.inner_text('#result-facts'), grp or '')
         else:
             check('ayar kapalıyken benzer etkili ilaç uyarısı yok', not hit and 'Benzer etkili ilaç' not in ap.inner_text('#result-facts'))
         actx.close()

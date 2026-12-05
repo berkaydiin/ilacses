@@ -762,3 +762,32 @@ test('parolalı yedek: doğru parolayla açılır, yanlışta açık hata, kısa
   const c2 = new Cabinet(memStore()); c2.importJson(plain);
   assert.equal(c2.get('08699536011097').nickname, 'Tansiyon ilacım');
 });
+
+// ---------- ne ilacı: ATC'ye göre ilaç grubu ----------
+import { drugGroup, ATC_LEVEL2 } from '../js/atc-gruplari.js';
+test('ilaç grubu: sade adlar, yaygın gruplarda 3. düzey, geçersiz kodda sessiz', () => {
+  assert.equal(drugGroup('N02BE01'), 'ağrı kesici ve ateş düşürücü');      // parasetamol
+  assert.equal(drugGroup('C07AB12'), 'kalp ve tansiyon ilacı, beta bloker');
+  assert.equal(drugGroup('J01CA04'), 'antibiyotik, penisilin grubu');
+  assert.equal(drugGroup('J01FA10'), 'antibiyotik');
+  assert.equal(drugGroup('A10BA02'), 'şeker düşürücü ilaç');
+  assert.equal(drugGroup('C10AA05'), 'kolesterol ilacı');
+  assert.equal(drugGroup('C07AB'), 'kalp ve tansiyon ilacı, beta bloker', '4. düzey kod da olur');
+  for (const bad of ['', null, 'DO3AX', 'V03AB17, V04CG05', 'Z99AA01']) assert.equal(drugGroup(bad), null, String(bad));
+  assert.ok(Object.values(ATC_LEVEL2).every((t) => t === t.toLocaleLowerCase('tr-TR') || /KOAH|Parkinson/.test(t)), 'küçük harf, cümle içinde okunur');
+});
+
+test('listedeki ATC kodlu her ilacın bir grup adı var', () => {
+  const d = JSON.parse(fs.readFileSync('data/ilaclar.json'));
+  const missing = d.rows.filter((r) => r[3] && !drugGroup(r[3])).map((r) => r[3]);
+  assert.deepEqual([...new Set(missing)], []);
+});
+
+test('sonuçta ilacın adından hemen sonra ne ilacı olduğu söylenir', () => {
+  const parsed = parseGs1('(01)08699536011097(17)280430(10)T2611');
+  const ev = evaluateScan(parsed, { gtin: '08699536011097', name: 'CROMTOL 5 MG TABLET, 28 TABLET', ingredient: 'nebivolol hcl', atc: 'C07AB12' }, new Cabinet(memStore()), new Date(2026, 11, 5));
+  assert.match(ev.speech, /^Cromtol 5 miligram tablet, 28 tablet\. İlaç grubu: kalp ve tansiyon ilacı, beta bloker\. Etken madde/);
+  assert.equal(ev.facts[0].label, 'Ne ilacı');
+  const none = evaluateScan(parsed, { gtin: '08699536011097', name: 'CROMTOL 5 MG TABLET, 28 TABLET', ingredient: 'nebivolol hcl', atc: '' }, new Cabinet(memStore()), new Date(2026, 11, 5));
+  assert.ok(!none.speech.includes('İlaç grubu'), 'kod yoksa uydurma yok');
+});

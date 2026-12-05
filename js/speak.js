@@ -90,7 +90,7 @@ export class Speaker {
    *   'normal' sıraya girer
    *   'low'    yönlendirme: bir şey konuşuluyorsa atlanır
    */
-  say(text, priority = 'normal', { rate, tag = null } = {}) {
+  say(text, priority = 'normal', { rate, tag = null, retry = false } = {}) {
     if (!text) return;
     if (priority !== 'low') this.tag = tag;      // örneğin 'ekran': yeni ekran duyurusu eskisini kesebilsin
     if (this.status) this.status.textContent = text;
@@ -113,15 +113,27 @@ export class Speaker {
     if (priority === 'high' && busy) speechSynthesis.cancel();
 
     const parts = priority === 'low' ? [text] : Speaker.sentences(text);
+    // Bazı Android Chrome sürümleri cancel()'dan hemen sonra sıraya giren ilk cümleyi okumadan "bitti" sayıyor;
+    // sonuç ekranında bu, ilacın adının (ilk cümle) hiç duyulmaması demek. İlk cümle gerçekçi bir sürede
+    // bitmediyse bütün metin bir kez daha baştan okunur.
+    const swallowed = (u) => u._sentAt && performance.now() - u._sentAt < Math.min(400, 25 * u.text.length);
     const us = parts.map((part, i) => {
       const u = new SpeechSynthesisUtterance(part);
       u.lang = 'tr-TR';
       if (this.voice) u.voice = this.voice;
       u.rate = rate || this.rate;
       u.fullText = text; u.partIndex = i;          // testler ve kayıt için: tüm cümle
-      u.onstart = () => { this.speaking = true; };
+      u.onstart = () => { this.speaking = true; u._sentAt = performance.now(); };
       const last = i === parts.length - 1;
-      u.onend = () => { this.speaking = speechSynthesis.speaking; if (last) fireEnd(); };
+      const retryIfSwallowed = () => {
+        if (i !== 0 || retry || priority === 'low' || token !== this._token || part.length < 4 || !swallowed(u)) return false;
+        this.say(text, 'high', { rate, tag, retry: true });
+        return true;
+      };
+      u.onend = () => {
+        if (retryIfSwallowed()) return;
+        this.speaking = speechSynthesis.speaking; if (last) fireEnd();
+      };
       u.onerror = (e) => {
         this.speaking = speechSynthesis.speaking;
         // Ağ sesi (internet gerekir) hata verdiyse telefondaki sese geçip kalan metni yeniden oku
@@ -130,14 +142,31 @@ export class Speaker {
           const local = this.voices.find((v) => v.localService !== false);
           if (local) { this.voice = local; if (token === this._token) this.say(parts.slice(i).join(' '), priority, { rate }); return; }
         }
+        if (e?.error !== 'interrupted' && retryIfSwallowed()) return;
         if (last || e?.error !== 'interrupted') fireEnd();
       };
       return u;
     });
-    const speakAll = () => us.forEach((u) => speechSynthesis.speak(u));
-    // iOS Safari'de cancel() hemen ardından gelen konuşmayı yutabiliyor; kısa bir ara ver
+    const speakAll = (afterCancel = false) => {
+      // Kesmeden sonra önce sessiz, boş bir "feda" cümlesi: motor ilk cümleyi yutacaksa bunu yutsun
+      // (yeniden denemede iki tane: motor bu kez daha fazlasını yutmuş olabilir)
+      for (let k = afterCancel ? (retry ? 2 : 1) : 0; k > 0; k--) {
+        const pad = new SpeechSynthesisUtterance(' ');
+        pad.volume = 0; pad.lang = 'tr-TR'; pad.partIndex = -1;
+        speechSynthesis.speak(pad);
+      }
+      const now = performance.now();
+      us.forEach((u) => { u._sentAt = now; speechSynthesis.speak(u); });
+    };
+    // cancel() eşzamansız: motor gerçekten susana kadar (en fazla 500 ms) bekle, sonra konuş.
+    // iOS Safari ve Android Chrome, susmadan gelen ilk cümleyi yutabiliyor.
     if (priority === 'high' && busy) {
-      this._delayed = setTimeout(() => { this._delayed = null; speakAll(); }, 80);
+      const t0 = performance.now();
+      const go = () => {
+        if (speechSynthesis.speaking && performance.now() - t0 < 500) { this._delayed = setTimeout(go, 40); return; }
+        this._delayed = null; speakAll(true);
+      };
+      this._delayed = setTimeout(go, 80);
     } else speakAll();
   }
 

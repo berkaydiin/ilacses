@@ -68,6 +68,21 @@ def main():
               'Bu kodlar 4. ya da 5. düzey biçimine uymuyor. Yok sayıldılar. Bazıları yazım hatası gibi duruyor (ör. "DO3AX":',
               'O harfi mi sıfır mı?), ama düzeltilmediler.', '', '| Ham kod | Ürün |', '|---|---|']
         L += [f'| `{k}` | {v} |' for k, v in bad.most_common()] + ['']
+    # "Ne ilacı" adları (js/atc-gruplari.js): sonuçta adın hemen ardından söylenir, bu özellik açık
+    src = (ROOT / 'js' / 'atc-gruplari.js').read_text(encoding='utf-8')
+    names = {}
+    for block in ('ATC_LEVEL3', 'ATC_LEVEL2'):
+        body = re.search(block + r' = \{(.*?)\};', src, re.S)[1]
+        for code, name in re.findall(r"([A-Z][0-9]{2}[A-Z]?): '([^']+)'", body): names[code] = name
+    used = collections.Counter()
+    for r in rows:
+        if r[3]: used[r[3][:4] if r[3][:4] in names else r[3][:3]] += 1
+    L += ['## "Ne ilacı" adları', '',
+          'Sonuç ekranında ve konuşmada ilacın adının hemen ardından "İlaç grubu: ..." deniyor. Bu özellik **açık**: kullanıcılar etken',
+          'maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC grup başlıklarının sade Türkçe karşılıkları',
+          '(`js/atc-gruplari.js`); 2. düzey, yaygın gruplarda 3. düzey. Eczacıya soru: her ad doğru ve kullanıcıyı yanıltmayacak kadar temkinli mi?', '',
+          '| Kod | Söylenen ad | Bu adı alan ürün | Uygun mu? (eczacı) |', '|---|---|---|---|']
+    L += [f'| {c} | {names[c]} | {used.get(c, 0)} | |' for c in sorted(names)] + ['']
     L += ['## Uyarı çıkarabilecek gruplar', '',
           'Her satırda grubun 4. düzey kodu, içindeki farklı 5. düzey kod sayısı, ürün sayısı ve listedeki etken madde',
           'yazımlarından örnekler var. Eczacının bakması gereken soru şu: Bu grupta iki farklı ilacın birlikte kullanılması,',

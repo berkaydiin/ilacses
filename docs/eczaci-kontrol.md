@@ -65,6 +65,130 @@ O harfi mi sıfır mı?), ama düzeltilmediler.
 | `S01AB02ve J01EB05` | 1 |
 | `D08A` | 1 |
 
+## "Ne ilacı" adları
+
+Sonuç ekranında ve konuşmada ilacın adının hemen ardından "İlaç grubu: ..." deniyor. Bu özellik **açık**: kullanıcılar etken
+maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC grup başlıklarının sade Türkçe karşılıkları
+(`js/atc-gruplari.js`); 2. düzey, yaygın gruplarda 3. düzey. Eczacıya soru: her ad doğru ve kullanıcıyı yanıltmayacak kadar temkinli mi?
+
+| Kod | Söylenen ad | Bu adı alan ürün | Uygun mu? (eczacı) |
+|---|---|---|---|
+| A01 | ağız ve diş ilacı | 88 | |
+| A02 | mide ilacı | 0 | |
+| A02A | mide asidini nötrleştiren ilaç | 63 | |
+| A02B | mide asidi, ülser ve reflü ilacı | 410 | |
+| A03 | mide ve bağırsak kramplarına karşı ilaç | 278 | |
+| A04 | bulantı ve kusma önleyici | 131 | |
+| A05 | safra ve karaciğer ilacı | 59 | |
+| A06 | kabızlık ilacı | 134 | |
+| A07 | ishal ve bağırsak ilacı | 129 | |
+| A08 | zayıflama ilacı | 10 | |
+| A09 | sindirim enzimi | 29 | |
+| A10 | şeker hastalığı ilacı | 0 | |
+| A10A | insülin | 91 | |
+| A10B | şeker düşürücü ilaç | 874 | |
+| A11 | vitamin | 387 | |
+| A12 | mineral takviyesi | 180 | |
+| A13 | tonik | 0 | |
+| A14 | anabolik ilaç | 11 | |
+| A15 | iştah açıcı | 0 | |
+| A16 | sindirim ve metabolizma ilacı | 125 | |
+| B01 | kan sulandırıcı | 0 | |
+| B01A | kan sulandırıcı | 396 | |
+| B02 | kanamayı durdurucu ilaç | 196 | |
+| B03 | kansızlık ilacı | 253 | |
+| B05 | serum ya da kan yerine geçen sıvı | 1768 | |
+| B06 | kan ilacı | 15 | |
+| C01 | kalp ilacı | 165 | |
+| C01A | kalp ilacı, dijital | 9 | |
+| C01B | kalp ritmi ilacı | 41 | |
+| C01D | göğüs ağrısı için damar genişletici | 59 | |
+| C02 | tansiyon ilacı | 128 | |
+| C03 | idrar söktürücü | 94 | |
+| C03C | idrar söktürücü | 52 | |
+| C04 | damar genişletici | 11 | |
+| C05 | damar koruyucu, varis ve hemoroid ilacı | 75 | |
+| C07 | kalp ve tansiyon ilacı, beta bloker | 188 | |
+| C08 | kalp ve tansiyon ilacı, kalsiyum kanal blokeri | 204 | |
+| C09 | tansiyon ilacı | 1018 | |
+| C10 | kolesterol ilacı | 580 | |
+| D01 | cilt mantar ilacı | 218 | |
+| D02 | cilt yumuşatıcı ve koruyucu | 19 | |
+| D03 | yara iyileştirici | 45 | |
+| D04 | kaşıntı giderici | 32 | |
+| D05 | sedef hastalığı ilacı | 35 | |
+| D06 | cilde sürülen antibiyotik | 104 | |
+| D07 | cilde sürülen kortizonlu ilaç | 193 | |
+| D08 | antiseptik, mikrop öldürücü | 62 | |
+| D09 | ilaçlı yara örtüsü | 2 | |
+| D10 | sivilce ilacı | 80 | |
+| D11 | cilt ilacı | 88 | |
+| G01 | kadın hastalıkları için mikrop ve mantar ilacı | 81 | |
+| G02 | kadın hastalıkları ilacı | 32 | |
+| G03 | hormon ilacı, cinsiyet hormonları | 125 | |
+| G03A | doğum kontrol hapı ya da hormonu | 51 | |
+| G04 | idrar yolu ve prostat ilacı | 514 | |
+| H01 | hipofiz hormonu | 91 | |
+| H02 | kortizon | 89 | |
+| H03 | tiroid ilacı | 86 | |
+| H04 | pankreas hormonu | 1 | |
+| H05 | kalsiyum dengesi ilacı | 64 | |
+| J01 | antibiyotik | 1655 | |
+| J01C | antibiyotik, penisilin grubu | 424 | |
+| J02 | mantar ilacı | 216 | |
+| J04 | verem ilacı | 86 | |
+| J05 | virüs ilacı | 292 | |
+| J06 | bağışıklık serumu | 118 | |
+| J07 | aşı | 149 | |
+| L01 | kanser ilacı | 920 | |
+| L02 | hormonal kanser ilacı | 91 | |
+| L03 | bağışıklığı güçlendirici ilaç | 69 | |
+| L04 | bağışıklık baskılayıcı ilaç | 523 | |
+| M01 | iltihap giderici ağrı kesici | 0 | |
+| M01A | iltihap giderici ağrı kesici | 860 | |
+| M02 | eklem ve kas ağrısı için sürülen ilaç | 163 | |
+| M03 | kas gevşetici | 267 | |
+| M04 | gut ilacı | 15 | |
+| M05 | kemik erimesi ilacı | 190 | |
+| M09 | kas ve iskelet ilacı | 2 | |
+| N01 | uyuşturma ve narkoz ilacı | 166 | |
+| N02 | ağrı kesici | 0 | |
+| N02A | güçlü ağrı kesici, opioid | 87 | |
+| N02B | ağrı kesici ve ateş düşürücü | 442 | |
+| N02C | migren ilacı | 71 | |
+| N03 | sara ilacı | 558 | |
+| N04 | Parkinson ilacı | 183 | |
+| N05 | sakinleştirici ve psikiyatri ilacı | 0 | |
+| N05A | psikiyatri ilacı, antipsikotik | 734 | |
+| N05B | kaygı giderici | 73 | |
+| N05C | uyku ilacı | 71 | |
+| N06 | psikiyatri ilacı | 15 | |
+| N06A | antidepresan | 421 | |
+| N06B | dikkat eksikliği ilacı, uyarıcı | 122 | |
+| N06D | bunama ilacı | 378 | |
+| N07 | sinir sistemi ilacı | 146 | |
+| P01 | parazit ilacı | 39 | |
+| P02 | bağırsak kurdu ilacı | 74 | |
+| P03 | bit ve uyuz ilacı | 24 | |
+| R01 | burun ilacı | 155 | |
+| R02 | boğaz ilacı | 41 | |
+| R03 | astım ve KOAH ilacı | 465 | |
+| R03A | astım ve KOAH için solunan ilaç | 308 | |
+| R05 | öksürük ve soğuk algınlığı ilacı | 360 | |
+| R06 | alerji ilacı | 274 | |
+| R07 | solunum ilacı | 11 | |
+| S01 | göz ilacı | 350 | |
+| S02 | kulak ilacı | 13 | |
+| S03 | göz ve kulak ilacı | 10 | |
+| V01 | alerji testi ve aşısı | 5 | |
+| V03 | zehirlenme ve özel tedavi ilacı | 244 | |
+| V04 | tanı testi | 12 | |
+| V06 | besin ürünü | 14 | |
+| V07 | tedavi dışı yardımcı ürün | 1 | |
+| V08 | görüntüleme için kontrast madde | 224 | |
+| V09 | tanı için radyoaktif ilaç | 127 | |
+| V10 | tedavi için radyoaktif ilaç | 8 | |
+
 ## Uyarı çıkarabilecek gruplar
 
 Her satırda grubun 4. düzey kodu, içindeki farklı 5. düzey kod sayısı, ürün sayısı ve listedeki etken madde

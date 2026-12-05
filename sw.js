@@ -1,10 +1,10 @@
 // Çevrimdışı çalışma: uygulama dosyaları ilk açılışta önbelleğe alınır.
 // CACHE adını elle yazma: tools/sw_surum.py uygulama sürümünü ve dosyaların özetini yazar (testler kontrol eder).
 // Yeni sürüm kurulunca bekler; uygulama kullanıcıya "yeni sürüm hazır" der, kullanıcı onaylayınca etkinleşir.
-const CACHE = 'ilacses-v1.9.0-0ae350d2';
+const CACHE = 'ilacses-v1.9.1-09aa4b1e';
 const CORE = [
   './', 'index.html', 'demo.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/skt.js', 'js/ocr.js', 'js/kasa.js', 'js/yedek.js', 'js/demo.js', 'css/demo.css', 'js/cabinet.js', 'js/db.js', 'js/decoder-worker.js', 'js/gs1.js', 'js/guidance.js',
+  'js/app.js', 'js/atc-gruplari.js', 'js/skt.js', 'js/ocr.js', 'js/kasa.js', 'js/yedek.js', 'js/demo.js', 'css/demo.css', 'js/cabinet.js', 'js/db.js', 'js/decoder-worker.js', 'js/gs1.js', 'js/guidance.js',
   'js/scanner.js', 'js/quality.js', 'js/quality-config.js', 'js/sound.js', 'js/speak.js', 'js/tr.js', 'js/reminders.js', 'js/history.js',
   'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm',
   'data/demo.json', 'data/ilaclar.json', 'data/ilaclar-surum.json',
