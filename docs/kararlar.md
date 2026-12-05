@@ -244,7 +244,7 @@ telefonda doğrulanmadı.**
 grubu: ..." deniyor: TİTCK listesindeki ATC kodunun 2. düzeyi, yaygın gruplarda 3. düzey. Listede geçerli
 ATC kodu olan 22.529 ilacın hepsine bir ad düşüyor. 5. işte grup adı söylememiştim, çünkü veride grup adı
 yoktu ve "kural uydurma" ilkesine uymak istedim. Sen açıkça istediğin için DSÖ ATC grup başlıklarının sade
-Türkçe karşılıklarını yazdım (`js/atc-gruplari.js`, 89 ad). Bunlar benim çevirim. Eczacının gözden
+Türkçe karşılıklarını yazdım (`js/atc-gruplari.js`: 93 adet 2. düzey, 22 adet 3. düzey ad). Bunlar benim çevirim. Eczacının gözden
 geçirmesi için hepsi ürün sayılarıyla `docs/eczaci-kontrol.md`'de listeli. Konuşmada "ilaç grubu"
 deniyor, "bu ilaç şu hastalık için" denmiyor; aynı gruptaki bir ilaç başka bir amaçla da yazılmış olabilir.
 
