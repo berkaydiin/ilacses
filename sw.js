@@ -1,12 +1,12 @@
 // Çevrimdışı çalışma: uygulama dosyaları ilk açılışta önbelleğe alınır.
 // CACHE adını elle yazma: tools/sw_surum.py uygulama sürümünü ve dosyaların özetini yazar (testler kontrol eder).
 // Yeni sürüm kurulunca bekler; uygulama kullanıcıya "yeni sürüm hazır" der, kullanıcı onaylayınca etkinleşir.
-const CACHE = 'ilacses-v1.10.0-f4d8b30c';
+const CACHE = 'ilacses-v1.10.1-76dc44fe';
 const CORE = [
   './', 'index.html', 'demo.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/atc-gruplari.js', 'js/skt.js', 'js/ocr.js', 'js/kasa.js', 'js/yedek.js', 'js/demo.js', 'css/demo.css', 'js/cabinet.js', 'js/db.js', 'js/decoder-worker.js', 'js/gs1.js', 'js/guidance.js',
-  'js/ses/motor.js', 'js/ses/isci.js', 'js/ses/okunus.js', 'js/ses/fonem.js',
-  'js/scanner.js', 'js/quality.js', 'js/quality-config.js', 'js/sound.js', 'js/speak.js', 'js/tr.js', 'js/reminders.js', 'js/history.js',
+  'js/ses/motor.js', 'js/ses/isci.js', 'js/ses/okunus.js', 'js/ses/fonem.js', 'js/ses/parcala.js',
+  'js/scanner.js', 'js/quality.js', 'js/quality-config.js', 'js/sound.js', 'js/speak.js', 'js/tr.js', 'js/tr-yazim.js', 'js/reminders.js', 'js/history.js',
   'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm', 'vendor/ort/ort.wasm.bundle.min.mjs',
   'data/demo.json', 'data/ilaclar.json', 'data/ilaclar-surum.json', 'data/ses-sozluk.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/mark.svg', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'tanitim.html', 'en.html', 'css/site.css', 'js/site.js', 'js/tanitim-demo.js',

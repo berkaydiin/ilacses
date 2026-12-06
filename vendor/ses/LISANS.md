@@ -12,3 +12,4 @@
 
 İlaçSes ücretsizdir ve ticari değildir. Proje ticari bir ürüne dönüşürse bu ses çıkarılmalı ya da ticari
 kullanıma izin veren bir sesle değiştirilmelidir.
+

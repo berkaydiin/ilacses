@@ -52,6 +52,7 @@ export function sozlukYukle(obj) { SOZLUK_ILAC = new Map(Object.entries(obj || {
 
 /** Kelime yabancı mı: Türkçede olmayan harf ve harf grupları */
 export function yabanciMi(w) {
+  if (/[çğıöşü]/.test(w)) return false;                // Türkçe harfli kelime yabancı sayılmaz
   return /[qwx]|ph|th|sh|ch|ck|gh|ee|oo|ou|tion|sion|^c[^aeıioöuüh]|[^aeıioöuüy]y[^aeıioöuüy]|[^aeıioöuüy]y$|^y[^aeıioöuü]/.test(w);
 }
 
@@ -89,6 +90,20 @@ export function yabanciOku(w) {
 export function okunus(text) {
   let s = String(text || '').normalize('NFC');
   s = s.replace(/[“”"«»]/g, '').replace(/[‘’`´]/g, "'").replace(/[–—]/g, ', ').replace(/…/g, '.');
+  // Noktalı kısaltmalar cümle sonu gibi okunmasın: "i.v." -> i ve, "I.U." -> ünite
+  s = s.replace(/(?<![\p{L}])((?:\p{L}\.){2,})/gu, (m) => {
+    const h = lower(m.replace(/\./g, ''));
+    if (h === 'iu' || h === 'iü') return 'ünite ';
+    return [...h].map((c) => HARF[c] || c).join(' ') + ' ';
+  });
+  // Romen rakamı: faktör VIII, tip II
+  s = s.replace(/(faktör(?:ü)?|factor|tip|evre|set)\s+([IVX]{1,5}|[ivx]{2,5})(?![\p{L}])/giu, (m, a, r) => {
+    const V = { i: 1, v: 5, x: 10 }; const t = r.toLowerCase(); let n = 0;
+    for (let i = 0; i < t.length; i++) { const x = V[t[i]], y = V[t[i + 1]] || 0; n += x < y ? -x : x; }
+    return n > 0 && n < 40 ? `${a} ${n}` : m;
+  });
+  // Bitişik yazılmış sayı ve harf: "30adet", "b12", "2x60" -> araya boşluk; sayılar arasındaki x "çarpı"
+  s = s.replace(/(\p{L})(\d)/gu, '$1 $2').replace(/(\d)(\p{L})/gu, '$1 $2').replace(/(\d)\s*[x×]\s*(?=\d)/gi, '$1 çarpı ');
   s = s.replace(/%\s?(\d+(?:[.,]\d+)?)/g, 'yüzde $1').replace(/(\d+(?:[.,]\d+)?)\s?%/g, 'yüzde $1');
   // Saat: 20:00 -> yirmi, 20:04 -> yirmi sıfır dört, 8:30 -> sekiz otuz
   s = s.replace(/\b(\d{1,2}):(\d{2})\b(?![.,]?\d)/g, (m, h, dk) => {

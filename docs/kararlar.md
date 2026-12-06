@@ -307,7 +307,7 @@ dosyasında:
 
 | Ölçüm | Sonuç |
 |---|---|
-| İlk sesin gelmesi, altı sık cümlenin ortancası | 362 ms (en uzunu 815 ms) |
+| İlk sesin gelmesi, altı sık cümlenin ortancası | 362 ms (en uzunu 815 ms); 1.10.1'de 414 ms |
 | Gerçek zaman çarpanı | 0,264 |
 | Açılış süresi, ağdan | 2,95 sn |
 | Açılış süresi, önbellekten | 3,30 sn |
@@ -336,4 +336,53 @@ Sınır: bu kurallar İngilizce okunuşu değil, Türkiye'de eczanede duyulan ok
 bir kısmı (örneğin "Euthyrox" → eutiroks) tartışmaya açık. Yanlış okunan bir ad görülürse
 `tools/ses_sozluk.mjs` içindeki elle düzeltme listesine eklenir.
 
-**9.9 Uygulama sürümü 1.10.0.**
+**9.9 Türkçe harf ve okunuş denetimi (sürüm 1.10.1).** Kullanıcı Türkçe karakterlerde sorun bildirdi.
+Kulakla tek tek dinlemek yerine bir denetim aracı yazdım (`tools/okunus_denetim.mjs`). Araç, TİTCK
+listesindeki bütün ilaç adlarını ve etken maddeleri, uygulamanın kendi cümleleriyle birlikte (27.669 metin)
+uygulamadaki yoldan geçiriyor ve hata türlerini sayıyor. Düzeltmeden önce ve sonra:
+
+| Hata | Önce | Sonra |
+|---|---|---|
+| Kısaltma kelimenin içinde açılıyor ("SOLÜSYONU" → "solüsyonüsyonu", "KAPSÜL" → "kapsülül") | 99 | 0 |
+| Büyük I'lı kelime i'yle okunuyor ("HAZIRLAMAK" → "hazirlamak") | 1.586 | 13 |
+| Okunuşta rakam ya da simge kalıyor ("30adet", "2x60", "b12") | 579 | 0 |
+| Noktalı kısaltma cümle sonu gibi okunuyor ("i.v.", "I.U.") | 132 | 0 |
+| Türkçe harfli kelimeye yabancı okunuş kuralı uygulanıyor | 36 | 0 |
+
+Kalan 13 kayıt hata değil: "Kabi" bir marka, "alanin" bir amino asit, "SALI.TES" de kısaltma.
+
+Nedenler ve düzeltmeler:
+- **Kelime sınırı.** JavaScript'in `\b`'si Ü, Ş, İ'yi harf saymıyor. "SOL" kısaltması "SOLÜSYONU"nun
+  içinde eşleşiyordu. tr.js'deki bütün kısaltma kuralları artık Unicode harf sınırıyla çalışıyor. Bu hata
+  ekrandaki adı ve telefonun sesini de bozuyordu.
+- **Kaybolan Türkçe harfler.** TİTCK büyük harfle yazarken İ yerine I, Ç yerine C kullanabiliyor.
+  `tools/ses_sozluk.mjs` artık `js/tr-yazim.js` dosyasını da üretiyor. Bu dosyada Türkçe sıklık listesine göre
+  108 kelimenin doğru yazımı var ("HAZIRLAMAK" → hazırlamak, "ICIN" → için, "COZELTI" → çözelti). Karışık
+  harfle yazılmış adlarda büyütme sırasında kaybolan ı da korunuyor ("takılan").
+- **Sayılar.** "50,000 I.U." artık "elli bin ünite" okunuyor (eskiden "elli virgül sıfır sıfır sıfır").
+  Bitişik sayı ve harf ayrılıyor, "Faktör VIII" "faktör sekiz" okunuyor.
+- **Vurgu.**
+  - -yor ekinde vurgu bir önceki hecede (konuşˈuyor).
+  - Çoğul ve vasıta ekinde vurgu çoğul ekinde (ilaçlˈarla).
+  - "değil" ve "henüz"de vurgu ilk hecede.
+  - Olumsuzluk ekinin "zamanı", "düğmesine" gibi adlarda yanlışlıkla yakalanması düzeldi.
+  - ğ'nin iki yanında aynı ünlü varsa tek uzun ünlü okunuyor (çubˈuː).
+- **Ölçüm.** eSpeak'le karşılaştırma 4.769 cümlede yapıldı. Fonem farkı %0,97, kelimelerin %96,2'si birebir
+  aynı, Türkçe harfli 11.271 kelimenin %97,75'i aynı. Kalan farkların çoğu eSpeak sözlüğünün vurgu
+  tercihleri ("salımlı", "kullanım" gibi kelimelerde eSpeak ilk heceyi vurguluyor; Türkçede vurgu sonda).
+  Bunları taklit etmedim.
+
+**9.10 Duraklamalar ve hız.** Kullanıcı cümleler ve kelimeler arasında biraz daha boşluk istedi.
+- Metin artık cümlelerin yanında virgül, iki nokta ve noktalı virgülden de bölünüyor (`js/ses/parcala.js`).
+  Tek kelimelik parça ("Dikkat,") sonrakiyle birleşiyor.
+- Duraklama cümle sonunda 0,5 sn, yan cümlede 0,25 sn.
+- Konuşma modelin kendi hızından %10 yavaş, ilaç adları daha ayrık duyuluyor.
+- Bu bilgisayardaki yeni ölçüm: ilk sesin gelmesi ortanca 414 ms, gerçek zaman çarpanı 0,278
+  (`docs/olcumler/ses-tarayici.json`).
+
+**9.11 İngilizce kelimeler için ikinci ses denendi, bırakıldı.** İngilizce kelimeleri ayrı bir İngilizce sesle
+(Piper en_US-joe, CC0) okuyan bir sürüm yapıldı ve dinlendi. Kullanıcı yalnız Türkçe sesi daha iyi buldu:
+cümle içinde ses değişmesi kopuk duruyordu, indirme de 14 MB büyüyordu. Geri alındı; İngilizce ve Latince adlar
+Türkçe sesle, eczanede okunduğu gibi okunmaya devam ediyor (9.8).
+
+**9.12 Uygulama sürümü 1.10.1.**

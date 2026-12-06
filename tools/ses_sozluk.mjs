@@ -5,7 +5,6 @@
 //  3. Türkçe kelime (sözlükte var ya da Türkçe ekle bitiyor): dokunulmaz.
 // Kullanım: node tools/ses_sozluk.mjs [--goster N]
 import { readFileSync, writeFileSync } from 'node:fs';
-import { speakableName, speakableIngredient } from '../js/tr.js';
 import { yabanciOku, yabanciMi } from '../js/ses/okunus.js';
 
 const ROOT = new URL('../', import.meta.url);
@@ -37,6 +36,57 @@ function turkcele(w) {
 
 const db = JSON.parse(readFileSync(new URL('data/ilaclar.json', ROOT)));
 const fi = Object.fromEntries(db.fields.map((f, i) => [f, i]));
+
+// Büyük harfli adlarda Türkçe harfler kayboluyor: "HAZIRLAMAK" (ı), "ICIN" (İÇİN), "COZELTI" (ÇÖZELTİ).
+// Uygulama I'yı i, C'yi c sayıyor. Türkçe sıklık listesinde Türkçe harfli biçimi açıkça daha sık olan kelimeler
+// için doğru küçük harf yazımı (js/tr-yazim.js); ekran, telefonun sesi ve kendi ses birlikte düzelir.
+const yazim = {};
+const buyukler = new Set();
+for (const r of db.rows) for (const w of String(r[fi.name]).match(/[A-ZÇĞİÖŞÜ]+/g) || []) if (/[ICGOSU]/.test(w) && w.length >= 3) buyukler.add(w);
+const KAR = { c: 'ç', g: 'ğ', i: 'ı', o: 'ö', s: 'ş', u: 'ü' };
+const KISA_TR = new Set(['TUP', 'SAC', 'ARTI', 'ICI', 'COK', 'AŞI', 'DIŞ', 'SIVI', 'İCİN', 'ICIN', 'GOZ', 'YAGI', 'TANI']);
+for (const W of buyukler) {
+  const w = (/[İı]/.test(W) ? W : W.replace(/I/g, 'i')).toLocaleLowerCase('tr-TR');   // uygulamanın bugünkü okuyuşu
+  const pos = [...W].map((c, i) => ('ICGOSU'.includes(c) ? i : -1)).filter((i) => i >= 0);
+  if (pos.length > 10) continue;
+  let best = w, bn = sik(w);
+  for (let m = 1; m < 1 << pos.length; m++) {
+    const a = [...w]; pos.forEach((p, k) => { if (m & (1 << k)) a[p] = W[p] === 'I' ? (a[p] === 'i' ? 'ı' : 'i') : KAR[a[p]]; });
+    const v = a.join(''), n = sik(v);
+    if (n > bn * 2 && n >= 20) { best = v; bn = n; }
+  }
+  // Kısa kelimeler İngilizce olabilir (CARE, ONE): 5 harften kısaysa yalnız bilinen Türkçe kelimeler
+  if (best !== w && (W.length >= 5 || KISA_TR.has(W))) yazim[W] = best;
+}
+// Etken maddeler küçük harfle ama yer yer Türkçe harfsiz yazılmış ("zeytinyaği", "karişimi")
+const kucukler = new Set();
+for (const r of db.rows) for (const w of String(r[fi.ingredient] || '').match(/[a-zçğıöşü]+/g) || []) if (/[cgiosu]/.test(w) && w.length >= 4) kucukler.add(w);
+for (const w of kucukler) {
+  const pos = [...w].map((c, i) => ('cgiosu'.includes(c) ? i : -1)).filter((i) => i >= 0);
+  if (pos.length > 10) continue;
+  let best = w, bn = sik(w);
+  for (let m = 1; m < 1 << pos.length; m++) {
+    const a = [...w]; pos.forEach((p, k) => { if (m & (1 << k)) a[p] = KAR[a[p]]; });
+    const v = a.join(''), n = sik(v);
+    if (n > bn * 2 && n >= 20) { best = v; bn = n; }
+  }
+  if (best !== w) yazim[w] = best;
+}
+// Sıklık listesinde bulunmayan, ama ilaç adlarında çok geçen Türkçe kelimeler (elle; büyük harfle yazılış -> doğrusu)
+Object.assign(yazim, {
+  COZELTI: 'çözelti', COZELTISI: 'çözeltisi', SUSPANSIYON: 'süspansiyon', INFUZYON: 'infüzyon', INFUZYONLUK: 'infüzyonluk',
+  KLORUR: 'klorür', SOLUSYON: 'solüsyon', SOLUSYONU: 'solüsyonu', GRANUL: 'granül', SASE: 'saşe', AGIZDA: 'ağızda',
+  HAZIRLAMADA: 'hazırlamada', SISE: 'şişe', DAGILAN: 'dağılan', UZATILMIS: 'uzatılmış', OVUL: 'ovül', EMULSIYON: 'emülsiyon',
+  ENJEKTOR: 'enjektör', KULLANIMLIK: 'kullanımlık', DAMLASI: 'damlası', SURUP: 'şurup', KAPSUL: 'kapsül', ICEREN: 'içeren',
+  ICIN: 'için', CIGNEME: 'çiğneme', COCUK: 'çocuk', COCUKLAR: 'çocuklar', BUYUK: 'büyük', KUCUK: 'küçük', TUP: 'tüp',
+});
+writeFileSync(new URL('js/tr-yazim.js', ROOT), `// tools/ses_sozluk.mjs üretir: TİTCK'nin büyük harfli adlarında Türkçe harfi kaybolmuş kelimelerin doğru yazımı\n`
+  + `export const TR_YAZIM = ${JSON.stringify(Object.fromEntries(Object.entries(yazim).sort(([a], [b]) => a.localeCompare(b, 'tr'))))};\n`);
+console.log(`büyük harfli kelime: ${buyukler.size}, Türkçe harfle düzeltilen: ${Object.keys(yazim).length}`);
+
+// tr.js yeni yazım tablosunu kullansın diye ancak şimdi yüklenir
+const { speakableName, speakableIngredient } = await import('../js/tr.js');
+
 const sayi = new Map();
 for (const r of db.rows) {
   for (const t of [speakableName(r[fi.name]), speakableIngredient(r[fi.ingredient] || '')]) {

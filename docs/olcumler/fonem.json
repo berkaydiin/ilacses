@@ -1,31 +1,33 @@
 {
  "ilaç adı": {
-  "fonem": 118204,
-  "fonem_hata_orani": 0.0105,
-  "kelime": 15412,
-  "kelime_dogru_orani": 0.974
+  "fonem": 234518,
+  "fonem_hata_orani": 0.008,
+  "kelime": 31441,
+  "kelime_dogru_orani": 0.97
  },
  "etken madde": {
-  "fonem": 24943,
-  "fonem_hata_orani": 0.0401,
-  "kelime": 2027,
-  "kelime_dogru_orani": 0.9295
+  "fonem": 48119,
+  "fonem_hata_orani": 0.0127,
+  "kelime": 4876,
+  "kelime_dogru_orani": 0.9356
  },
  "uygulama": {
-  "fonem": 9618,
-  "fonem_hata_orani": 0.0481,
-  "kelime": 1211,
-  "kelime_dogru_orani": 0.8324
+  "fonem": 9620,
+  "fonem_hata_orani": 0.0376,
+  "kelime": 1219,
+  "kelime_dogru_orani": 0.8704
  },
  "toplam": {
-  "cumle": 2519,
-  "fonem": 152765,
-  "fonem_hata_orani": 0.0177,
-  "kelime_dogru_orani": 0.96,
+  "cumle": 4769,
+  "fonem": 292257,
+  "fonem_hata_orani": 0.0097,
+  "kelime_dogru_orani": 0.9623,
   "hata_turleri": {
-   "ses farkı": 216,
-   "yalnız vurgu yeri": 530,
-   "kelime sayısı farklı": 73
-  }
+   "ses farkı": 553,
+   "yalnız vurgu yeri": 863,
+   "kelime sayısı farklı": 16
+  },
+  "turkce_harfli_kelime": 11271,
+  "turkce_harfli_kelime_dogru_orani": 0.9775
  }
 }

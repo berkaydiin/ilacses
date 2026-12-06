@@ -1,6 +1,8 @@
 // Uygulamanın kendi sesi (ana iş parçacığı tarafı): iş parçacığını yönetir, üretilen sesi sırayla çalar.
 // Hazır olana kadar ve bir sorun çıkarsa Speaker telefonun sesine döner; bu sınıf yalnızca kendi sesini bilir.
 
+export const DURAK = { cumle: 0.5, yan: 0.25 };
+
 export class KendiSes {
   constructor({ isciUrl = new URL('./isci.js', import.meta.url) } = {}) {
     this.isciUrl = isciUrl;
@@ -76,7 +78,8 @@ export class KendiSes {
     const buf = ctx.createBuffer(1, m.pcm.length, m.sr);
     buf.copyToChannel(m.pcm, 0);
     const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
-    const bosluk = m.k === 0 ? 0 : (/[.!?]$/.test(a.sonMetin || '') ? 0.22 : 0.08);   // cümle arası kısa duraklama
+    // Duraklama: cümle sonundan sonra 0,5 sn, virgül/iki noktadan sonra 0,25 sn
+    const bosluk = m.k === 0 ? 0 : (/[.!?]$/.test(a.sonMetin || '') ? DURAK.cumle : DURAK.yan);
     const bas = Math.max(ctx.currentTime + 0.02, a.zaman + bosluk);
     src.start(bas);
     a.zaman = bas + buf.duration; a.sonMetin = m.metin; a.kaynaklar.push(src); a.gelen++;

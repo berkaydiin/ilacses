@@ -713,7 +713,7 @@ with sync_playwright() as p:
                   f'parça süreleri {kay}, konuşurken meşgul={busy}')
             onb = kp.evaluate("""async () => { const c = await caches.open('ilacses-ses-1'); return (await c.keys()).map(r => r.url.split('/').pop()).sort(); }""")
             check('kendi sesi dosyaları ayrı önbellekte (sürüm güncellemesinde silinmez)',
-                  onb == ['ort-wasm-simd-threaded.wasm.gz', 'tr-dfki-int8.onnx.gz', 'tr-dfki.json'], str(onb))
+                  {'ort-wasm-simd-threaded.wasm.gz', 'tr-dfki-int8.onnx.gz', 'tr-dfki.json'} <= set(onb), str(onb))
             # Uzun cümle konuşurken "Sustur": hemen susar
             n0 = kp.evaluate('window.__kaynak.length')
             kp.evaluate("ilacses.speaker.say('Bu uzun bir deneme cümlesidir, araya girip susturacağım. Sonraki cümleler hiç duyulmamalı. Hiç biri.', 'high')")

@@ -11,7 +11,7 @@ const isV = (c) => !!c && UNLU.includes(c);
 // Vurgusuz küçük kelimeler (bağlaç, soru eki, sayı olarak "bir")
 const VURGUSUZ = new Set(['ve', 'ile', 'de', 'da', 'ki', 'mi', 'mı', 'mu', 'mü', 'bir', 'bu', 'şu', 'misin', 'mısın', 'musun', 'müsün']);
 // Vurgusu ilk hecede olan sık kelimeler (Türkçede yer adları, bazı zarflar ve ay adları böyledir)
-const ILK_HECE = new Set(['nisan', 'ekim', 'şimdi', 'sonra', 'yarın', 'bugün', 'ancak', 'belki', 'yalnız', 'hemen', 'nasıl',
+const ILK_HECE = new Set(['değil', 'henüz', 'nisan', 'ekim', 'şimdi', 'sonra', 'yarın', 'bugün', 'ancak', 'belki', 'yalnız', 'hemen', 'nasıl',
   'ankara', 'türkiye', 'avrupa', 'lütfen', 'evet', 'hayır', 'sekiz', 'otuz', 'dokuz', 'seksen', 'doksan', 'neden', 'ama',
   'nerede', 'niçin', 'çünkü', 'mesela', 'tabii', 'aşağı', 'yukarı', 'önce', 'artık', 'hiç', 'öyle', 'böyle', 'şöyle']);
 
@@ -40,8 +40,16 @@ export function kelimeFonem(word, vurgu = true) {
   else if (ILK_HECE.has(w)) vh = 0;
   else {
     // Olumsuzluk ve ad-fiil eki -ma/-me vurgu almaz, vurgu önündeki hecede kalır: kullanma, almadın, gelmedi
-    const mi = sy.findIndex((h, i) => i >= 1 && /^(ma|me|maz|mez)$/.test(h) && (i === sy.length - 1 || /^[dyzsnl]/.test(sy[i + 1])));
-    if (mi > 0) vh = mi - 1;
+    // (-maz/-mez vurgulu olduğu için listede yok; "zamanı", "düğmesine" gibi adlar yanlış yakalanmasın diye
+    //  ardından yalnız d, y, z ile başlayan ek gelirse sayılır)
+    const mi = sy.findIndex((h, i) => i >= 1 && /^(ma|me)$/.test(h) && (i === sy.length - 1 || /^[dyz]/.test(sy[i + 1])));
+    // Şimdiki zaman -yor: vurgu yor'dan önceki ünlüde (konuşuyor, açılıyor, görünmüyor)
+    const yi = sy.findIndex((h, i) => i >= 1 && /^yor/.test(h));
+    // Çoğul + vasıta eki (-lar-la, -ler-le): vurgu çoğul ekinde (ilaçlarla, adımlarla)
+    const n = sy.length;
+    if (yi > 0) vh = yi - 1;
+    else if (mi > 0) vh = mi - 1;
+    else if (n >= 3 && /^(la|le)$/.test(sy[n - 1]) && /^(lar|ler)$/.test(sy[n - 2])) vh = n - 2;
     else if (sy.length >= 2 && /(yum|um)$/.test(sy[sy.length - 1]) && /[iy]um$/.test(w)) vh = sy.length - 2;   // sodyum, potasyum, ipratropium
     else if (w.startsWith('mililitre') && w.length > 9) vh = 2;                         // mililitrede: mili-LİT-re-de
   }
@@ -69,7 +77,21 @@ export function kelimeFonem(word, vurgu = true) {
       out.push(...unsuzSes(c, w, pos, prev, next, out));
     }
   });
-  return out;
+  return ğBirlestir(out);
+}
+
+// "çubuğu", "ağaç": ğ'nin iki yanında aynı ünlü varsa tek uzun ünlü okunur (ʊː), vurgu korunur
+const AYNI = { a: 'a', ɯ: 'ɯ', o: 'o', ɔ: 'o', u: 'u', ʊ: 'u', e: 'e', ɛ: 'e', æ: 'e', i: 'i', ɪ: 'i', œ: 'œ', y: 'y', ø: 'y' };
+function ğBirlestir(f) {
+  for (let i = 1; i < f.length - 1; i++) {
+    if (f[i] !== 'ː') continue;
+    const v1 = f[i - 1]; let j = i + 1; const vurgulu = f[j] === 'ˈ'; if (vurgulu) j++;
+    if (AYNI[v1] && AYNI[v1] === AYNI[f[j]]) {
+      const yeni = [...f.slice(0, i - 1), ...(vurgulu ? ['ˈ'] : []), f[j], 'ː', ...f.slice(j + 1)];
+      return ğBirlestir(yeni);
+    }
+  }
+  return f;
 }
 
 function unluSes(c, closed, final, coda) {

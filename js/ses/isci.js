@@ -1,7 +1,8 @@
 // Uygulamanın kendi sesi: metinden konuşma üreten iş parçacığı (Web Worker).
 // Model ve çalışma zamanı bir kez indirilir, telefonda ayrı bir önbellekte kalır; metin hiçbir yere gönderilmez.
-import { okunus, sozlukYukle } from './okunus.js';
-import { cumleFonem, cumleler, kimlikler } from './fonem.js';
+import { sozlukYukle } from './okunus.js';
+import { cumleFonem, kimlikler } from './fonem.js';
+import { parcala } from './parcala.js';
 
 export const SES_ONBELLEK = 'ilacses-ses-1';
 const KOK = new URL('../../', import.meta.url);
@@ -13,6 +14,7 @@ const DOSYALAR = {
 };
 
 let ort = null, oturum = null, ayar = null;
+const YAVAS = 1.1;
 const iptal = new Set();
 let sira = Promise.resolve();
 
@@ -64,18 +66,19 @@ async function yukle() {
   const t1 = performance.now();
   oturum = await ort.InferenceSession.create(model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
   const t2 = performance.now();
-  await uret(cumleFonem('tamam.'), 1);       // ısınma: ilk gerçek cümle daha çabuk başlasın
+  await uret(oturum, ayar, cumleFonem('tamam.'), 1);       // ısınma: ilk gerçek cümle daha çabuk başlasın
   yolla({ tip: 'hazir', sure: { indirme_ve_acma: Math.round(t1 - t0), oturum: Math.round(t2 - t1), isinma: Math.round(performance.now() - t2) } });
 }
 
 // Tek parça üretir; ses Float32Array
-async function uret(fonemler, hiz) {
+async function uret(oturum, ayar, fonemler, hiz) {
   const ids = kimlikler(fonemler, ayar.phoneme_id_map);
   const inf = ayar.inference;
   const feeds = {
     input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
     input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
-    scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale, inf.length_scale / (hiz || 1), inf.noise_w]), [3]),
+    // YAVAS: modelin kendi hızı ilaç adları için biraz hızlı; kelimeler daha ayrık duyulsun diye %10 yavaş
+    scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale, (inf.length_scale * YAVAS) / (hiz || 1), inf.noise_w]), [3]),
   };
   const out = await oturum.run(feeds);
   const ses = out[oturum.outputNames[0]].data;
@@ -86,26 +89,13 @@ async function uret(fonemler, hiz) {
   return pcm;
 }
 
-/** Metni parçalar: cümleler; uzun ilk cümle virgülden bölünür ki ilk ses çabuk başlasın */
-export function parcala(metin) {
-  const out = [];
-  cumleler(okunus(metin)).forEach((c, i) => {
-    if (i === 0 && c.length > 60) {
-      const k = c.indexOf(', ');
-      if (k > 12 && k < c.length - 12) { out.push(c.slice(0, k + 1), c.slice(k + 2)); return; }
-    }
-    out.push(c);
-  });
-  return out;
-}
-
 async function konus({ id, metin, hiz }) {
   const parcalar = parcala(metin);
   yolla({ tip: 'basla', id, n: parcalar.length });
   for (let k = 0; k < parcalar.length; k++) {
     if (iptal.has(id)) { iptal.delete(id); return; }
     const t0 = performance.now();
-    const pcm = await uret(cumleFonem(parcalar[k]), hiz);
+    const pcm = await uret(oturum, ayar, cumleFonem(parcalar[k]), hiz);
     yolla({ tip: 'parca', id, k, n: parcalar.length, metin: parcalar[k], pcm, sr: ayar.audio.sample_rate,
       sure: Math.round(performance.now() - t0) }, [pcm.buffer]);
   }

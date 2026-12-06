@@ -824,7 +824,7 @@ test('fonemler: Türkçe ses kuralları', () => {
   assert.equal(f('kalem'), 'kalˈæm');                   // l/m/n önünde e -> æ
   assert.equal(f('ilacı'), 'iɫadʒˈɯ');                  // art ünlü yanında kalın l, c -> dʒ
   assert.equal(f('ağrı'), 'aːɾˈɯ');                    // ğ önceki ünlüyü uzatır, ünlüler arası ɾ
-  assert.equal(f('değil'), 'dejˈɪl');                   // ince ünlüden sonra ğ -> j
+  assert.equal(f('değil'), 'dˈejɪl');                   // ince ünlüden sonra ğ -> j; vurgu ilk hecede
   assert.equal(f('gece'), 'ɟedʒˈɛ');                     // ince ünlü önünde g -> ɟ
   assert.equal(f('dikkat'), 'dikːˈat');                  // ikiz patlamalı uzar
   assert.equal(f('kullanma'), 'kʊɫɫˈanma');              // -ma eki vurgusuz
@@ -871,3 +871,40 @@ test('ilaç okunuş sözlüğü: Türkçe harfsiz yazımlar ve yabancı adlar; T
   assert.equal(okunus('Coraspin 100 miligram'), 'koraspin yüz miligram');
   sozlukYukle({});
 });
+
+test('Türkçe harfler: büyük harfli adlarda kaybolan harfler geri gelir, kısaltmalar kelimenin içinde açılmaz', () => {
+  assert.equal(speakableName('% 10 MANNITOL SOLÜSYONU, 500 ML SETLI'), 'Yüzde 10 mannitol solüsyonu, 500 mililitre setli');
+  assert.equal(speakableName('EVINOLLE 400 I.U. YUMUŞAK KAPSÜL, 30 ADET'), 'Evinolle 400 ünite yumuşak kapsül, 30 adet');
+  assert.equal(speakableName('ALFASID ORAL SUSPANSIYON HAZIRLAMAK ICIN KURU TOZ 250 MG/5 ML, 40 ML'),
+    'Alfasid oral süspansiyon hazırlamak için kuru toz her 5 mililitrede 250 miligram, 40 mililitre');
+  assert.equal(speakableName('Skyrizi 180 mg (1 adet vücuda takılan enjektör)'), 'Skyrizi 180 miligram (1 adet vücuda takılan enjektör)');
+  assert.equal(speakableName('DEVIT-3 300,000 I.U./ML'), 'Devit-3 her mililitrede 300000 ünite');
+  assert.equal(speakableName('KOAGÜLASYON FAKTÖR VIII 500 IU'), 'Koagülasyon faktör 8 500 ünite');
+  assert.equal(displayName('GÖZ DAMLASI, COZELTI 5 ML'), 'Göz damlası, çözelti 5 ml');
+});
+
+test('okunuş: noktalı kısaltma, bitişik sayı, vitamin adı, Romen rakamı', () => {
+  assert.equal(okunus('i.v. infüzyon'), 'i ve infüzyon');
+  assert.equal(okunus('30adet'), 'otuz adet');
+  assert.equal(okunus('2x60 mililitre'), 'iki çarpı altmış mililitre');
+  assert.equal(okunus('vitamin B12 ve D3'), 'vitamin be on iki ve de üç');
+  assert.equal(okunus('faktörü XIII'), 'faktörü on üç');
+});
+
+test('fonem: Türkçe vurgu ve ğ kuralları', () => {
+  const f = (w) => kelimeFonem(w).join('');
+  assert.equal(f('konuşuyor'), 'konuʃˈujɔr');          // -yor: vurgu önceki hecede
+  assert.equal(f('zamanı'), 'zamanˈɯ');                 // ad, olumsuzluk eki sanılmaz
+  assert.equal(f('almadın'), 'ˈaɫmadɯn');               // olumsuzluk eki vurgusuz
+  assert.equal(f('ilaçlarla'), 'iɫatʃɫˈarɫa');          // -lar-la
+  assert.equal(f('çubuğu'), 'tʃubˈʊː');                 // ğ'nin iki yanındaki aynı ünlü tek uzun ünlü
+  assert.equal(f('ağaç'), 'ˈaːtʃ');
+});
+
+test('kendi ses: metin cümle ve yan cümlelere bölünür (araya duraklama girer)', async () => {
+  const { parcala } = await import('../js/ses/parcala.js');
+  assert.deepEqual(parcala('Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet.'),
+    ['Tansiyon ilacım.', 'kromtol beş miligram tablet,', 'yirmi sekiz tablet.']);
+  assert.deepEqual(parcala('Dikkat, bu ilacın tarihi geçmiş.'), ['Dikkat, bu ilacın tarihi geçmiş.']);
+});
+
