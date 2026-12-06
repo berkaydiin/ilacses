@@ -118,6 +118,13 @@ a:hover { text-decoration-thickness: 2px; }
   border-radius: 50%; background: var(--accent); color: #fff; font: 500 16px 'Red Hat Text', sans-serif; vertical-align: 3px; }
 .step p { color: var(--muted); }
 
+/* Tanıtım filmi (16:9) */
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 20px; background: var(--ink); }
+/* Oynatma düğmeleri videonun içinde: odak onlardayken çerçeve filmin etrafında görünür */
+.film { border-radius: 20px; }
+.film video:focus-visible { outline: none; }
+.film:focus-within { outline: 4px solid #b45309; outline-offset: 4px; }
+
 /* Video ve adımlar */
 .split--video { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-items: start; }
 .phone--video { max-width: 340px; width: 100%; }

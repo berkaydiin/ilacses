@@ -1,0 +1,73 @@
+// İlaç adlarında ve etken maddelerde geçen kelimelerin okunuş sözlüğünü üretir: data/ses-sozluk.json
+// Kaynak: data/ilaclar.json (TİTCK). Türkçe sözcük sıklığı: tools/veri/tr_50k.txt (FrequencyWords, CC BY-SA 4.0).
+//  1. Türkçe harfleri düşmüş yazım ("icin", "cozelti"): Türkçe harfli biçimi sözlükte çok daha sıksa ona çevrilir.
+//  2. Türkçede olmayan kelime ("amoxicillin", "Coraspin"): İngilizce/Latince okunuşla yeniden yazılır.
+//  3. Türkçe kelime (sözlükte var ya da Türkçe ekle bitiyor): dokunulmaz.
+// Kullanım: node tools/ses_sozluk.mjs [--goster N]
+import { readFileSync, writeFileSync } from 'node:fs';
+import { speakableName, speakableIngredient } from '../js/tr.js';
+import { yabanciOku, yabanciMi } from '../js/ses/okunus.js';
+
+const ROOT = new URL('../', import.meta.url);
+const lower = (s) => s.toLocaleLowerCase('tr-TR');
+const SIK = new Map();
+for (const line of readFileSync(new URL('tools/veri/tr_50k.txt', ROOT), 'utf8').split('\n')) {
+  const [w, n] = line.trim().split(' '); if (w) SIK.set(w, +n);
+}
+const sik = (w) => SIK.get(w) || 0;
+const TR_HARF = /[çğıöşü]/;
+// Türkçe ek ya da kök belirtisi: gelecek zaman, -ıcı, -lık, -lı, -sız, -mış, -an/-en sıfat-fiil, -ma/-me...
+const TR_EK = /(acak|ecek|ıcı|ici|ucu|ücü|ıcısı|icisi|lık|lik|luk|lük|lı|li|lu|lü|sız|siz|suz|süz|mış|miş|muş|müş|mis|mus|ilmis|ılmis|lan|len|leri|ları|sı|si|su|sü|ları|dır|dir|ında|inde|daki|deki|ması|mesi|lama|leme|ları)$/;
+
+// Türkçe harfi düşmüş yazımın en olası Türkçe biçimi (yoksa null)
+function turkcele(w) {
+  const pos = []; for (let i = 0; i < w.length; i++) if ('cgiosu'.includes(w[i])) pos.push(i);
+  if (pos.length > 12) return null;
+  const KAR = { c: 'ç', g: 'ğ', i: 'ı', o: 'ö', s: 'ş', u: 'ü' };
+  let best = null, bn = sik(w);
+  for (let m = 1; m < 1 << pos.length; m++) {
+    const a = [...w]; pos.forEach((p, k) => { if (m & (1 << k)) a[p] = KAR[a[p]]; });
+    const v = a.join(''), n = sik(v);
+    // Yalnız i -> ı değişen biçim (alanin -> alanın) ancak Türkçe bir ekle bitiyorsa kabul (damlasi -> damlası)
+    const yalnizI = [...v].every((ch, i) => ch === w[i] || (w[i] === 'i' && ch === 'ı'));
+    if (n > bn * 2 && n > 30 && (!yalnizI || TR_EK.test(v))) { best = v; bn = n; }
+  }
+  return best;
+}
+
+const db = JSON.parse(readFileSync(new URL('data/ilaclar.json', ROOT)));
+const fi = Object.fromEntries(db.fields.map((f, i) => [f, i]));
+const sayi = new Map();
+for (const r of db.rows) {
+  for (const t of [speakableName(r[fi.name]), speakableIngredient(r[fi.ingredient] || '')]) {
+    for (const w of lower(t).match(/[a-zçğıöşüâîûqwx]+/g) || []) sayi.set(w, (sayi.get(w) || 0) + 1);
+  }
+}
+const sozluk = {}; const tur = { turkce_harf: 0, yabanci: 0, turkce: 0 };
+const kayit = [];
+// Türkçe harfleri düşmüş, sıklık listesinde Türkçe biçimi bulunamayan sık ilaç kelimeleri (elle)
+const ELLE = { cozelti: 'çözelti', cozeltisi: 'çözeltisi', cozeltili: 'çözeltili', cozunur: 'çözünür', cozunen: 'çözünen',
+  uzatilmis: 'uzatılmış', uzatilmış: 'uzatılmış', dagilan: 'dağılan', agizda: 'ağızda', salimli: 'salımlı', inhalasyonluk: 'inhalasyonluk',
+  icin: 'için', sulandirilmis: 'sulandırılmış', kati: 'katı', gozde: 'gözde', bogaz: 'boğaz', cocuk: 'çocuk', cocuklar: 'çocuklar',
+  icecek: 'içecek', icermeyen: 'içermeyen', sekersiz: 'şekersiz', surup: 'şurup', supozituar: 'supozituvar' };
+// İngilizce sonla biten ama Türkçe olan kelimeler
+const TURKCE = new Set(['rafine', 'forte', 'mililitre', 'litre', 'liyofilize', 'tablete', 'ampule', 'ince', 'tane', 'aerosol', 'epoetin']);
+const YABANCI_SON = /(ine|one|ide|ate|ole|ose|yne|ene|nce|tte|ase)$/;
+for (const [w, n] of sayi) {
+  if (w.length <= 3 || !/[aeıioöuü]/.test(w)) continue;      // kısaltmalar (sc, pvc, mbq) harf harf okunur
+  if (ELLE[w]) { sozluk[w] = ELLE[w]; tur.turkce_harf++; kayit.push([n, w, ELLE[w], 'elle']); continue; }
+  const isaret = yabanciMi(w) || w.includes('c') || (w.length >= 6 && YABANCI_SON.test(w));
+  // Altyazılardan derlenen listede İngilizce kelimeler de geçer ("cold" 447 kez); yabancı görünen kelimede eşik yüksek
+  if (TR_HARF.test(w) || sik(w) >= (isaret ? 1000 : 300) || TURKCE.has(w)) { tur.turkce++; continue; }
+  const t = turkcele(w);
+  if (t) { sozluk[w] = t; tur.turkce_harf++; kayit.push([n, w, t, 'türkçe']); continue; }
+  // Yabancı say: Türkçede olmayan harf grubu, c (Türkçe yazımlı ilaç adları k/s kullanır) ya da İngilizce son.
+  if (!isaret || TR_EK.test(w)) { tur.turkce++; continue; }
+  const y = yabanciOku(w);
+  if (y !== w) { sozluk[w] = y; tur.yabanci++; kayit.push([n, w, y, 'yabancı']); }
+}
+const sirali = Object.fromEntries(Object.entries(sozluk).sort(([a], [b]) => a.localeCompare(b)));
+writeFileSync(new URL('data/ses-sozluk.json', ROOT), JSON.stringify(sirali));
+console.log(`kelime: ${sayi.size}, sözlüğe giren: ${Object.keys(sozluk).length}`, tur);
+const N = process.argv.includes('--goster') ? +process.argv[process.argv.indexOf('--goster') + 1] : 0;
+for (const [n, w, t, k] of kayit.sort((a, b) => b[0] - a[0]).slice(0, N)) console.log(String(n).padStart(5), k.padEnd(8), w.padEnd(22), t);

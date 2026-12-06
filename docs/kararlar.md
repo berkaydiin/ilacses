@@ -249,3 +249,91 @@ geçirmesi için hepsi ürün sayılarıyla `docs/eczaci-kontrol.md`'de listeli.
 deniyor, "bu ilaç şu hastalık için" denmiyor; aynı gruptaki bir ilaç başka bir amaçla da yazılmış olabilir.
 
 **8.3 Uygulama sürümü 1.9.1.**
+
+## 9. Uygulamanın kendi sesi (6 Aralık 2026)
+
+**9.1 Neden.** Telefonun Türkçe sesi telefondan telefona değişiyor, çoğunda robotik, bazı sayıları ve
+kısaltmaları yanlış okuyor, Android Chrome'da da cümle yutma hatası var (8.1). Kullanıcıdan telefonun
+ayarlarına girip ses indirmesini beklemek, görmeyen biri için gerçekçi değil. Bu yüzden sesi uygulamanın
+içine koydum: her telefonda aynı ses, metin telefondan çıkmıyor, internet yalnız ilk indirmede gerekiyor.
+
+**9.2 Ses: Piper tr_TR-dfki-medium.** Açık ağırlıklı, telefonda çalışabilecek boyutta tek Türkçe ses buydu
+(aynı projedeki "fahrettin" ve "fettah" sesleri, sahiplerinin isteğiyle kaldırılmış). **Lisans kısıtı:** sesin
+eğitildiği veri seti CC BY-NC-SA 4.0. İlaçSes ücretsiz ve ticari olmadığı için kullanılabiliyor. Proje ticari
+bir ürüne dönüşürse bu ses değiştirilmeli (`vendor/ses/LISANS.md`).
+
+**9.3 Model 63 MB'tan 17 MB'a.** Ağırlıkları kanal başına ölçekle 8 bit tam sayıya çevirdim. Hesap yine
+32 bit kayan noktada yapılıyor (`tools/ses_modeli.py`). Ölçüm, 10 cümlede (18 parça), aynı fonemlerle:
+- sıkıştırılmış modelle asıl model arasındaki fark ortalama 2,79 dB MCD (en kötü 3,74);
+- asıl modelin kendi rastgeleliğinden doğan fark (iki farklı tohum) ortalama 9,93 dB;
+- hız aynı (bu bilgisayarda gerçek zaman çarpanı ikisinde de 0,087).
+
+onnxruntime'ın hazır dinamik int8 sıkıştırmasını da denedim ve bıraktım. Ses asıl modelden belirgin uzaklaştı
+(13,75 dB, aynı ölçümde rastgelelik farkı 10,28 dB), üstelik üç kat yavaştı (0,287). Model ve çalışma zamanı
+gzip'li duruyor, tarayıcı kendisi açıyor. Bir kerelik indirme: model 14,4 MB, çalışma zamanı 3,8 MB.
+
+**9.4 Fonem çevirici kendi yazdığım kurallar (`js/ses/fonem.js`).** Piper sesleri eSpeak NG'nin fonemleriyle
+eğitiliyor, ama eSpeak NG GPL lisanslı. Uygulamaya koymak yerine Türkçenin hece, vurgu ve ses kurallarını
+yazdım (ince ve kalın l, ünlüler arası r, ğ'nin uzatması, kapalı hecede açılan ünlüler, ikiz ünsüzler).
+eSpeak'i yalnız geliştirme bilgisayarında, karşılaştırma için kullandım (`tools/fonem_olc.py`). 2.519 cümlede
+(1.500 ilaç adı, 750 etken madde, uygulamanın kendi cümleleri; 153.011 fonem):
+- fonem farkı yüzde 1,81;
+- kelimelerin yüzde 95,76'sı birebir aynı.
+
+Kalan farkların çoğu vurgunun yerinde: "efervesan", "insan" gibi kelimelerde eSpeak'in sözlüğü ilk heceyi
+vurguluyor, kurallar sonu. Yabancı marka adları Türkçe kurallarla okunuyor (eSpeak de öyle yapıyor).
+
+**9.5 Sayılar ve saatler (`js/ses/okunus.js`).** Telefonun sesi bunları kendisi okuyordu, kendi sesimizde iş
+bize düştü:
+- "20:00" → "yirmi", "20:04" → "yirmi sıfır dört";
+- "23.041" binlik, "2,5" ondalık okunuyor;
+- harfsiz kısaltmalar ("TİTCK") harf harf okunuyor.
+
+**9.6 Ne zaman devreye giriyor.**
+- **Ne zaman iner:** yalnız uygulama kendisi konuşuyorsa (sesli kip) ve ayarlarda ses "Otomatik"se iniyor.
+  Açılıştan 2,5 saniye sonra arka planda başlıyor. Telefonda veri tasarrufu açıksa inmiyor.
+- **Ekran okuyucu kipine dokunmuyor:** TalkBack ve VoiceOver kullanıcısı kendi ayarladığı sesle duymaya
+  devam ediyor.
+- **Hazır olana kadar:** telefonun sesi konuşuyor. İlk kez hazır olduğunda bir kez, yeni sesle haber veriyor.
+- **İnmez ya da üretemezse:** telefonun sesine dönüyor. Üst üste üç hatada o oturum boyunca telefonun
+  sesinde kalıyor.
+- **Telefonun sesini isteyen:** ayarlardaki listeden seçebiliyor.
+- **Önbellek:** dosyalar ayrı bir önbellekte (`ilacses-ses-1`). Uygulama güncellenince yeniden inmiyor;
+  model değişirse önbelleğin adı değiştirilmeli.
+
+**9.7 Hız, bu bilgisayarda.** Ölçüm Chromium'da, WebAssembly ile ve tek iş parçacığında yapıldı (GitHub Pages
+çapraz köken yalıtımı vermediği için birden çok iş parçacığı yok). Sonuçlar `docs/olcumler/ses-tarayici.json`
+dosyasında:
+
+| Ölçüm | Sonuç |
+|---|---|
+| İlk sesin gelmesi, altı sık cümlenin ortancası | 362 ms (en uzunu 815 ms) |
+| Gerçek zaman çarpanı | 0,264 |
+| Açılış süresi, ağdan | 2,95 sn |
+| Açılış süresi, önbellekten | 3,30 sn |
+
+Açılışın çoğu modelin belleğe kurulması. **Telefonda ölçülmedi.** Telefonlar bu bilgisayardan birkaç kat
+yavaş olabilir. Uygulamayı `?gelistirici=1` ile açınca bu iki sayı telefonda ekranın altında görünüyor.
+Safari 16.4'ten eski iPhone'larda gereken tarayıcı özelliği (DecompressionStream) yok, orada telefonun sesi
+konuşur.
+
+**9.8 İngilizce ve Latince ilaç adları.** Türkçe kurallar "Cromtol"daki c'yi "c" (dʒ), "amoxicillin"i harf harf
+Türkçe okuyordu. Artık kelime Türkçede yoksa ve yabancı görünüyorsa eczacıların okuduğu gibi yeniden yazılıyor:
+- "amoxicillin" → amoksisilin, "calcium" → kalsiyum, "ceftriaxone" → seftriakson;
+- "Coraspin" → koraspin, "Nicorette" → nikoret.
+
+Karar iki yerde veriliyor:
+- **Sözlük (`data/ses-sozluk.json`):** `tools/ses_sozluk.mjs`, TİTCK listesindeki 11.595 kelimenin her biri için
+  karar veriyor. Türkçe sıklık listesinde (FrequencyWords, CC BY-SA 4.0, yalnız bu araçta kullanılıyor) bulunan
+  kelimeye dokunmuyor. Türkçe harfleri düşmüş yazımları düzeltiyor ("icin" → için, "cozelti" → çözelti; 59 kelime).
+  c, ph, th, y gibi Türkçede olmayan işaret taşıyanları yeniden yazıyor (3.709 kelime). Sözlük 94 KB ve
+  haftalık TİTCK güncellemesiyle yeniden üretiliyor.
+- **Sözlükte olmayan kelimeler** (kullanıcının yazdığı adlar, yeni ilaçlar): yalnız güçlü işaret varsa (q, w, x,
+  ph, th, ch, ck, ünsüzler arasında y) aynı kurallar çalışıyor. "kesici", "ilacı", "cerrahi" gibi Türkçe
+  kelimeler Türkçe okunuyor; bunu birim testleri sınıyor.
+
+Sınır: bu kurallar İngilizce okunuşu değil, Türkiye'de eczanede duyulan okunuşu hedefliyor. Marka adlarının
+bir kısmı (örneğin "Euthyrox" → eutiroks) tartışmaya açık. Yanlış okunan bir ad görülürse
+`tools/ses_sozluk.mjs` içindeki elle düzeltme listesine eklenir.
+
+**9.9 Uygulama sürümü 1.10.0.**

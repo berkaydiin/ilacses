@@ -1,5 +1,6 @@
 // İlaçSes ana denetleyici: ekranlar arası geçiş, tarama sonucu, dolap ve ayarlar.
 import { Speaker } from './speak.js';
+import { KendiSes } from './ses/motor.js';
 import { Sound } from './sound.js';
 import { Scanner } from './scanner.js';
 import { Cabinet, evaluateScan, boxKey, planSpeech, adherenceText } from './cabinet.js';
@@ -13,7 +14,7 @@ import { parseExpiryText, decideOcr } from './skt.js';
 import { readText, ocrSupported, ocrReady, quadBox } from './ocr.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.9.1';
+export const VERSION = '1.10.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true, atcWarning: false };
@@ -32,7 +33,10 @@ const DEV = (() => {
 })();
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* yok */ } applySettings(); }
 
-const speaker = new Speaker({ liveAssertive: $('#live-assertive'), livePolite: $('#live-polite'), status: $('#status') });
+// Uygulamanın kendi Türkçe sesi: telefonun ayarlarına dokunmadan her telefonda aynı ses (js/ses/).
+// Hazır olana kadar telefonun sesi konuşur. Testler kapatmak için localStorage 'ilacses.kendises' = 'kapali' yazar.
+const kendi = new KendiSes();
+const speaker = new Speaker({ liveAssertive: $('#live-assertive'), livePolite: $('#live-polite'), status: $('#status'), kendi });
 const sound = new Sound();
 // Dolap ve geçmiş şifreli kasada (AES-GCM, dışarı aktarılamayan anahtar). Eski düz kayıtlar kayıpsız taşınır.
 const vault = await openVault();
@@ -59,9 +63,11 @@ if (DEV) {
   const box = $('#dev-stats');
   box.hidden = false;
   setInterval(() => {
-    if (!scanner.running) return;
+    const k = kendi.ozet();
+    const ses = k ? ` · ses: gerçek zaman çarpanı ${k.rtf}, ilk ses ${k.ilkSesMs} ms` : '';
+    if (!scanner.running) { if (ses) box.textContent = ses.slice(3); return; }
     const r = scanner.perfReport(3000);
-    box.textContent = `Analiz ${r.analysisFps} kare/sn · adım ${r.stepP50}/${r.stepP95} ms · çözme ${r.decodeFps}/sn, ${r.decodeP50} ms`;
+    box.textContent = `Analiz ${r.analysisFps} kare/sn · adım ${r.stepP50}/${r.stepP95} ms · çözme ${r.decodeFps}/sn, ${r.decodeP50} ms${ses}`;
   }, 1000);
 }
 
@@ -69,6 +75,8 @@ function applySettings() {
   speaker.mode = settings.mode;
   speaker.rate = settings.rate;
   speaker.setVoice(settings.voiceURI);
+  speaker.kendiAcik = settings.voiceURI === '';     // "Otomatik": hazırsa uygulamanın kendi sesi
+  kendiSesiHazirla();
   sound.haptics = settings.haptics;
   sound.strength = settings.vibStrength || 1.6;
   sound.enabled = true;
@@ -77,6 +85,26 @@ function applySettings() {
   document.documentElement.style.setProperty('--zoom', String(settings.textScale || 1));
   document.querySelector('meta[name="theme-color"]').content = theme === 'contrast' ? '#000000' : '#0d7480';
 }
+
+/** Kendi sesini arka planda indirir: yalnız uygulama kendisi konuşuyorsa, ses "Otomatik"se ve veri tasarrufu kapalıysa */
+function kendiSesiVar() {
+  try { if (localStorage.getItem('ilacses.kendises') === 'kapali') return false; } catch { /* yok */ }
+  return kendi.destekli;
+}
+function kendiSesiHazirla() {
+  if (!kendiSesiVar() || kendi.durum !== 'yok') return;
+  if (settings.mode !== 'ses' || settings.voiceURI !== '' || navigator.connection?.saveData) return;
+  // Açılış hızını etkilemesin: sayfa yüklendikten biraz sonra başla
+  clearTimeout(kendiSesiHazirla._t);
+  kendiSesiHazirla._t = setTimeout(() => { if (kendi.durum === 'yok') kendi.yukle(); }, 2500);
+}
+kendi.ondurum = (d) => {
+  if (currentView === 'settings') renderVoices();
+  if (d !== 'hazir') return;
+  // İlk kez hazır olduğunda bir kez, yeni sesle haber ver
+  let duyuruldu = true; try { duyuruldu = localStorage.getItem('ilacses.kendises.duyuru') === '1'; localStorage.setItem('ilacses.kendises.duyuru', '1'); } catch { /* yok */ }
+  if (!duyuruldu && unlocked && settings.mode === 'ses' && !scanner.running) speaker.say('Uygulamanın kendi sesi hazır. Bundan sonra bu sesle konuşacağım.', 'normal');
+};
 applySettings();
 
 // İlk dokunuşta ses ve konuşmayı aç (mobil tarayıcılar bunu ister)
@@ -929,12 +957,14 @@ function renderVoices() {
   const sel = $('#s-voicepick');
   const vs = speaker.voices;
   sel.replaceChildren(
-    Object.assign(document.createElement('option'), { value: '', textContent: vs.length ? `Otomatik: ${vs[0].name}` : 'Otomatik' }),
+    Object.assign(document.createElement('option'), { value: '', textContent: kendiSesiVar() ? `Otomatik: İlaçSes'in kendi sesi${kendi.durum === 'iniyor' ? ` (iniyor, yüzde ${Math.round(kendi.oran * 100)})` : kendi.durum === 'hata' ? ` (yüklenemedi, şimdilik ${vs[0]?.name || 'telefonun sesi'})` : ''}` : vs.length ? `Otomatik: ${vs[0].name}` : 'Otomatik' }),
     ...vs.map((v, i) => Object.assign(document.createElement('option'), { value: v.voiceURI, textContent: voiceLabel(v, i) })),
   );
   sel.value = vs.some((v) => v.voiceURI === settings.voiceURI) ? settings.voiceURI : '';
-  sel.disabled = !vs.length;
-  $('#voice-info').textContent = !speaker.supported ? 'Bu tarayıcı konuşamıyor. Ekran okuyucu seçeneğini kullan.'
+  sel.disabled = !vs.length && !kendiSesiVar();
+  $('#voice-info').textContent = speaker.kendiKonusur ? 'Şu an uygulamanın kendi sesi konuşuyor. Telefonda kalıyor, internet istemiyor. Telefonunun bir sesini tercih edersen listeden seçebilirsin.'
+    : kendi.durum === 'iniyor' && settings.voiceURI === '' ? `Uygulamanın kendi sesi iniyor (yüzde ${Math.round(kendi.oran * 100)}, bir kerelik yaklaşık 18 MB). Bitene kadar telefonun sesi konuşur.`
+    : !speaker.supported ? 'Bu tarayıcı konuşamıyor. Ekran okuyucu seçeneğini kullan.'
     : !vs.length ? 'Telefonda Türkçe ses bulunamadı. Aşağıdaki adımlarla Türkçe ses indir.'
       : `Telefonunda ${vs.length} Türkçe ses var. Şu an konuşan: ${speaker.voice?.name}. Beğenmezsen listeden başka birini seçip "Sesi dene"ye bas.`;
 }
@@ -952,6 +982,7 @@ function renderDiag() {
     `Yerleşik barkod okuyucu: ${'BarcodeDetector' in window ? 'var' : 'yok'}`,
     `Konuşma: ${speaker.supported ? (speaker.voice ? speaker.voice.name + ' (' + speaker.voice.lang + (speaker.voice.localService === false ? ', ağ sesi' : '') + ')' : 'Türkçe ses yok') : 'desteklenmiyor'}`,
     `Türkçe ses sayısı: ${speaker.voices.length}`,
+    `Uygulamanın kendi sesi: ${!kendi.destekli ? 'tarayıcı desteklemiyor' : { yok: settings.voiceURI ? 'kapalı (telefonun sesi seçili)' : 'henüz inmedi', iniyor: `iniyor, yüzde ${Math.round(kendi.oran * 100)}`, hazir: 'hazır', hata: `yüklenemedi (${kendi.hataMesaji})` }[kendi.durum]}`,
     `Sesle yazma: ${SR ? 'var' : 'yok'}`,
     `Titreşim: ${'vibrate' in navigator ? 'var' : 'yok'}`,
     `Kamera yakınlaştırma: ${caps.zoom ? `${caps.zoom.min}-${caps.zoom.max}` : 'bilinmiyor (tarama açıkken bakılır)'}`,
@@ -1182,7 +1213,7 @@ for (const sel of SAY_BTNS) {
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && talkingBtn) { speaker.onend = null; speaker.stop(); } });
 
 // Test ve otomasyon için küçük bir kapı
-globalThis.ilacses = { scanner, cabinet, speaker, sound, db, showResult, settings, VERSION, listenCommands, vault, listScans, get view() { return currentView; } };
+globalThis.ilacses = { scanner, cabinet, speaker, kendi, sound, db, showResult, settings, VERSION, listenCommands, vault, listScans, get view() { return currentView; } };
 
 route();
 firstRun();

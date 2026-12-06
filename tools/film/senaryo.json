@@ -1,0 +1,29 @@
+{
+  "aciklama": "İlaçSes tanıtım filmi (1920x1080, yaklaşık 2 dakika). Anlatıcı satırları ElevenLabs'te 'anlatici' sesiyle, uygulamanın cümleleri 'uygulama' sesiyle üretilir. 'demo': true olanlar ekran kaydının içinde, akışın belli anlarında söylenir. Rakamların kaynakları tanitim.html'deki kaynak listesinde.",
+  "sesler": {
+    "anlatici": "Ozan Karaca",
+    "uygulama": "Beyda"
+  },
+  "satirlar": [
+    { "id": "a1", "sahne": "kanca", "metin": "Bir ilaç kutusunu elinize alın ve gözlerinizi kapatın." },
+    { "id": "a2", "sahne": "kanca", "metin": "Şimdi söyleyin: Bu hangi ilaç? Son kullanma tarihi geçti mi? Bu sabahki dozu aldınız mı?" },
+    { "id": "a3", "sahne": "kanca", "metin": "Görmeyen biri için bu soruların cevabı kutunun üstünde yazıyor, ama okuyamıyor. Çoğu zaman bir yakınını beklemek zorunda kalıyor." },
+    { "id": "a4", "sahne": "rakamlar", "metin": "Dünyada en az iki virgül iki milyar kişinin görme bozukluğu var." },
+    { "id": "a5", "sahne": "rakamlar", "metin": "Türkiye'de iki yüz seksen bir binden fazla kişi görme engelli olarak kayıtlı." },
+    { "id": "a6", "sahne": "rakamlar", "metin": "Görme kaybı en çok elli yaşın üstünde görülüyor. Bu, en çok ilaç kullanılan yaş grubu." },
+    { "id": "a7", "sahne": "cozum", "metin": "İlaçSes bu sorunu, her ilaç kutusunda zaten olan bir şeyle çözüyor: karekodla." },
+    { "id": "a8", "sahne": "cozum", "metin": "Telefonun kamerasını kutuya tutmanız yeterli. İlaçSes kodu bulur, okur ve ilacı size sesli anlatır. Bakın." },
+    { "id": "d1", "sahne": "demo", "demo": true, "metin": "Ana ekrandaki en büyük düğme: Kutuyu okut." },
+    { "id": "d2", "sahne": "demo", "demo": true, "metin": "Tek okutmada ilacın adını, ne ilacı olduğunu, son kullanma tarihini ve dozun zamanının gelip gelmediğini öğrendik." },
+    { "id": "d3", "sahne": "demo", "demo": true, "metin": "Aldım'a basınca doz kaydedildi. Aynı ilacı yanlışlıkla ikinci kez almaya kalkarsanız İlaçSes sizi uyarır." },
+    { "id": "a9", "sahne": "ozellikler", "metin": "Tarihi geçmiş bir kutuda alarm çalar ve bunu her şeyden önce söyler." },
+    { "id": "a10", "sahne": "ozellikler", "metin": "Dolabınızdaki iki ilaç aynı etken maddeyi içeriyorsa sizi uyarır. Kutunun üstündeki yazı karekoddaki tarihle çelişirse onu da fark eder." },
+    { "id": "a11", "sahne": "ozellikler", "metin": "Kod okunamıyorsa nedenini söyler: ortam karanlık mı, kutuda parlama mı var, görüntü bulanık mı." },
+    { "id": "a12", "sahne": "ozellikler", "metin": "Ekran okuyucuyla, yalnızca sesle ya da titreşimle kullanılabilir. Doz saatlerini telefonun takvimine ekler, bir yakınınıza tek dokunuşla haber verir." },
+    { "id": "a13", "sahne": "guven", "metin": "Türkiye'deki yirmi üç bin ilacın resmî listesi telefonunuzda. İnternet gerekmiyor." },
+    { "id": "a14", "sahne": "guven", "metin": "Hiçbir bilgi telefondan dışarı çıkmıyor. Dolabınız telefonda şifreli duruyor." },
+    { "id": "a15", "sahne": "guven", "metin": "Ücretsiz. Uygulama mağazası da gerekmiyor; bir internet adresi yeterli." },
+    { "id": "a16", "sahne": "kapanis", "metin": "İlaçSes. Kutuyu okut, ilacını dinle." },
+    { "id": "a17", "sahne": "kapanis", "metin": "Hemen denemek için: ilacses nokta app." }
+  ]
+}

@@ -1,0 +1,219 @@
+[
+ {
+  "sira": 1,
+  "id": "a1",
+  "ses": "anlatici",
+  "metin": "Bir ilaç kutusunu elinize alın ve gözlerinizi kapatın.",
+  "soylenis": "Bir ilaç kutusunu elinize alın ve gözlerinizi kapatın."
+ },
+ {
+  "sira": 2,
+  "id": "a2",
+  "ses": "anlatici",
+  "metin": "Şimdi söyleyin: Bu hangi ilaç? Son kullanma tarihi geçti mi? Bu sabahki dozu aldınız mı?",
+  "soylenis": "Şimdi söyleyin: Bu hangi ilaç? Son kullanma tarihi geçti mi? Bu sabahki dozu aldınız mı?"
+ },
+ {
+  "sira": 3,
+  "id": "a3",
+  "ses": "anlatici",
+  "metin": "Görmeyen biri için bu soruların cevabı kutunun üstünde yazıyor, ama okuyamıyor. Çoğu zaman bir yakınını beklemek zorunda kalıyor.",
+  "soylenis": "Görmeyen biri için bu soruların cevabı kutunun üstünde yazıyor, ama okuyamıyor. Çoğu zaman bir yakınını beklemek zorunda kalıyor."
+ },
+ {
+  "sira": 4,
+  "id": "a4",
+  "ses": "anlatici",
+  "metin": "Dünyada en az iki virgül iki milyar kişinin görme bozukluğu var.",
+  "soylenis": "Dünyada en az iki virgül iki milyar kişinin görme bozukluğu var."
+ },
+ {
+  "sira": 5,
+  "id": "a5",
+  "ses": "anlatici",
+  "metin": "Türkiye'de iki yüz seksen bir binden fazla kişi görme engelli olarak kayıtlı.",
+  "soylenis": "Türkiye'de iki yüz seksen bir binden fazla kişi görme engelli olarak kayıtlı."
+ },
+ {
+  "sira": 6,
+  "id": "a6",
+  "ses": "anlatici",
+  "metin": "Görme kaybı en çok elli yaşın üstünde görülüyor. Bu, en çok ilaç kullanılan yaş grubu.",
+  "soylenis": "Görme kaybı en çok elli yaşın üstünde görülüyor. Bu, en çok ilaç kullanılan yaş grubu."
+ },
+ {
+  "sira": 7,
+  "id": "a7",
+  "ses": "anlatici",
+  "metin": "İlaçSes bu sorunu, her ilaç kutusunda zaten olan bir şeyle çözüyor: karekodla.",
+  "soylenis": "İlaçSes bu sorunu, her ilaç kutusunda zaten olan bir şeyle çözüyor: karekodla."
+ },
+ {
+  "sira": 8,
+  "id": "a8",
+  "ses": "anlatici",
+  "metin": "Telefonun kamerasını kutuya tutmanız yeterli. İlaçSes kodu bulur, okur ve ilacı size sesli anlatır. Bakın.",
+  "soylenis": "Telefonun kamerasını kutuya tutmanız yeterli. İlaçSes kodu bulur, okur ve ilacı size sesli anlatır. Bakın."
+ },
+ {
+  "sira": 9,
+  "id": "d1",
+  "ses": "anlatici",
+  "metin": "Ana ekrandaki en büyük düğme: Kutuyu okut.",
+  "soylenis": "Ana ekrandaki en büyük düğme: Kutuyu okut."
+ },
+ {
+  "sira": 10,
+  "id": "d2",
+  "ses": "anlatici",
+  "metin": "Tek okutmada ilacın adını, ne ilacı olduğunu, son kullanma tarihini ve dozun zamanının gelip gelmediğini öğrendik.",
+  "soylenis": "Tek okutmada ilacın adını, ne ilacı olduğunu, son kullanma tarihini ve dozun zamanının gelip gelmediğini öğrendik."
+ },
+ {
+  "sira": 11,
+  "id": "d3",
+  "ses": "anlatici",
+  "metin": "Aldım'a basınca doz kaydedildi. Aynı ilacı yanlışlıkla ikinci kez almaya kalkarsanız İlaçSes sizi uyarır.",
+  "soylenis": "Aldım'a basınca doz kaydedildi. Aynı ilacı yanlışlıkla ikinci kez almaya kalkarsanız İlaçSes sizi uyarır."
+ },
+ {
+  "sira": 12,
+  "id": "a9",
+  "ses": "anlatici",
+  "metin": "Tarihi geçmiş bir kutuda alarm çalar ve bunu her şeyden önce söyler.",
+  "soylenis": "Tarihi geçmiş bir kutuda alarm çalar ve bunu her şeyden önce söyler."
+ },
+ {
+  "sira": 13,
+  "id": "a10",
+  "ses": "anlatici",
+  "metin": "Dolabınızdaki iki ilaç aynı etken maddeyi içeriyorsa sizi uyarır. Kutunun üstündeki yazı karekoddaki tarihle çelişirse onu da fark eder.",
+  "soylenis": "Dolabınızdaki iki ilaç aynı etken maddeyi içeriyorsa sizi uyarır. Kutunun üstündeki yazı karekoddaki tarihle çelişirse onu da fark eder."
+ },
+ {
+  "sira": 14,
+  "id": "a11",
+  "ses": "anlatici",
+  "metin": "Kod okunamıyorsa nedenini söyler: ortam karanlık mı, kutuda parlama mı var, görüntü bulanık mı.",
+  "soylenis": "Kod okunamıyorsa nedenini söyler: ortam karanlık mı, kutuda parlama mı var, görüntü bulanık mı."
+ },
+ {
+  "sira": 15,
+  "id": "a12",
+  "ses": "anlatici",
+  "metin": "Ekran okuyucuyla, yalnızca sesle ya da titreşimle kullanılabilir. Doz saatlerini telefonun takvimine ekler, bir yakınınıza tek dokunuşla haber verir.",
+  "soylenis": "Ekran okuyucuyla, yalnızca sesle ya da titreşimle kullanılabilir. Doz saatlerini telefonun takvimine ekler, bir yakınınıza tek dokunuşla haber verir."
+ },
+ {
+  "sira": 16,
+  "id": "a13",
+  "ses": "anlatici",
+  "metin": "Türkiye'deki yirmi üç bin ilacın resmî listesi telefonunuzda. İnternet gerekmiyor.",
+  "soylenis": "Türkiye'deki yirmi üç bin ilacın resmî listesi telefonunuzda. İnternet gerekmiyor."
+ },
+ {
+  "sira": 17,
+  "id": "a14",
+  "ses": "anlatici",
+  "metin": "Hiçbir bilgi telefondan dışarı çıkmıyor. Dolabınız telefonda şifreli duruyor.",
+  "soylenis": "Hiçbir bilgi telefondan dışarı çıkmıyor. Dolabınız telefonda şifreli duruyor."
+ },
+ {
+  "sira": 18,
+  "id": "a15",
+  "ses": "anlatici",
+  "metin": "Ücretsiz. Uygulama mağazası da gerekmiyor; bir internet adresi yeterli.",
+  "soylenis": "Ücretsiz. Uygulama mağazası da gerekmiyor; bir internet adresi yeterli."
+ },
+ {
+  "sira": 19,
+  "id": "a16",
+  "ses": "anlatici",
+  "metin": "İlaçSes. Kutuyu okut, ilacını dinle.",
+  "soylenis": "İlaçSes. Kutuyu okut, ilacını dinle."
+ },
+ {
+  "sira": 20,
+  "id": "a17",
+  "ses": "anlatici",
+  "metin": "Hemen denemek için: ilacses nokta app.",
+  "soylenis": "Hemen denemek için: ilaçses nokta ap."
+ },
+ {
+  "sira": 21,
+  "id": "u1",
+  "ses": "uygulama",
+  "metin": "Kamera açık.",
+  "soylenis": "Kamera açık."
+ },
+ {
+  "sira": 22,
+  "id": "u2",
+  "ses": "uygulama",
+  "metin": "Kod görünmüyor. Kutuyu yavaşça çevir, başka bir yüzünü dene.",
+  "soylenis": "Kod görünmüyor. Kutuyu yavaşça çevir, başka bir yüzünü dene."
+ },
+ {
+  "sira": 23,
+  "id": "u3",
+  "ses": "uygulama",
+  "metin": "Telefonu biraz sola kaydır.",
+  "soylenis": "Telefonu biraz sola kaydır."
+ },
+ {
+  "sira": 24,
+  "id": "u4",
+  "ses": "uygulama",
+  "metin": "Görüntü bulanık. Telefonu kıpırdatmadan, kutudan biraz uzakta tut.",
+  "soylenis": "Görüntü bulanık. Telefonu kıpırdatmadan, kutudan biraz uzakta tut."
+ },
+ {
+  "sira": 25,
+  "id": "u5",
+  "ses": "uygulama",
+  "metin": "Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet.",
+  "soylenis": "Tansiyon ilacım. Kromtol beş miligram tablet, yirmi sekiz tablet."
+ },
+ {
+  "sira": 26,
+  "id": "u6",
+  "ses": "uygulama",
+  "metin": "İlaç grubu: kalp ve tansiyon ilacı, beta bloker.",
+  "soylenis": "İlaç grubu: kalp ve tansiyon ilacı, beta bloker."
+ },
+ {
+  "sira": 27,
+  "id": "u7",
+  "ses": "uygulama",
+  "metin": "Etken madde: nebivolol hidroklorür.",
+  "soylenis": "Etken madde: nebivolol hidroklorür."
+ },
+ {
+  "sira": 28,
+  "id": "u8",
+  "ses": "uygulama",
+  "metin": "Son kullanma tarihi 30 Nisan 2028. 1 yıl 5 ay var.",
+  "soylenis": "Son kullanma tarihi otuz Nisan iki bin yirmi sekiz. Bir yıl beş ay var."
+ },
+ {
+  "sira": 29,
+  "id": "u9",
+  "ses": "uygulama",
+  "metin": "Akşam dozu zamanı, 20:00. Henüz almadın.",
+  "soylenis": "Akşam dozu zamanı, saat yirmi. Henüz almadın."
+ },
+ {
+  "sira": 30,
+  "id": "u10",
+  "ses": "uygulama",
+  "metin": "Alınca \"Aldım\" düğmesine bas.",
+  "soylenis": "Alınca Aldım düğmesine bas."
+ },
+ {
+  "sira": 31,
+  "id": "u11",
+  "ses": "uygulama",
+  "metin": "Kaydettim: Tansiyon ilacım, saat 20:04.",
+  "soylenis": "Kaydettim: Tansiyon ilacım, saat yirmiyi dört geçe."
+ }
+]

@@ -39,7 +39,8 @@ Ekip: Mustafa Berk Aydın (geliştirme) ve Egemen Altun (sunum), Üsküdar Ameri
 - Benzer etkili ilaç (deneysel, varsayılan kapalı): dolapta aynı ATC 4. düzey alt grubundan, etken maddesi farklı bir ilaç varsa "eczacına sor" der. ATC kodları yalnızca TİTCK listesinden; eczacı kontrolü için rapor: `docs/eczaci-kontrol.md`.
 - Dolap ve geçmiş telefonda AES-GCM ile şifreli; anahtar dışarı aktarılamaz. Yedek parolayla şifrelenir. Ne korunup ne korunmadığı: `docs/tehdit-modeli.md`.
 - Ekran okuyucu kullanmayan ama ekranı göremeyen biri için sesli gezinme: her ekran açılınca neresi olduğu ve neler yapılabileceği söylenir; "Dokununca oku" açıkken bir dokunuş düğmenin adını söyler, ikinci dokunuş seçer; sağ üstteki hoparlör düğmesi ekranı baştan anlatır. İlk açılış "Başlamak için dokun" ile başlar (telefonlar ilk dokunuştan önce konuşmaya izin vermez) ve üç seçeneği sesle anlatır.
-- Ses: telefondaki Türkçe sesler kaliteye göre sıralanır (doğal, gelişmiş ve ağ sesleri önde), ağ sesi internetsiz hata verirse telefondaki sese geçilir. Ayarlar'dan ses seçilir. Uzun metin cümle cümle okunur; daha doğal duraklama verir, Chrome'un uzun cümlede sesi kesmesini önler.
+- Uygulamanın kendi sesi: Türkçe ses modeli (Piper, dfki) telefonda, tarayıcının içinde çalışır. Telefonun ayarlarına dokunmadan her telefonda aynı ses çıkar, metin telefondan çıkmaz. Bir kerelik yaklaşık 18 MB iner (veri tasarrufu açıksa inmez), sonra internetsiz çalışır. İnene kadar ya da sorun çıkarsa telefonun sesi konuşur; ekran okuyucu kipinde devreye girmez. Sayılar, saatler ve kısaltmalar uygulamanın kendi okunuş kurallarıyla yazıya çevrilir; İngilizce ve Latince ilaç adları eczanede okunduğu gibi söylenir ("amoxicillin" → amoksisilin; `data/ses-sozluk.json`, `docs/kararlar.md` bölüm 9).
+- Telefonun sesi: telefondaki Türkçe sesler kaliteye göre sıralanır (doğal, gelişmiş ve ağ sesleri önde), ağ sesi internetsiz hata verirse telefondaki sese geçilir. Ayarlar'dan ses seçilir. Uzun metin cümle cümle okunur; daha doğal duraklama verir, Chrome'un uzun cümlede sesi kesmesini önler.
 - Titreşim gücü (normal, güçlü, çok güçlü). Tarayıcı titreşimin şiddetini değil süresini ayarlatır; desenlerin titreşen kısımları uzatılır, araları korunur.
 - Ekran okuyucu (TalkBack, VoiceOver) kullananlar için ayrı kip, yüksek karşıtlık teması, sesle yazma. Bu kipte sesli komutlar kapalı; mikrofon ekran okuyucunun sesini komut sanabilir. Sesi duyamayanlar için titreşim dili: iki kısa titreşim tamam, iki uzun dikkat, üç uzun tehlike.
 
@@ -136,6 +137,7 @@ js/cabinet.js               ilaç dolabı, doz pencereleri, FEFO, stok tahmini, 
 js/tr.js                    "500 MG 20 FTB" -> "500 miligram 20 film tablet" gibi Türkçe okunuş
 js/reminders.js             takvim hatırlatıcısı (.ics, Google Takvim), yakına gönderme
 js/speak.js, js/sound.js    konuşma, bip ve titreşim
+js/ses/                     uygulamanın kendi sesi: okunuş (sayı, saat), Türkçe fonem kuralları, model iş parçacığı, oynatıcı
 js/db.js                    GTIN -> ilaç adı veritabanı (IndexedDB), Excel içe aktarma
 sw.js, manifest.webmanifest çevrimdışı çalışma, ana ekrana ekleme
 tanitim.html, en.html       tanıtım sitesi (css/site.css, js/site.js, js/tanitim-demo.js)
@@ -150,7 +152,8 @@ video/                      tanıtım videosu (mp4, sesli), alt yazılar (vtt), 
 kit/                        jüri kiti: proje özeti (pdf), logo ve ekran paketleri (zip)
 tools/                      liste dönüştürücü, demo ve test görseli üreticileri
 test/                       birim testleri, sentetik sahneler, uçtan uca test
-vendor/                     zxing-wasm (MIT), SheetJS (Apache-2.0), bwip-js (MIT), Tesseract.js ve çekirdeği (Apache-2.0)
+vendor/                     zxing-wasm (MIT), SheetJS (Apache-2.0), bwip-js (MIT), Tesseract.js ve çekirdeği (Apache-2.0),
+                            ONNX Runtime Web (MIT), Türkçe ses modeli (CC BY-NC-SA 4.0, vendor/ses/LISANS.md)
 ```
 
 ## Kod bulucu nasıl çalışıyor
@@ -186,6 +189,7 @@ Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu
 - Uygulama doz önermez. Yalnızca kutuda yazanı ve kullanıcının girdiği saatleri okur.
 - Görüntü kalitesi eşikleri ve OCR güven eşiği sentetik görüntülerle seçildi; gerçek telefon kamerasında doğrulanmadı.
 - Performans ölçümleri başsız Chrome'da CPU yavaşlatmasıyla yapıldı; yavaşlatma çözücü işçiyi orantılı yavaşlatmıyor. Telefonda ölçülmedi.
+- Uygulamanın kendi sesinin hızı telefonda ölçülmedi; bilgisayardaki tarayıcıda ilk ses ortanca 362 ms geliyor. Ses modelinin lisansı ticari olmayan kullanıma izin veriyor.
 - Telefonu kilidi açık ele geçiren biri dolabı görebilir; uygulama içi kilit yok (`docs/tehdit-modeli.md`, T1).
 
 ## Sıradaki adım: kullanıcı testi

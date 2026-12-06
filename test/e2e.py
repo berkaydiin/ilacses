@@ -25,6 +25,8 @@ SHOTS = Path('/tmp/ilacses-shots'); SHOTS.mkdir(parents=True, exist_ok=True)
 URL = 'http://localhost:8765/index.html'
 
 FAKE_TTS = """
+// Uygulamanın kendi sesi bu testlerde kapalı (konuşulanı sahte motordan okuyoruz); kendi sesi ayrı bölümde sınanıyor
+try { if (!window.__kendiSesTest) localStorage.setItem('ilacses.kendises', 'kapali'); } catch (e) {}
 window.__spoken = [];
 const fakeSynth = {
   speaking: false, pending: false, _q: [], _cur: null, _t: null,
@@ -657,7 +659,8 @@ with sync_playwright() as p:
     # Motor bir ya da iki cümle yutsa da ad duyulmalı.
     for n_swallow in [1, 2]:
         bctx = ob.new_context()
-        bctx.add_init_script("""window.__heard = []; window.__swallowed = [];
+        bctx.add_init_script("""try { localStorage.setItem('ilacses.kendises', 'kapali'); } catch (e) {}
+          window.__heard = []; window.__swallowed = [];
           const s = { speaking: false, pending: false, _q: [], _cur: null, _t: null, _swallow: 0,
             getVoices() { return [{ name: 'Test', lang: 'tr-TR', voiceURI: 't', localService: true }]; }, addEventListener() {},
             cancel() { clearTimeout(this._t); const c = this._cur; this._q = []; this._cur = null; this.speaking = false; this.pending = false;
@@ -681,6 +684,61 @@ with sync_playwright() as p:
               heard_b[:1] == ['Cromtol 5 miligram tablet, 28 tablet.'] and heard_b.count('Cromtol 5 miligram tablet, 28 tablet.') == 1 and 'Son kullanma tarihi 30 Nisan 2028.' in heard_b,
               json.dumps(heard_b, ensure_ascii=False))
         bctx.close()
+
+    # Uygulamanın kendi sesi: model iner, ses telefonda üretilir, telefonun sesi susar; ekran okuyucu kipinde
+    # devreye girmez; dosyalar inmezse ya da telefonun bir sesi seçilirse telefonun sesi konuşur.
+    KSPY = """window.__kendiSesTest = true; window.__kaynak = [];
+      const _st = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...a) { window.__kaynak.push(+this.buffer.duration.toFixed(2)); return _st.apply(this, a); };"""
+    for kosul in ['normal', 'inmez']:
+        kctx = ob.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR')
+        if kosul == 'inmez': kctx.route('**/vendor/ses/*.gz', lambda r: r.fulfill(status=404, body='yok'))
+        kctx.add_init_script(KSPY + FAKE_TTS + LIVE + """try { localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: true, onboardVersion: 2, mode: 'ses' }));
+          sessionStorage.setItem('ilacses.ipucu', '1'); } catch (e) {}""")
+        kp = kctx.new_page()
+        kp.goto(URL); wait_js(kp, 'window.ilacses && ilacses.kendi', timeout=10000)
+        kp.mouse.click(200, 300)                                  # ilk dokunuş: ses çıkışı açılır
+        wait_js(kp, "['hazir', 'hata'].includes(ilacses.kendi.durum)", timeout=90000)
+        durum = kp.evaluate('ilacses.kendi.durum')
+        metin = 'Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet. Son kullanma tarihi 30 Nisan 2028.'
+        kp.evaluate("""(m) => { window.__bitti = false; ilacses.speaker.onend = () => { window.__bitti = true; }; ilacses.speaker.say(m, 'high'); }""", metin)
+        if kosul == 'normal':
+            check('kendi sesi: model iner ve hazır olur', durum == 'hazir', kp.evaluate('ilacses.kendi.hataMesaji || ""'))
+            wait_js(kp, 'window.__kaynak.length > 0', timeout=30000)
+            busy = kp.evaluate('ilacses.speaker.busy')
+            wait_js(kp, 'window.__bitti', timeout=60000)
+            kay = kp.evaluate('window.__kaynak')
+            check('kendi sesi konuşur, telefonun sesi susar; bitince "bitti" olur',
+                  len(kay) >= 3 and sum(kay) > 4 and busy and not any('Cromtol' in t for t in spoken(kp)) and not kp.evaluate('ilacses.speaker.busy'),
+                  f'parça süreleri {kay}, konuşurken meşgul={busy}')
+            onb = kp.evaluate("""async () => { const c = await caches.open('ilacses-ses-1'); return (await c.keys()).map(r => r.url.split('/').pop()).sort(); }""")
+            check('kendi sesi dosyaları ayrı önbellekte (sürüm güncellemesinde silinmez)',
+                  onb == ['ort-wasm-simd-threaded.wasm.gz', 'tr-dfki-int8.onnx.gz', 'tr-dfki.json'], str(onb))
+            # Uzun cümle konuşurken "Sustur": hemen susar
+            n0 = kp.evaluate('window.__kaynak.length')
+            kp.evaluate("ilacses.speaker.say('Bu uzun bir deneme cümlesidir, araya girip susturacağım. Sonraki cümleler hiç duyulmamalı. Hiç biri.', 'high')")
+            wait_js(kp, f'window.__kaynak.length > {n0}', timeout=30000)
+            kp.evaluate('ilacses.speaker.stop()'); kp.wait_for_timeout(2500)
+            check('kendi sesi "Sustur" ile hemen susar, sonraki cümleler gelmez',
+                  kp.evaluate(f'window.__kaynak.length') == n0 + 1 and not kp.evaluate('ilacses.speaker.busy'), str(kp.evaluate('window.__kaynak')[n0:]))
+            # Ekran okuyucu kipinde kendi sesi devreye girmez, metin aria-live'a yazılır
+            n1 = kp.evaluate('window.__kaynak.length')
+            kp.evaluate("ilacses.speaker.mode = 'ekranokuyucu'; ilacses.speaker.say('Ekran okuyucu deneme.', 'high')"); kp.wait_for_timeout(1500)
+            check('ekran okuyucu kipinde kendi sesi konuşmaz, metin ekran okuyucuya gider',
+                  kp.evaluate('window.__kaynak.length') == n1 and 'Ekran okuyucu deneme.' in kp.evaluate('window.__live.join(" | ")'), '')
+            kp.evaluate("ilacses.speaker.mode = 'ses'")
+            # Ayarlarda telefonun bir sesi seçilince telefonun sesi konuşur
+            kp.goto(URL + '#/ayarlar'); wait_js(kp, 'window.ilacses && ilacses.view === "settings"', timeout=10000)
+            label0 = kp.evaluate("document.querySelector('#s-voicepick').options[0].textContent")
+            kp.select_option('#s-voicepick', 'test-tr'); kp.wait_for_timeout(1200)
+            check('ayarlarda "Otomatik" kendi sesi; telefonun sesi seçilince o konuşur',
+                  "kendi sesi" in label0 and any('Bu ses seçildi' in t for t in spoken(kp)), label0)
+            rtf = kp.evaluate('ilacses.kendi.ozet()')
+            print('   kendi sesi ölçümü (bu bilgisayar, tarayıcı):', rtf)
+        else:
+            wait_js(kp, 'window.__bitti', timeout=20000)
+            check('kendi sesi inemezse telefonun sesi konuşur', durum == 'hata' and any('Cromtol' in t for t in spoken(kp)) and kp.evaluate('window.__kaynak.length') == 0, durum)
+        kctx.close()
 
     # Benzer etkili ilaç uyarısı (ATC 4. düzey): varsayılan kapalı; açılınca iki kipte de söylenir
     for mode, on in [('ses', False), ('ses', True), ('ekranokuyucu', True)]:

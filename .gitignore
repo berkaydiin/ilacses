@@ -1,2 +1,4 @@
 node_modules/
 *.y4m
+tools/film/ses/
+__pycache__/

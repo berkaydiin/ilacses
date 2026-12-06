@@ -791,3 +791,83 @@ test('sonuçta ilacın adından hemen sonra ne ilacı olduğu söylenir', () => 
   const none = evaluateScan(parsed, { gtin: '08699536011097', name: 'CROMTOL 5 MG TABLET, 28 TABLET', ingredient: 'nebivolol hcl', atc: '' }, new Cabinet(memStore()), new Date(2026, 11, 5));
   assert.ok(!none.speech.includes('İlaç grubu'), 'kod yoksa uydurma yok');
 });
+
+// --- Uygulamanın kendi sesi: okunuş ve fonemler ---
+import { okunus, sayiYazi, yabanciOku, yabanciMi, sozlukYukle } from '../js/ses/okunus.js';
+import { kelimeFonem, cumleFonem, kimlikler, cumleler } from '../js/ses/fonem.js';
+
+test('sayılar Türkçe yazıya döner', () => {
+  assert.equal(sayiYazi(0), 'sıfır');
+  assert.equal(sayiYazi(28), 'yirmi sekiz');
+  assert.equal(sayiYazi(100), 'yüz');
+  assert.equal(sayiYazi(1000), 'bin');
+  assert.equal(sayiYazi(2028), 'iki bin yirmi sekiz');
+  assert.equal(sayiYazi(23041), 'yirmi üç bin kırk bir');
+  assert.equal(sayiYazi(1500000), 'bir milyon beş yüz bin');
+});
+
+test('okunuş: saat, ondalık, binlik, yüzde, kısaltma', () => {
+  assert.equal(okunus('saat 20:00'), 'saat yirmi');
+  assert.equal(okunus('saat 20:04.'), 'saat yirmi sıfır dört.');
+  assert.equal(okunus('2,5 mililitre'), 'iki virgül beş mililitre');
+  assert.equal(okunus('0,05'), 'sıfır virgül sıfır beş');
+  assert.equal(okunus('23.041 ilaç'), 'yirmi üç bin kırk bir ilaç');
+  assert.equal(okunus('%5 dekstroz'), 'yüzde beş dekstroz');
+  assert.equal(okunus('TİTCK listesi'), 'te i te ce ka listesi');
+  assert.equal(okunus('Alınca "Aldım" düğmesine bas.'), 'Alınca Aldım düğmesine bas.');
+  assert.equal(okunus('WhatsApp açılıyor.'), 'vatsap açılıyor.');
+});
+
+test('fonemler: Türkçe ses kuralları', () => {
+  const f = (w) => kelimeFonem(w).join('');
+  assert.equal(f('tablet'), 'tablˈɛt');                 // kapalı hecede e -> ɛ, son hece vurgulu
+  assert.equal(f('kalem'), 'kalˈæm');                   // l/m/n önünde e -> æ
+  assert.equal(f('ilacı'), 'iɫadʒˈɯ');                  // art ünlü yanında kalın l, c -> dʒ
+  assert.equal(f('ağrı'), 'aːɾˈɯ');                    // ğ önceki ünlüyü uzatır, ünlüler arası ɾ
+  assert.equal(f('değil'), 'dejˈɪl');                   // ince ünlüden sonra ğ -> j
+  assert.equal(f('gece'), 'ɟedʒˈɛ');                     // ince ünlü önünde g -> ɟ
+  assert.equal(f('dikkat'), 'dikːˈat');                  // ikiz patlamalı uzar
+  assert.equal(f('kullanma'), 'kʊɫɫˈanma');              // -ma eki vurgusuz
+  assert.equal(f('sodyum'), 'sˈɔdjʊm');                  // -yum: vurgu önceki hecede
+  assert.equal(f('ve'), 'vɛ');                           // vurgusuz bağlaç
+  assert.equal(cumleFonem('Kamera açık.').join(''), 'kameɾˈa atʃˈɯk.');
+});
+
+test('fonem kimlikleri Piper biçiminde: ^ _ f _ ... $', () => {
+  const map = { '^': [1], '_': [0], '$': [2], a: [14], ' ': [3], 'ˈ': [120] };
+  assert.deepEqual(kimlikler(['ˈ', 'a', ' ', 'a', '?'], map), [1, 0, 120, 0, 14, 0, 3, 0, 14, 0, 2]);
+  assert.deepEqual(cumleler('Bir. İki! Üç?'), ['Bir.', 'İki!', 'Üç?']);
+});
+
+test('ses modeli fonem tablosu, fonem çeviricinin ürettiği her sembolü içerir', () => {
+  const map = JSON.parse(fs.readFileSync(new URL('../vendor/ses/tr-dfki.json', import.meta.url))).phoneme_id_map;
+  const ornek = 'Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet. İlaç grubu: kalp ve tansiyon ilacı, beta bloker. Görüntü bulanık; ışığı aç! Değil mi? Öğle, yoğurt, rüzgâr, şeker, çocuk, gölge, jilet, xanax.';
+  const eksik = [...new Set(cumleFonem(okunus(ornek)))].filter((p) => !(p in map));
+  assert.deepEqual(eksik, []);
+});
+
+test('yabancı ilaç adları Türkçe okunuşla yazılır', () => {
+  const y = (w) => yabanciOku(w);
+  assert.equal(y('amoxicillin'), 'amoksisilin');
+  assert.equal(y('calcium'), 'kalsiyum');
+  assert.equal(y('nicotine'), 'nikotin');
+  assert.equal(y('ceftriaxone'), 'seftriakson');
+  assert.equal(y('acetylcysteine'), 'asetilsistein');
+  assert.equal(y('phenolphthalein'), 'fenolftalein');
+  assert.equal(y('Cromtol'), 'kromtol');
+  assert.equal(y('Euthyrox'), 'eutiroks');
+  assert.equal(y('balance'), 'balans');
+  assert.equal(y('mililitre'), 'mililitre');          // iki ünsüzden sonraki e okunur
+  assert.ok(yabanciMi('clarithromycin') && yabanciMi('lipanthyl') && !yabanciMi('kesici') && !yabanciMi('ilacı'));
+  assert.equal(okunus('WhatsApp ve Google Takvim'), 'vatsap ve gugıl Takvim');
+});
+
+test('ilaç okunuş sözlüğü: Türkçe harfsiz yazımlar ve yabancı adlar; Türkçe kelimelere dokunmaz', () => {
+  const d = JSON.parse(fs.readFileSync(new URL('../data/ses-sozluk.json', import.meta.url)));
+  assert.equal(d.icin, 'için'); assert.equal(d.cozelti, 'çözelti'); assert.equal(d.kapsul, 'kapsül');
+  assert.equal(d.coraspin, 'koraspin'); assert.equal(d.amoxicillin, 'amoksisilin');
+  for (const w of ['cerrahi', 'cilt', 'kesici', 'tablet', 'mililitre', 'majezik', 'parol']) assert.ok(!(w in d), w);
+  sozlukYukle({ coraspin: 'koraspin' });
+  assert.equal(okunus('Coraspin 100 miligram'), 'koraspin yüz miligram');
+  sozlukYukle({});
+});

@@ -1,5 +1,5 @@
 {
- "tarih": "2026-12-02 14:11",
+ "tarih": "2026-12-06 03:31",
  "manifest_yon_ok": true,
  "sonuclar": [
   {
@@ -1397,7 +1397,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 51,
+    "odaklanabilir": 55,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1416,7 +1416,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 51,
+    "odaklanabilir": 54,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1471,7 +1471,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 43,
+    "odaklanabilir": 47,
     "ulasilamayan": [],
     "cerceve_yok": []
    },
@@ -1490,7 +1490,7 @@
    "adsiz": [],
    "kenar_karsitligi": [],
    "klavye": {
-    "odaklanabilir": 43,
+    "odaklanabilir": 46,
     "ulasilamayan": [],
     "cerceve_yok": []
    },

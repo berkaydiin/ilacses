@@ -28,7 +28,7 @@ def shot(page, name, full=False):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=[
         '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CAM}'])
-    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='tr-TR', permissions=['camera'])
+    ctx = b.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='tr-TR', permissions=['camera'])
     ctx.add_init_script(FAKE_TTS)
     page = ctx.new_page()
     page.goto(URL)

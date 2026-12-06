@@ -158,6 +158,7 @@ def main(argv=None):
         if a.damgalama:
             # Eczacı raporu yeni listeye göre yeniden üretilsin (sayılar elle yazılmaz), sonra önbellek damgası
             subprocess.run([sys.executable, str(ROOT / 'tools' / 'eczaci_raporu.py'), '--excel', str(src)], check=True)
+            subprocess.run(['node', str(ROOT / 'tools' / 'ses_sozluk.mjs')], check=True)      # yeni ilaç adlarının okunuşu
             subprocess.run([sys.executable, str(ROOT / 'tools' / 'sw_surum.py')], check=True)
         report([f"Güncellendi: {meta['version']} ({meta['count']} ilaç).", *head], a.rapor)
         output(sonuc='guncellendi', surum=meta['version'])

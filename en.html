@@ -52,10 +52,27 @@
           <p class="fact">Recognises the 23,041 medicines on Türkiye's official drug list. Works offline, no account needed.</p>
           <div class="actions">
             <a class="btn btn--primary" href="index.html">Open the app</a>
-            <a class="btn btn--secondary" href="#dene">Hear it</a>
+            <a class="btn btn--secondary" href="#film">Watch the film (3 min)</a>
           </div>
         </div>
         <div class="phone"><img src="img/ekran-sonuc.webp" width="780" height="1688" alt="İlaçSes result screen in Turkish: the user's headache pill, Paracetamol 500 mg, 20 tablets, expiry 23 January 2028, active ingredient paracetamol, and a 'Taken' button."></div>
+      </div>
+    </section>
+
+    <!-- FILM -->
+    <section id="film" class="band" aria-labelledby="h-film">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-film">İlaçSes in three minutes</h2>
+          <p id="film-desc">What the problem is, how İlaçSes solves it and how it works on a phone. The one-minute section in the middle is a real screen recording of the app, running on a prepared image of a box instead of a live camera. The film is in Turkish with English captions. The narrator and the app voice were made with ElevenLabs; on a phone, İlaçSes speaks with its own Turkish voice, which runs on the phone, or through the screen reader.</p>
+        </div>
+        <div class="film">
+          <video controls playsinline preload="none" width="1920" height="1080" poster="video/ilacses-film-kapak.jpg" aria-describedby="film-desc">
+            <source src="video/ilacses-film.mp4" type="video/mp4">
+            <track kind="captions" srclang="en" label="English" src="video/ilacses-film.en.vtt" default>
+            <track kind="captions" srclang="tr" label="Türkçe" src="video/ilacses-film.vtt">
+          </video>
+        </div>
       </div>
     </section>
 
@@ -107,7 +124,7 @@
         <div>
           <div class="head">
             <h2 id="h-how">Three steps to identify a medicine</h2>
-            <p id="video-desc">No need to look at the screen. The app guides you with speech, beeps and vibration. The 47-second recording is the app itself, running on a prepared image of a box instead of a live camera. You hear the app speak Turkish, and the captions carry every sentence in English or the original Turkish. A deeper narrator voice describes the taps. The voice is a sample synthetic one (Piper, DFKI Turkish model, CC BY-NC-SA 4.0); on a phone the app speaks with the phone's own Turkish voice.</p>
+            <p id="video-desc">No need to look at the screen. The app guides you with speech, beeps and vibration. The 47-second recording is the app itself, running on a prepared image of a box instead of a live camera. You hear the app speak Turkish, and the captions carry every sentence in English or the original Turkish. A deeper narrator voice describes the taps. The voice is the same Turkish model the app speaks with on the phone (Piper, DFKI, CC BY-NC-SA 4.0).</p>
           </div>
           <ol class="steps steps--list">
             <li class="step">
@@ -196,7 +213,7 @@
             <li>Vibration patterns and vibration guidance</li>
             <li>Voice commands: "taken", "repeat", "slower", "next"</li>
               <li>Without a screen reader too: each screen is described aloud, and tapping a button says its name</li>
-              <li>Picks the most fluent Turkish voice on the phone; speech can be stopped</li>
+              <li>Has its own Turkish voice that runs on the phone, so nobody needs to change phone settings; speech can be stopped</li>
             <li>Yellow-on-black high contrast theme</li>
             <li>Three text sizes</li>
             <li>Says whose medicine it is when several people share a cabinet</li></ul></div>
@@ -325,7 +342,7 @@
       <div class="wrap">
         <div class="head">
           <h2 id="h-press">For judges and press</h2>
-          <p>A short description, a one-page project summary, the video, the logo and screenshots. Feel free to use them when writing about the project. The summary and screenshots are in Turkish.</p>
+          <p>A short description, a one-page project summary, the promo film, the app recording, the logo and screenshots. Feel free to use them when writing about the project. The summary and screenshots are in Turkish.</p>
         </div>
         <div class="kit">
           <div class="kit__text">
@@ -338,7 +355,10 @@
           </div>
           <ul class="downloads">
             <li><a href="kit/ilacses-proje-ozeti.pdf" download><span class="dl__name">Project summary, one page</span><span class="dl__meta">PDF · Turkish</span></a></li>
-            <li><a href="video/ilacses-tanitim.mp4" download><span class="dl__name">Demo video, 47 seconds, with sound</span><span class="dl__meta">MP4</span></a></li>
+            <li><a href="video/ilacses-film.mp4" download><span class="dl__name">Promo film, 3 minutes, 16:9, Turkish audio</span><span class="dl__meta">MP4 · 1920x1080</span></a></li>
+            <li><a href="video/ilacses-film-altyazili-en.mp4" download><span class="dl__name">Promo film with English captions burned in</span><span class="dl__meta">MP4 · for sharing</span></a></li>
+            <li><a href="video/ilacses-film.en.vtt" download><span class="dl__name">Film captions, English</span><span class="dl__meta">VTT</span></a></li>
+            <li><a href="video/ilacses-tanitim.mp4" download><span class="dl__name">App recording, 47 seconds, vertical</span><span class="dl__meta">MP4</span></a></li>
             <li><a href="video/ilacses-tanitim-altyazili-en.mp4" download><span class="dl__name">Demo video with English captions burned in</span><span class="dl__meta">MP4 · for sharing</span></a></li>
             <li><a href="video/ilacses-tanitim.en.vtt" download><span class="dl__name">English captions</span><span class="dl__meta">VTT</span></a></li>
             <li><a href="kit/ilacses-logo.zip" download><span class="dl__name">Logo pack</span><span class="dl__meta">ZIP · SVG, PNG</span></a></li>

@@ -2,9 +2,14 @@
 //  - "ses": uygulama Web Speech API ile kendisi konuşur (ekran okuyucu kullanmayanlar için)
 //  - "ekranokuyucu": mesajlar aria-live bölgesine yazılır, TalkBack/VoiceOver okur
 // İkisi birden açık olursa aynı cümle iki kez duyulur; o yüzden kullanıcı birini seçer.
+// "ses" kipinde konuşan iki motor olabilir: uygulamanın kendi sesi (js/ses/, hazırsa ve seçiliyse)
+// ya da telefonun sesi (Web Speech API). Kendi sesi hazır değilse ya da hata verirse telefonun sesi konuşur.
 
 export class Speaker {
-  constructor({ liveAssertive, livePolite, status }) {
+  constructor({ liveAssertive, livePolite, status, kendi = null }) {
+    this.kendi = kendi;          // KendiSes (js/ses/motor.js) ya da null
+    this.kendiAcik = true;       // ayarlarda telefonun bir sesi seçilirse false
+    this._kq = [];               // kendi sesi için sıradaki konuşmalar
     this.liveAssertive = liveAssertive;
     this.livePolite = livePolite;
     this.status = status;
@@ -72,6 +77,7 @@ export class Speaker {
 
   /** iOS ve bazı Android tarayıcılarında ilk konuşma bir dokunuşla başlatılmalı */
   unlock() {
+    this.kendi?.ac();
     if (!this.supported || this._unlocked) return;
     this._unlocked = true;
     try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch { /* yok say */ }
@@ -101,6 +107,7 @@ export class Speaker {
     const fireEnd = () => { if (priority !== 'low' && token === this._token) { this.onbusy?.(false); this.onend?.(); } };
     if (priority !== 'low') this.onbusy?.(true);
 
+    if (this.mode !== 'ekranokuyucu' && this.kendiKonusur) { this.#sayKendi(text, priority, rate, fireEnd, token); return; }
     if (this.mode === 'ekranokuyucu' || !this.supported) {
       this.#toLive(priority === 'high' ? this.liveAssertive : this.livePolite, text);
       if (priority !== 'low') setTimeout(fireEnd, Math.min(9000, 600 + text.length * 55));
@@ -170,14 +177,47 @@ export class Speaker {
     } else speakAll();
   }
 
+  /** Şu an konuşan motor uygulamanın kendi sesi mi */
+  get kendiKonusur() { return !!(this.kendi?.hazir && this.kendiAcik); }
+
+  #sayKendi(text, priority, rate, fireEnd, token) {
+    const busy = this.kendi.calisiyor || this._kq.length > 0;
+    if (priority === 'low' && busy) return;
+    const is = () => this.kendi.konus(text, { hiz: rate || this.rate }, {
+      basla: () => { this.speaking = true; },
+      bitti: () => {
+        this.speaking = false;
+        const next = this._kq.shift();
+        if (next) next(); else fireEnd();
+      },
+      hata: () => {
+        // Kendi sesi bu metni üretemedi: bu kez telefonun sesiyle söyle
+        this.speaking = false; this._kendiHata = (this._kendiHata || 0) + 1;
+        if (this._kendiHata >= 3) this.kendiAcik = false;           // üst üste sorun: bu oturumda telefona geç
+        if (token === this._token || priority === 'low') this.#telefonaDus(text, priority, rate);
+      },
+    });
+    if (priority === 'high' || !busy) { this._kq = []; is(); } else this._kq.push(is);
+  }
+
+  #telefonaDus(text, priority, rate) {
+    const acik = this.kendiAcik; this.kendiAcik = false;
+    try { this.say(text, priority === 'low' ? 'low' : 'high', { rate }); } finally { this.kendiAcik = acik; }
+  }
+
   repeat() { if (this.lastImportant) this.say(this.lastImportant, 'high'); }
 
   stop() {
     this._token = (this._token || 0) + 1;   // durdurulan konuşma "bitti" saymaz
     this.onbusy?.(false);
     if (this._delayed) { clearTimeout(this._delayed); this._delayed = null; }
+    this._kq = []; this.kendi?.sus(); this.speaking = false;
     if (this.supported) speechSynthesis.cancel();
   }
 
-  get busy() { return this.supported && this.mode === 'ses' && (speechSynthesis.speaking || speechSynthesis.pending); }
+  get busy() {
+    if (this.mode !== 'ses') return false;
+    if (this.kendiKonusur && (this.kendi.calisiyor || this._kq.length)) return true;
+    return this.supported && (speechSynthesis.speaking || speechSynthesis.pending);
+  }
 }

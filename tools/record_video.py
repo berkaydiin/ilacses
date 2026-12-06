@@ -166,6 +166,8 @@ def ts(sec):
 
 
 async def tap(page, sel):
+    await page.locator(sel).scroll_into_view_if_needed()      # sonuç ekranı uzunsa düğme aşağıda kalabilir
+    await page.wait_for_timeout(250)
     box = await page.locator(sel).bounding_box()
     await page.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
     await page.mouse.down(); await page.mouse.up()
@@ -186,7 +188,7 @@ async def record():
         browser = await p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=[
             '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CAM}',
             '--autoplay-policy=no-user-gesture-required'])
-        ctx = await browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='tr-TR',
+        ctx = await browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='tr-TR',
                                         permissions=['camera'], has_touch=True, is_mobile=True)
         await ctx.add_init_script(FAKE_TTS)
         loop = asyncio.get_running_loop()

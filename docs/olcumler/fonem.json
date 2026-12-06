@@ -1,0 +1,31 @@
+{
+ "ilaç adı": {
+  "fonem": 118204,
+  "fonem_hata_orani": 0.0105,
+  "kelime": 15412,
+  "kelime_dogru_orani": 0.974
+ },
+ "etken madde": {
+  "fonem": 24943,
+  "fonem_hata_orani": 0.0401,
+  "kelime": 2027,
+  "kelime_dogru_orani": 0.9295
+ },
+ "uygulama": {
+  "fonem": 9618,
+  "fonem_hata_orani": 0.0481,
+  "kelime": 1211,
+  "kelime_dogru_orani": 0.8324
+ },
+ "toplam": {
+  "cumle": 2519,
+  "fonem": 152765,
+  "fonem_hata_orani": 0.0177,
+  "kelime_dogru_orani": 0.96,
+  "hata_turleri": {
+   "ses farkı": 216,
+   "yalnız vurgu yeri": 530,
+   "kelime sayısı farklı": 73
+  }
+ }
+}
