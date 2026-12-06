@@ -14,7 +14,7 @@ import { parseExpiryText, decideOcr } from './skt.js';
 import { readText, ocrSupported, ocrReady, quadBox } from './ocr.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.10.1';
+export const VERSION = '1.10.2';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true, atcWarning: false };

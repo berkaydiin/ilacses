@@ -38,7 +38,7 @@ const HARF = {
 // Türkçe kurallarla okununca bozulan sık kelimeler
 const SOZLUK = new Map(Object.entries({
   whatsapp: 'vatsap', talkback: 'tolkbek', voiceover: 'voysover', android: 'android', iphone: 'ayfon',
-  ilaçses: 'ilaçses', pdf: 'pe de fe', qr: 'kü ar', ok: 'tamam', google: 'gugıl', excel: 'eksel', chrome: 'krom',
+  ilaçses: 'ilaçses', iv: 'i ve', im: 'i me', pdf: 'pe de fe', qr: 'kü ar', ok: 'tamam', google: 'gugıl', excel: 'eksel', chrome: 'krom',
   safari: 'safari', edge: 'ec', online: 'onlayn', play: 'pley', store: 'stor', youtube: 'yutub', bluetooth: 'bluetut',
   freshfruit: 'freşfrut', fresh: 'freş', fruit: 'frut', plus: 'plas', forte: 'forte', cold: 'kold', flu: 'flu',
 }));

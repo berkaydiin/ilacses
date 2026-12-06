@@ -386,3 +386,34 @@ cümle içinde ses değişmesi kopuk duruyordu, indirme de 14 MB büyüyordu. Ge
 Türkçe sesle, eczanede okunduğu gibi okunmaya devam ediyor (9.8).
 
 **9.12 Uygulama sürümü 1.10.1.**
+
+**9.13 Telaffuz taraması: ses dinlenerek (6 Aralık 2026).** Kural denetimi (9.9) metnin doğru okunuşa çevrilip
+çevrilmediğine bakıyordu. Sesin gerçekten doğru duyulup duyulmadığını ölçmek için bir tarama yazdım
+(`tools/telaffuz_tarama.py`): 605 metin (uygulamanın cümleleri, rastgele 140 ilaç adı ve etken maddesi, Türkçe
+harfli 160 sık kelime) uygulamadaki yoldan sese çevriliyor. Sonra bir konuşma tanıyıcıyla (Whisper large-v3-turbo,
+yalnız bu bilgisayarda) yeniden yazıya dökülüp asılla karşılaştırılıyor. Tanıyıcının kendi hatalarını ayırmak
+için aynı metinler bir de eSpeak'in fonemleriyle, yani sesin eğitildiği fonemlerle üretildi.
+
+| Fonemler | Yanlış duyulan kelime (3.311 kelimede) |
+|---|---|
+| Bizim kurallar | %13,1 |
+| eSpeak | %16,5 |
+
+Sonuç: Türkçe kurallarımız sesin eğitildiği araçtan daha anlaşılır okutuyor. İki tarafta da yanlış duyulan
+kelimelerin çoğu marka ve uzun kimyasal adlar ("poliribosilribitol"). Bunların bir kısmı tanıyıcının
+sözlüğünden kaynaklanıyor ("barkod" → barcode, "karekod" → kare kod).
+
+En sık tekrar eden yanlış duyulma "klorür"ün "klorur" diye yazılmasıydı (28 kez). Sondaki ü için iki fonem
+seçeneğini aynı tanıyıcıyla 10 ilaç adında, 3 tekrarla denedim. Şu anki seçim (eSpeak'inki) 60 kelimeden 38'ini,
+diğeri 28'ini doğru duyurdu. Değiştirmedim. Ünlülerin tek başına seçimi de (ü/ö) 38 kelimede denendi; şu anki
+seçim en iyisiydi.
+
+Taramanın bulduğu tek kural hatası: ilaç adlarındaki "IV" ve "IM" kısaltmaları kelime gibi ("iv") okunuyordu.
+Artık "i ve" ve "i me" diye harf harf okunuyor.
+
+Taramanın sınırları:
+- Tanıyıcı tek başına söylenen kelimelerde bağlam olmadığı için daha çok yanılıyor.
+- Seste her üretimde biraz rastgelelik var. Aynı fonemlerle bir kez doğru, bir kez yanlış duyulan kelimeler
+  oldu; bu yüzden tek seferlik farklar kural hatası sayılmadı.
+
+**9.14 Uygulama sürümü 1.10.2.**

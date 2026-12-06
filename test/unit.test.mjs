@@ -885,6 +885,7 @@ test('Türkçe harfler: büyük harfli adlarda kaybolan harfler geri gelir, kıs
 
 test('okunuş: noktalı kısaltma, bitişik sayı, vitamin adı, Romen rakamı', () => {
   assert.equal(okunus('i.v. infüzyon'), 'i ve infüzyon');
+  assert.equal(okunus('iv enjeksiyonluk çözelti'), 'i ve enjeksiyonluk çözelti');
   assert.equal(okunus('30adet'), 'otuz adet');
   assert.equal(okunus('2x60 mililitre'), 'iki çarpı altmış mililitre');
   assert.equal(okunus('vitamin B12 ve D3'), 'vitamin be on iki ve de üç');
