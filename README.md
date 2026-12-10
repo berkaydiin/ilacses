@@ -40,7 +40,7 @@ Ekip: Mustafa Berk Aydın (geliştirme) ve Egemen Altun (sunum), Üsküdar Ameri
 - Dolap ve geçmiş telefonda AES-GCM ile şifreli; anahtar dışarı aktarılamaz. Yedek parolayla şifrelenir. Ne korunup ne korunmadığı: `docs/tehdit-modeli.md`.
 - Ekran okuyucu kullanmayan ama ekranı göremeyen biri için sesli gezinme: her ekran açılınca neresi olduğu ve neler yapılabileceği söylenir; "Dokununca oku" açıkken bir dokunuş düğmenin adını söyler, ikinci dokunuş seçer; sağ üstteki hoparlör düğmesi ekranı baştan anlatır. İlk açılış "Başlamak için dokun" ile başlar (telefonlar ilk dokunuştan önce konuşmaya izin vermez) ve üç seçeneği sesle anlatır.
 - Uygulamanın kendi sesi: Türkçe ses modeli (Piper, dfki) telefonda, tarayıcının içinde çalışır. Telefonun ayarlarına dokunmadan her telefonda aynı ses çıkar, metin telefondan çıkmaz. Bir kerelik yaklaşık 18 MB iner (veri tasarrufu açıksa inmez), sonra internetsiz çalışır. İnene kadar ya da sorun çıkarsa telefonun sesi konuşur; ekran okuyucu kipinde devreye girmez. Sayılar, saatler ve kısaltmalar uygulamanın kendi okunuş kurallarıyla yazıya çevrilir; İngilizce ve Latince ilaç adları eczanede okunduğu gibi söylenir ("amoxicillin" → amoksisilin; `data/ses-sozluk.json`, `docs/kararlar.md` bölüm 9).
-- Telefonun sesi: telefondaki Türkçe sesler kaliteye göre sıralanır (doğal, gelişmiş ve ağ sesleri önde), ağ sesi internetsiz hata verirse telefondaki sese geçilir. Ayarlar'dan ses seçilir. Uzun metin cümle cümle okunur; daha doğal duraklama verir, Chrome'un uzun cümlede sesi kesmesini önler.
+- Telefonun sesi: telefondaki Türkçe sesler kaliteye göre sıralanır (doğal, gelişmiş ve ağ sesleri önde), ağ sesi internetsiz hata verirse telefondaki sese geçilir. Ayarlar'dan ses seçilir. Uzun metin cümle cümle okunur; daha doğal duraklama verir, Chrome'un uzun cümlede sesi kesmesini önler. İlaç adları telefonun sesine de aynı okunuş sözlüğüyle gider ("Coraspin" → koraspin).
 - Titreşim gücü (normal, güçlü, çok güçlü). Tarayıcı titreşimin şiddetini değil süresini ayarlatır; desenlerin titreşen kısımları uzatılır, araları korunur.
 - Ekran okuyucu (TalkBack, VoiceOver) kullananlar için ayrı kip, yüksek karşıtlık teması, sesle yazma. Bu kipte sesli komutlar kapalı; mikrofon ekran okuyucunun sesini komut sanabilir. Sesi duyamayanlar için titreşim dili: iki kısa titreşim tamam, iki uzun dikkat, üç uzun tehlike.
 
@@ -110,7 +110,7 @@ Telefonda denemek için uygulamayı https ile yayımlamak gerekiyor. En kolayı 
 
 ## İlaç listesi
 
-Uygulama, TİTCK'nin herkese açık "Ruhsatlı Beşeri Tıbbi Ürünler Listesi"yle birlikte gelir (titck.gov.tr > Önemli Listeler > Ruhsatlı Ürünler Listesi; haftalık XLSX). Şu anki sürüm 27 Kasım 2026 tarihli: 23.041 ilaç; her birinde barkod, ad, etken madde ve (22.529'unda) geçerli ATC kodu var. Listede kontrol hanesi tutmayan 111 barkod atlandı; bunlar kutudaki karekodla zaten eşleşemez. Liste ilk açılışta telefona yazılır, sonra internetsiz çalışır (gzip ile sıkıştırılmış hâli 448 KB; ATC kodları eklenince 420 KB civarından büyüdü).
+Uygulama, TİTCK'nin herkese açık "Ruhsatlı Beşeri Tıbbi Ürünler Listesi"yle birlikte gelir (titck.gov.tr > Önemli Listeler > Ruhsatlı Ürünler Listesi; haftalık XLSX). Liste her hafta güncellenir; bu yazı yazılırken 4 Aralık 2026 sürümü yayındaydı: 23.111 ilaç, her birinde barkod, ad ve etken madde, 22.599'unda geçerli ATC kodu. Kontrol hanesi tutmayan barkodlar atlanır; bunlar kutudaki karekodla zaten eşleşemez. Güncel sayı `data/ilaclar-surum.json` dosyasında. Liste ilk açılışta telefona yazılır, sonra internetsiz çalışır (gzip ile sıkıştırılmış hâli yaklaşık 450 KB).
 
 Listeyi güncellemek için yeni Excel'i indirip:
 
@@ -189,7 +189,8 @@ Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu
 - Uygulama doz önermez. Yalnızca kutuda yazanı ve kullanıcının girdiği saatleri okur.
 - Görüntü kalitesi eşikleri ve OCR güven eşiği sentetik görüntülerle seçildi; gerçek telefon kamerasında doğrulanmadı.
 - Performans ölçümleri başsız Chrome'da CPU yavaşlatmasıyla yapıldı; yavaşlatma çözücü işçiyi orantılı yavaşlatmıyor. Telefonda ölçülmedi.
-- Uygulamanın kendi sesinin hızı telefonda ölçülmedi; bilgisayardaki tarayıcıda ilk ses ortanca 362 ms geliyor. Ses modelinin lisansı ticari olmayan kullanıma izin veriyor.
+- Uygulamanın kendi sesinin hızı telefonda ölçülmedi; bilgisayardaki tarayıcıda ilk ses ortanca 414 ms geliyor (`docs/olcumler/ses-tarayici.json`). Ses modelinin lisansı ticari olmayan kullanıma izin veriyor.
+- Sesin anlaşılırlığı bir konuşma tanıyıcıyla (Whisper) bilgisayarda ölçüldü: uygulamanın gerçekten söylediği cümlelerde kelimelerin %97'si doğru duyuldu, tarih, saat ve dozların hepsi doğruydu (`docs/kararlar.md`, 9.13 ve 9.15). Tanıyıcı bir insan dinleyicinin yerini tutmaz; asıl ölçüm görme engelli kullanıcılarla yapılacak.
 - Telefonu kilidi açık ele geçiren biri dolabı görebilir; uygulama içi kilit yok (`docs/tehdit-modeli.md`, T1).
 
 ## Sıradaki adım: kullanıcı testi

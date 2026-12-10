@@ -2,7 +2,7 @@
 // Model ve çalışma zamanı bir kez indirilir, telefonda ayrı bir önbellekte kalır; metin hiçbir yere gönderilmez.
 import { sozlukYukle } from './okunus.js';
 import { cumleFonem, kimlikler } from './fonem.js';
-import { parcala } from './parcala.js';
+import { parcala, uzatma } from './parcala.js';
 
 export const SES_ONBELLEK = 'ilacses-ses-1';
 const KOK = new URL('../../', import.meta.url);
@@ -78,7 +78,7 @@ async function uret(oturum, ayar, fonemler, hiz) {
     input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
     input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
     // YAVAS: modelin kendi hızı ilaç adları için biraz hızlı; kelimeler daha ayrık duyulsun diye %10 yavaş
-    scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale, (inf.length_scale * YAVAS) / (hiz || 1), inf.noise_w]), [3]),
+    scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale, inf.length_scale * YAVAS * uzatma(hiz), inf.noise_w]), [3]),
   };
   const out = await oturum.run(feeds);
   const ses = out[oturum.outputNames[0]].data;

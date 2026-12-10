@@ -50,6 +50,19 @@ const lower = (s) => s.toLocaleLowerCase('tr-TR');
 let SOZLUK_ILAC = new Map();
 export function sozlukYukle(obj) { SOZLUK_ILAC = new Map(Object.entries(obj || {})); }
 
+/**
+ * Telefonun sesi için hafif okunuş: sayılara ve noktalamaya dokunmaz (telefon onları kendisi okur), yalnız
+ * ilaç sözlüğündeki kelimeleri ve açıkça yabancı yazılmış kelimeleri Türkçe okunuşa çevirir.
+ */
+export function telefonOkunus(text) {
+  return String(text).replace(/[\p{L}][\p{L}'’]*/gu, (w) => {
+    const lw = lower(w.replace(/['’]/g, ''));
+    if (SOZLUK_ILAC.has(lw)) return SOZLUK_ILAC.get(lw);
+    if (yabanciMi(lw) && !SOZLUK.has(lw)) return yabanciOku(lw);
+    return w;
+  });
+}
+
 /** Kelime yabancı mı: Türkçede olmayan harf ve harf grupları */
 export function yabanciMi(w) {
   if (/[çğıöşü]/.test(w)) return false;                // Türkçe harfli kelime yabancı sayılmaz

@@ -1,6 +1,7 @@
 // İlaçSes ana denetleyici: ekranlar arası geçiş, tarama sonucu, dolap ve ayarlar.
 import { Speaker } from './speak.js';
 import { KendiSes } from './ses/motor.js';
+import { sozlukYukle, telefonOkunus } from './ses/okunus.js';
 import { Sound } from './sound.js';
 import { Scanner } from './scanner.js';
 import { Cabinet, evaluateScan, boxKey, planSpeech, adherenceText } from './cabinet.js';
@@ -14,7 +15,7 @@ import { parseExpiryText, decideOcr } from './skt.js';
 import { readText, ocrSupported, ocrReady, quadBox } from './ocr.js';
 import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.10.2';
+export const VERSION = '1.10.3';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true, atcWarning: false };
@@ -98,6 +99,13 @@ function kendiSesiHazirla() {
   clearTimeout(kendiSesiHazirla._t);
   kendiSesiHazirla._t = setTimeout(() => { if (kendi.durum === 'yok') kendi.yukle(); }, 2500);
 }
+// Telefonun sesi de ilaç adlarını doğru okusun: okunuş sözlüğü açılıştan sonra yüklenir (önbellekte, küçük)
+setTimeout(() => {
+  fetch('data/ses-sozluk.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d) return;
+    sozlukYukle(d); speaker.telefonOkunus = telefonOkunus;
+  }).catch(() => {});
+}, 1500);
 kendi.ondurum = (d) => {
   if (currentView === 'settings') renderVoices();
   if (d !== 'hazir') return;
@@ -719,7 +727,11 @@ let remindMed = null;
 function openReminder(med) {
   remindMed = med;
   const name = med.nickname || displayName(med.name);
-  $('#rd-text').textContent = `${name} için ${med.times.map((t) => `${slotName(t)} ${t}`).join(', ')} saatleri her gün tekrarlanan alarm olarak eklenecek. Uygulama kapalıyken de çalar.`;
+  const saatler = med.times.map((t) => `${slotName(t)} ${t}`);
+  // Saatten sonra ek gelmesin ("10:21'de" sesli okumada bozuluyor): saatler cümlenin sonunda, iki noktadan sonra
+  $('#rd-text').textContent = saatler.length === 1
+    ? `${name} için takvimine her gün çalan bir alarm eklenecek: ${saatler[0]}. Uygulama kapalıyken de çalar.`
+    : `${name} için takvimine her gün çalan ${saatler.length} alarm eklenecek: ${saatler.slice(0, -1).join(', ')} ve ${saatler[saatler.length - 1]}. Uygulama kapalıyken de çalar.`;
   const box = $('#rd-google');
   box.replaceChildren(...googleCalendarLinks(med).map((l) => {
     const a = Object.assign(document.createElement('a'), { className: 'btn btn--secondary', href: l.url, target: '_blank', rel: 'noopener', textContent: `Google Takvim'e ekle: ${l.slot} ${l.time}` });
@@ -727,7 +739,8 @@ function openReminder(med) {
   }));
   const d = $('#remind-dialog');
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-  speaker.say(`Takvime hatırlatıcı ekleme. ${$('#rd-text').textContent}`, 'high');
+  // Başlık "Takvime hatırlatıcı ekleme" sesli okununca "ekleme!" (yapma) gibi duyuluyordu
+  speaker.say(`Takvime hatırlatıcı ekliyorsun. ${$('#rd-text').textContent}`, 'high');
 }
 $('#btn-rd-ics').addEventListener('click', async () => {
   if (!remindMed) return;

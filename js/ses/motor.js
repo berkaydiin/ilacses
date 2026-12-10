@@ -1,7 +1,8 @@
 // Uygulamanın kendi sesi (ana iş parçacığı tarafı): iş parçacığını yönetir, üretilen sesi sırayla çalar.
 // Hazır olana kadar ve bir sorun çıkarsa Speaker telefonun sesine döner; bu sınıf yalnızca kendi sesini bilir.
 
-export const DURAK = { cumle: 0.5, yan: 0.25 };
+import { DURAK, durak } from './parcala.js';
+export { DURAK };
 
 export class KendiSes {
   constructor({ isciUrl = new URL('./isci.js', import.meta.url) } = {}) {
@@ -62,7 +63,7 @@ export class KendiSes {
     this.sus();
     this.ac();
     const id = ++this._id;
-    this._aktif = { id, cb, kaynaklar: [], zaman: 0, basladi: false, bitti: false, gelen: 0, n: null, t0: performance.now() };
+    this._aktif = { id, cb, kaynaklar: [], zaman: 0, basladi: false, bitti: false, gelen: 0, n: null, t0: performance.now(), hiz };
     this.isci.postMessage({ tip: 'konus', id, metin, hiz });
     return id;
   }
@@ -79,7 +80,7 @@ export class KendiSes {
     buf.copyToChannel(m.pcm, 0);
     const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
     // Duraklama: cümle sonundan sonra 0,5 sn, virgül/iki noktadan sonra 0,25 sn
-    const bosluk = m.k === 0 ? 0 : (/[.!?]$/.test(a.sonMetin || '') ? DURAK.cumle : DURAK.yan);
+    const bosluk = m.k === 0 ? 0 : durak(a.sonMetin, a.hiz);
     const bas = Math.max(ctx.currentTime + 0.02, a.zaman + bosluk);
     src.start(bas);
     a.zaman = bas + buf.duration; a.sonMetin = m.metin; a.kaynaklar.push(src); a.gelen++;

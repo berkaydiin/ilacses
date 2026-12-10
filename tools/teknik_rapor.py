@@ -97,6 +97,26 @@ def main():
         if o: L += ['Tarayıcıda (uçtan uca, başsız Chrome): fotoğraf seçildikten sonra yazıdaki tarihin söylenmesine kadar geçen süre, '
                     'Tesseract\'ın o oturumdaki ilk yüklenmesi dahil: '
                     + '; '.join(f"{c['ad'].split('(')[-1].rstrip(')')} {sn(c['ayrinti'].replace(' (ilk yükleme dahil)', ''))}" for c in o) + '.', '']
+    # Kendi ses: hız ve konuşma tanıyıcıyla anlaşılırlık
+    st = load('docs/olcumler/ses-tarayici.json')
+    taramalar = [(ad, load(f'docs/olcumler/telaffuz-tarama{ek}.json')) for ad, ek in
+                 (('Uygulamanın söylediği cümleler', '-konusulanlar'), ('Sayı, tarih, saat, doz', '-sayilar'), ('İlaç adları, etken maddeler, sık kelimeler', ''))]
+    if st or any(t for _, t in taramalar):
+        L += ['## Uygulamanın kendi sesi', '']
+        ondalik = lambda x, n=1: f"{x:.{n}f}".replace('.', ',')
+        binlik = lambda x: f"{x:,}".replace(',', '.')
+        if st:
+            L += [f"Bilgisayardaki tarayıcıda (telefon değil): ilk ses ortanca {st['ilk_ses_ms_ortanca']:.0f} ms, gerçek zaman çarpanı "
+                  f"{ondalik(st['gercek_zaman_carpani'], 3)} (1 saniyelik ses {st['gercek_zaman_carpani'] * 1000:.0f} ms'de üretiliyor). "
+                  f"Model önbellekten {ondalik(st['yukleme_onbellekten_ms']['toplam'] / 1000)} sn'de açılıyor.", '']
+        rows = [(ad, t) for ad, t in taramalar if t]
+        if rows:
+            L += ['Anlaşılırlık: metin sese çevrilip bir konuşma tanıyıcıyla (Whisper large-v3-turbo, bu bilgisayarda) yeniden yazıya döküldü. '
+                  'Karşılaştırma için aynı metinler sesin eğitildiği eSpeak fonemleriyle de üretildi.', '',
+                  '| Metin kümesi | Kelime | Yanlış duyulan (bizim kurallar) | Yanlış duyulan (eSpeak) |', '|---|---|---|---|']
+            L += [f"| {ad} | {binlik(t['kelime'])} | %{ondalik(t['kelime_hata_orani_bizim_fonemler'] * 100)} | %{ondalik(t['kelime_hata_orani_espeak_fonemleri'] * 100)} |"
+                  for ad, t in rows]
+            L += ['']
     L += ['## Güvenlik', '']
     if og:
         L += [f"Parolalı yedek: PBKDF2-SHA-256 {og['pbkdf2']['tekrar']:,} tekrar".replace(',', '.') + f" ile şifreleme süresi, 5 deneme: {', '.join(map(str, og['pbkdf2']['sureler_ms']))} ms (bu bilgisayar).", '']
@@ -118,7 +138,8 @@ def main():
           '- Görme engelli kullanıcılarla görev süresi ve başarı.',
           '- TalkBack ve VoiceOver ile gerçek cihazda üç WCAG ölçütü (1.3.2, 4.1.2, 4.1.3).',
           '- GitHub Actions iş akışının GitHub sunucularında çalışması (TİTCK\'ye erişim).',
-          '- PBKDF2\'nin telefonda süresi.', '']
+          '- PBKDF2\'nin telefonda süresi.',
+          '- Kendi sesin telefonda üretim hızı ve gerçek dinleyicilerle anlaşılırlığı (yukarıdaki ölçüm bir konuşma tanıyıcıyla yapıldı).', '']
     (ROOT / 'docs' / 'teknik-rapor.md').write_text('\n'.join(L), encoding='utf-8')
     print('docs/teknik-rapor.md yazıldı')
 

@@ -70,7 +70,11 @@ export function kelimeFonem(word, vurgu = true) {
       const prev = w[pos - 1] || '', next = w[pos + 1] || '';
       if (isV(c)) {
         if (si === vh) out.push('ˈ');
-        out.push(unluSes(c, closed, final, coda));
+        let v = unluSes(c, closed, final, coda);
+        // Kalın l'den sonraki kapalı o (bloker, klorür) konuşma tanıyıcıyla dinlemede ü/u gibi duyuldu; açık ɔ
+        // daha doğru anlaşılıyor (tools/telaffuz_tarama.py, A/B: 75 denemede 38 -> 52, 84 denemede 47 -> 55)
+        if (v === 'o' && out.filter((x) => x !== 'ˈ').at(-1) === 'ɫ') v = 'ɔ';
+        out.push(v);
         continue;
       }
       if (c === prev && 'bcçdgkpt'.includes(c)) { out.push('ː'); continue; }   // ikiz patlamalı: dikkat -> dikːat

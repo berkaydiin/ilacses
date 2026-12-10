@@ -22,3 +22,19 @@ export function parcala(metin) {
   return out;
 }
 
+
+export const DURAK = { cumle: 0.5, yan: 0.25 };
+
+/**
+ * Hıza göre ses uzatma çarpanı ve duraklama. 1'in üstünde ses doğrudan hızlanır. Altında sesi de aynı oranda
+ * uzatınca anlaşılırlık düşüyor (konuşma tanıyıcıyla ölçüldü: 0,55 hızda doğru kelime %74); ses karekökle
+ * uzar (%81), yavaşlığın geri kalanını uzayan duraklamalar verir.
+ */
+export function uzatma(hiz = 1) {
+  const h = hiz > 0 ? hiz : 1;
+  return h >= 1 ? 1 / h : 1 / Math.sqrt(h);
+}
+export function durak(oncekiParca, hiz = 1) {
+  const h = hiz > 0 ? hiz : 1;
+  return (/[.!?]$/.test(oncekiParca || '') ? DURAK.cumle : DURAK.yan) / Math.min(1, h);
+}

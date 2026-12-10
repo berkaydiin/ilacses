@@ -119,7 +119,10 @@ export class Speaker {
     if (priority === 'high' && this._delayed) { clearTimeout(this._delayed); this._delayed = null; }
     if (priority === 'high' && busy) speechSynthesis.cancel();
 
-    const parts = priority === 'low' ? [text] : Speaker.sentences(text);
+    // İlaç adlarının okunuşu (İngilizce/Latince adlar, Türkçe harfsiz yazımlar) telefonun sesi için de düzeltilir;
+    // ekranda ve ekran okuyucuda metin olduğu gibi kalır
+    const okunacak = this.telefonOkunus ? this.telefonOkunus(text) : text;
+    const parts = priority === 'low' ? [okunacak] : Speaker.sentences(okunacak);
     // Bazı Android Chrome sürümleri cancel()'dan hemen sonra sıraya giren ilk cümleyi okumadan "bitti" sayıyor;
     // sonuç ekranında bu, ilacın adının (ilk cümle) hiç duyulmaması demek. İlk cümle gerçekçi bir sürede
     // bitmediyse bütün metin bir kez daha baştan okunur.

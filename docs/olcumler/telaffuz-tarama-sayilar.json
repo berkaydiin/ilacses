@@ -1,0 +1,128 @@
+{
+ "metin": 67,
+ "kelime": 720,
+ "sayilmayan_kesik_paket": 0,
+ "kelime_hata_orani_bizim_fonemler": 0.0306,
+ "kelime_hata_orani_espeak_fonemleri": 0.0278,
+ "not": "Konuşma tanıyıcı (Whisper turbo) yeniden yazıya çevirdi; tanıyıcının kendi hataları ikisinde de vardır.",
+ "yalniz_bizde_yanlis": {
+  "almadın": [
+   {
+    "duyulan": "ağlamadın",
+    "kaynak": "sayı",
+    "metin": "Gece dozu zamanı, 08:00. Henüz almadın."
+   },
+   {
+    "duyulan": "ağalmadın",
+    "kaynak": "sayı",
+    "metin": "Akşam dozu zamanı, 13:05. Henüz almadın."
+   },
+   {
+    "duyulan": "ağalmadın",
+    "kaynak": "sayı",
+    "metin": "Gece dozu zamanı, 18:30. Henüz almadın."
+   },
+   {
+    "duyulan": "ağalmadın",
+    "kaynak": "sayı",
+    "metin": "Gece dozu zamanı, 20:00. Henüz almadın."
+   },
+   {
+    "duyulan": "ağalmadın",
+    "kaynak": "sayı",
+    "metin": "Gece dozu zamanı, 23:59. Henüz almadın."
+   },
+   {
+    "duyulan": "ağalmadın",
+    "kaynak": "sayı",
+    "metin": "Sabah dozu zamanı, 00:30. Henüz almadın."
+   },
+   {
+    "duyulan": "ağalmadın",
+    "kaynak": "sayı",
+    "metin": "Sabah dozu zamanı, 07:07. Henüz almadın."
+   }
+  ],
+  "dikkat": [
+   {
+    "duyulan": "ditkat",
+    "kaynak": "sayı",
+    "metin": "Dikkat. Bu kutunun son kullanma tarihi geçmiş. Tarih 25 Haziran 2025, 234 gün önce doldu."
+   },
+   {
+    "duyulan": "diktat",
+    "kaynak": "sayı",
+    "metin": "Dikkat. Bu kutunun son kullanma tarihi geçmiş. Tarih 25 Haziran 2024, 252 gün önce doldu."
+   }
+  ],
+  "akşam": [
+   {
+    "duyulan": "afşam",
+    "kaynak": "sayı",
+    "metin": "Akşam dozu zamanı, 13:05. Henüz almadın."
+   }
+  ],
+  "on": [
+   {
+    "duyulan": "virgül sıfır sıfır",
+    "kaynak": "sayı",
+    "metin": "Akşam dozu zamanı, 22:10. Henüz almadın."
+   }
+  ],
+  "mililitre": [
+   {
+    "duyulan": "militi",
+    "kaynak": "sayı",
+    "metin": "İlaç 1 virgül 5 mililitre."
+   }
+  ]
+ },
+ "ikisinde_de_yanlis": {
+  "dozun": [
+   {
+    "duyulan": "dozum",
+    "kaynak": "sayı"
+   },
+   {
+    "duyulan": "dozum",
+    "kaynak": "sayı"
+   },
+   {
+    "duyulan": "dozum",
+    "kaynak": "sayı"
+   },
+   {
+    "duyulan": "dozum",
+    "kaynak": "sayı"
+   },
+   {
+    "duyulan": "dozum",
+    "kaynak": "sayı"
+   },
+   {
+    "duyulan": "dozum",
+    "kaynak": "sayı"
+   },
+   {
+    "duyulan": "dozum",
+    "kaynak": "sayı"
+   },
+   {
+    "duyulan": "dozum",
+    "kaynak": "sayı"
+   }
+  ],
+  "dozu": [
+   {
+    "duyulan": "dozlu",
+    "kaynak": "sayı"
+   }
+  ],
+  "dekstroz": [
+   {
+    "duyulan": "tekstroz",
+    "kaynak": "sayı"
+   }
+  ]
+ }
+}

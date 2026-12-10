@@ -909,3 +909,27 @@ test('kendi ses: metin cümle ve yan cümlelere bölünür (araya duraklama gire
   assert.deepEqual(parcala('Dikkat, bu ilacın tarihi geçmiş.'), ['Dikkat, bu ilacın tarihi geçmiş.']);
 });
 
+
+test('kendi ses: yavaş hızda ses karekökle uzar, duraklar uzar; hızlıda duraklar kısalmaz', async () => {
+  const { uzatma, durak } = await import('../js/ses/parcala.js');
+  assert.equal(uzatma(1), 1);
+  assert.ok(Math.abs(uzatma(1.5) - 1 / 1.5) < 1e-9);
+  assert.ok(Math.abs(uzatma(0.64) - 1.25) < 1e-9);
+  assert.equal(uzatma(0), 1); assert.equal(uzatma(undefined), 1);
+  assert.equal(durak('Bitti.', 1), 0.5); assert.equal(durak('tablet,', 1), 0.25);
+  assert.equal(durak('Bitti.', 0.5), 1); assert.equal(durak('Bitti.', 1.8), 0.5);
+});
+
+test('fonem: l ile o yan yana gelince açık o (bloker, klorür konuşma tanıyıcıda daha iyi anlaşıldı)', () => {
+  const f = (w) => kelimeFonem(w).join('');
+  assert.equal(f('bloker'), 'bɫɔkˈɛr');
+  assert.match(f('klorür'), /ɫɔ/);
+  assert.equal(f('broker'), 'brokˈɛr');   // l olmayan yerde o değişmez
+});
+
+test('telefon sesi de ilaç adlarını okunuşuyla alır; sayılar ve Türkçe kelimeler dokunulmaz', async () => {
+  const { telefonOkunus } = await import('../js/ses/okunus.js');
+  sozlukYukle({ coraspin: 'koraspin' });
+  assert.equal(telefonOkunus('Coraspin 100 miligram, 28 tablet. Günde bir kez.'), 'koraspin 100 miligram, 28 tablet. Günde bir kez.');
+  sozlukYukle({});
+});

@@ -417,3 +417,51 @@ Taramanın sınırları:
   oldu; bu yüzden tek seferlik farklar kural hatası sayılmadı.
 
 **9.14 Uygulama sürümü 1.10.2.**
+
+**9.15 Son kontrol: ses her açıdan ölçüldü (10 Aralık 2026).** Bu turda taramayı iki yeni metin kümesiyle tekrar
+ettim. Hepsi bu bilgisayarda, aynı konuşma tanıyıcıyla ölçüldü; telefonda ölçülmedi.
+
+- **Uygulamanın gerçekten söylediği cümleler.** Uçtan uca testler artık konuşulan her cümleyi
+  `test/konusulanlar.json` dosyasına yazıyor (63 cümle, 1.010 kelime). Kesik kalan 2 paket sayılmadı.
+- **Sayılar.** Tarih, saat, doz ve süre içeren 67 cümle (720 kelime). Bütün tarihler, saatler, dozlar ve süreler
+  doğru duyuldu. Yanlış duyulan birkaç kelimede ("dikkat" → diktat) bizim fonemlerimiz eSpeak'inkiyle aynıydı,
+  yani bunlar tanıyıcının bağlam hatası.
+
+| Metin kümesi | Bizim kurallar | eSpeak |
+|---|---|---|
+| Uygulamanın cümleleri (düzeltmeden önce) | %3,27 | %4,85 |
+| Uygulamanın cümleleri (düzeltmeden sonra) | %2,97 | %4,26 |
+| Sayılar, tarihler, dozlar | %3,06 | %2,78 |
+| İlaç adları ve sık kelimeler, 9.13'teki 605 metin (düzeltmeden sonra) | %12,8 | %18,2 |
+
+Düzeltmeler:
+- **l'den sonra gelen o.** "bloker" iki tarafta da "blüker" duyuluyordu, "hidroklorür" de "hidroklur".
+  l'den sonraki o'yu açık o (ɔ) okuttum. 75 kelimelik denemede doğru duyulma 38'den 52'ye, daha geniş 84 kelimelik
+  denemede 47'den 55'e çıktı. Bütün o'ları açık okutmak 54/84 verdi; kazanç yalnız l'den sonraki o'dan geliyor.
+- **Yavaş hız.** Uygulamadaki hız ayarı 0,6 ile 1,8 arasında; "yavaş tekrar" bunun 0,72 katı, en düşük 0,55.
+  Sesi hızla doğru orantılı uzatınca 0,55 hızda kelimelerin yalnız %74'ü doğru duyuldu (1,0 hızda %88,5, 1,5'te
+  %93,5). Artık 1'in altında ses karekökle uzuyor, yavaşlığın kalanını uzayan duraklamalar veriyor: 0,55'te %81,1,
+  0,72'de %84,7, 0,8'de %87,3 (önce %86,4). 1'in üstünde bir şey değişmedi (`js/ses/parcala.js`, `uzatma` ve `durak`).
+- **Hatırlatıcı penceresi.** Başlığı "Takvime hatırlatıcı ekleme" diye okunuyordu; kulağa "ekleme!" diye yasak gibi
+  geliyor. Artık "Takvime hatırlatıcı ekliyorsun" diye başlıyor. Tek saatli ilaçta "1 alarm" yerine düz cümle var.
+- **Telefonun sesi.** Kendi ses inmemişken ya da kapalıyken telefonun sesi ilaç adlarını yazıldığı gibi okuyordu.
+  Okunuş sözlüğü artık ona da uygulanıyor ("Coraspin" → koraspin); sayılara ve Türkçe kelimelere dokunulmuyor.
+
+9.13'teki genel taramada bizim oran %13,1'den %12,8'e indi; eSpeak tarafı %16,5'ten %18,2'ye çıktı. Fonemleri değişmeyen eSpeak tarafındaki bu oynama, seste her üretimde olan rastgelelikten. Yani bu büyüklükteki farklar ölçüm gürültüsü sınırında; asıl kazanç hedeflenen kelimelerde (bloker, klorür) ayrı denemeyle ölçüldü.
+
+Kalan, düzeltilemeyen: "hidroklorür" hâlâ bazen eksik duyuluyor; "kapalıyken" tanıyıcıda "kapalı iken" diye
+yazılıyor (ses doğru, yazım farkı). "Dozun"/"dozum" iki tarafta da karışıyor; cümlenin gerisi anlamı veriyor.
+
+**9.16 Son kontrol: uygulamanın geri kalanı (10 Aralık 2026).**
+- Bütün sayfalar (uygulamanın her ekranı, tanıtım, İngilizce sayfa, demo, 404, erişilebilirlik) 320, 390 ve 1280 px
+  genişlikte açıldı. Konsolda hata ya da uyarı, başka bir sunucuya istek, kırık iç bağlantı ve yatay taşma yok.
+  Service worker'ın önbelleğe aldığı 57 dosyanın hepsi var.
+- Uçtan uca testlere üç kontrol eklendi: yavaş hızda ses ve duraklama süreleri, boş metnin takılmaması, internet
+  yokken kendi sesin önbellekten açılıp konuşması.
+- Sayfalardaki "23.041 ilaç" her hafta eskiyordu (4 Aralık listesi 23.111). Sabit sayı yerine "23 binden fazla"
+  yazıldı; güncel sayı `data/ilaclar-surum.json`'da. Tanıtım sayfası artık kendi sesin bir kerelik ~18 MB indiğini de
+  söylüyor. Proje özetindeki "telefondaki en akıcı sesi seçer" cümlesi kendi sese göre düzeltildi.
+- Haftalık iş akışı `js/tr-yazim.js`'i üretiyor ama yayımlarken eklemiyordu; eklendi.
+- Teknik rapora kendi sesin hız ve anlaşılırlık ölçümleri eklendi.
+
+**9.17 Uygulama sürümü 1.10.3.**

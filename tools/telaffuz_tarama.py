@@ -9,15 +9,20 @@ karşılaştırılır. Tanıyıcının kendi hatalarını ayırmak için aynı m
 Ses ve tanıma yavaş olduğu için iş parçalar halinde yapılır ve /tmp/tarama altında saklanır;
 komut tekrar çalıştırılınca kaldığı yerden devam eder.
 
-Kullanım: python3 tools/telaffuz_tarama.py [--sure SN] [--rapor]
+Kullanım: python3 tools/telaffuz_tarama.py [--derlem genel|konusulanlar|sayilar] [--sure SN] [--rapor]
+  --derlem: genel (varsayılan): uygulama metinleri, ilaç adları, Türkçe harfli kelimeler;
+            konusulanlar: uçtan uca testlerde uygulamanın gerçekten söylediği cümleler (test/konusulanlar.json);
+            sayilar: tarih, saat, doz, süre içeren cümleler (güvenlik için en önemli kısım)
   --sure: bu çalıştırmada en çok kaç saniye çalışsın (varsayılan 480)
-  --rapor: biten parçalardan raporu yazar: docs/olcumler/telaffuz-tarama.json"""
+  --rapor: biten parçalardan raporu yazar: docs/olcumler/telaffuz-tarama[-ad].json"""
 import difflib, gzip, json, os, random, re, subprocess, sys, time, unicodedata
 from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-TMP = Path('/tmp/tarama'); TMP.mkdir(exist_ok=True)
+AD = sys.argv[sys.argv.index('--derlem') + 1] if '--derlem' in sys.argv else 'genel'
+TMP = Path('/tmp/tarama' + ('' if AD == 'genel' else '-' + AD)); TMP.mkdir(exist_ok=True)
+RAPOR = ROOT / ('docs/olcumler/telaffuz-tarama.json' if AD == 'genel' else f'docs/olcumler/telaffuz-tarama-{AD}.json')
 ASR = Path('/tmp/asr/sherpa-onnx-whisper-turbo')
 SURE = float(sys.argv[sys.argv.index('--sure') + 1]) if '--sure' in sys.argv else 480
 T_BASLA = time.time()
@@ -30,6 +35,28 @@ def node(js):
 
 # 1. Derlem (bir kez hazırlanır)
 DERLEM = TMP / 'derlem.json'
+if not DERLEM.exists() and AD == 'konusulanlar':
+    k = json.loads((ROOT / 'test/konusulanlar.json').read_text(encoding='utf-8'))
+    test_cumlesi = re.compile(r'^(x+|\s*|Bu uzun bir deneme.*|Ekran okuyucu deneme\.|Kod ortada, telefonu.*)$')
+    DERLEM.write_text(json.dumps([['konuşulan', t] for t in k if not test_cumlesi.match(t)], ensure_ascii=False), encoding='utf-8')
+if not DERLEM.exists() and AD == 'sayilar':
+    random.seed(7)
+    AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+    c = []
+    for ay in AY:
+        c.append(f'Son kullanma tarihi {random.randint(1, 31)} {ay} {random.randint(2026, 2031)}. {random.randint(1, 4)} yıl {random.randint(1, 11)} ay var.')
+    for _ in range(10):
+        c.append(f'Dikkat. Bu kutunun son kullanma tarihi geçmiş. Tarih {random.randint(1, 28)} {random.choice(AY)} {random.randint(2024, 2026)}, {random.randint(2, 300)} gün önce doldu.')
+    for hm in ['08:00', '08:30', '09:15', '12:00', '12:45', '13:05', '18:30', '20:00', '20:04', '21:45', '22:10', '23:59', '00:30', '07:07']:
+        c.append(f'{random.choice(["Sabah", "Öğle", "Akşam", "Gece"])} dozu zamanı, {hm}. Henüz almadın.')
+    for d in ['0,5 miligram', '2,5 miligram', '12,5 mikrogram', '0,25 mikrogram', '1000 miligram', '850 miligram', '37,5 miligram',
+              'her 5 mililitrede 250 miligram', 'her mililitrede 100 ünite', 'yüzde 0,9 sodyum klorür', 'yüzde 5 dekstroz',
+              '50000 ünite', '1 virgül 5 mililitre', '160 miligram 12,5 miligram', '30 adet', '28 film kaplı tablet', '100 mililitre şurup']:
+        c.append(f'İlaç {d}.')
+    for _ in range(8):
+        c.append(f'Bugün {random.randint(2, 6)} dozun var, {random.randint(1, 2)} tanesi kaldı. Bu ilacı {random.randint(2, 55)} dakika önce aldın.')
+    c += ['Bu ilacı 3 saat önce aldın.', '23.111 ilaç yüklendi.', 'Bu kutu 7 Ocak tarihine kadar kullanılabilir.', '1 yıl 1 ay var.', '11 ay var.', '2 gün var.']
+    DERLEM.write_text(json.dumps([['sayı', t] for t in c], ensure_ascii=False), encoding='utf-8')
 if not DERLEM.exists():
     random.seed(11)
     sik = [l.split()[0] for l in (ROOT / 'tools/veri/tr_50k.txt').read_text(encoding='utf-8').splitlines()[:20000] if l.strip()]
@@ -180,7 +207,7 @@ rapor = {
     'yalniz_bizde_yanlis': dict(sorted(suphe.items(), key=lambda x: -len(x[1]))),
     'ikisinde_de_yanlis': {w: v for w, v in sorted(ikisi.items(), key=lambda x: -len(x[1]))},
 }
-(ROOT / 'docs/olcumler/telaffuz-tarama.json').write_text(json.dumps(rapor, ensure_ascii=False, indent=1), encoding='utf-8')
+RAPOR.write_text(json.dumps(rapor, ensure_ascii=False, indent=1), encoding='utf-8')
 print(json.dumps({k: v for k, v in rapor.items() if not isinstance(v, dict)}, ensure_ascii=False, indent=1))
 print('\n# yalnız bizim fonemlerle yanlış duyulan kelimeler (kelime: duyulan)')
 for w, v in list(rapor['yalniz_bizde_yanlis'].items())[:80]: print(f"{w:22} {len(v)}x  {', '.join(sorted({x['duyulan'] for x in v}))[:70]}")

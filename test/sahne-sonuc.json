@@ -1,5 +1,5 @@
 {
- "tarih": "2026-12-06",
+ "tarih": "2026-12-10",
  "bulucu": 12,
  "cozucu": 12,
  "kodlu": 12,
@@ -11,91 +11,91 @@
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 5.2
+   "ms": 8
   },
   {
    "file": "scene-01.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 4.3
+   "ms": 6.5
   },
   {
    "file": "scene-02.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 7.1
+   "ms": 7
   },
   {
    "file": "scene-03.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 0.5
+   "ms": 0.7
   },
   {
    "file": "scene-04.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 0.7
+   "ms": 1.4
   },
   {
    "file": "scene-05.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 0.8
+   "ms": 1.5
   },
   {
    "file": "scene-06.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 0.9
+   "ms": 1.4
   },
   {
    "file": "scene-07.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 0.8
+   "ms": 1.2
   },
   {
    "file": "scene-08.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 0.8
+   "ms": 1.1
   },
   {
    "file": "scene-09.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 0.9
+   "ms": 1.3
   },
   {
    "file": "scene-10.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 0.8
+   "ms": 1.1
   },
   {
    "file": "scene-11.jpg",
    "kod": true,
    "bulucu": true,
    "okundu": true,
-   "ms": 1.5
+   "ms": 1.9
   },
   {
    "file": "scene-nocode.jpg",
    "kod": false,
    "bulucu": true,
    "okundu": false,
-   "ms": 1.2
+   "ms": 1.1
   }
  ]
 }

@@ -16,7 +16,17 @@ Kontrol edilenler:
 """
 import sys, json, time, re
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, Browser
+
+# Testler boyunca uygulamanın söylediği her cümle toplanır (test/konusulanlar.json): telaffuz taraması
+# bu gerçek cümleleri seslendirip dinler (tools/telaffuz_tarama.py --konusulanlar)
+KONUSULAN = {}
+def _kaydet(msg):
+    if msg.text.startswith('[ses] '): KONUSULAN[msg.text[6:]] = KONUSULAN.get(msg.text[6:], 0) + 1
+_yeni_baglam = Browser.new_context
+def _baglam(self, *a, **k):
+    c = _yeni_baglam(self, *a, **k); c.on('page', lambda p: p.on('console', _kaydet)); return c
+Browser.new_context = _baglam
 
 ROOT = Path(__file__).resolve().parent.parent
 CAM = sys.argv[1] if len(sys.argv) > 1 else '/tmp/ilacses-cam.y4m'
@@ -35,7 +45,7 @@ const fakeSynth = {
   cancel() { clearTimeout(this._t); const c = this._cur; this._q = []; this._cur = null; this.speaking = false; this.pending = false; c && c.onerror && c.onerror({ error: 'interrupted' }); },
   // Cümleler parça parça gelir; testler için bütün metin bir kez kaydedilir
   speak(u) {
-    if (!u.partIndex) window.__spoken.push({ t: performance.now(), text: u.fullText || u.text, rate: u.rate, voice: u.voice && u.voice.name });
+    if (!u.partIndex) { window.__spoken.push({ t: performance.now(), text: u.fullText || u.text, rate: u.rate, voice: u.voice && u.voice.name }); console.debug('[ses] ' + (u.fullText || u.text)); }
     this._q.push(u); this.pending = this.speaking;
     if (!this._cur) this._next();
   },
@@ -437,7 +447,9 @@ with sync_playwright() as p:
 
     # Boş ilaç adında hata ekranda da yazar (WCAG 3.3.1)
     page.goto(URL + '#/duzenle/02000000000046'); page.wait_for_selector('#view-edit:not([hidden])')
-    page.fill('#f-name', ''); page.click('#edit-form button[type=submit]'); page.wait_for_timeout(200)
+    page.fill('#f-name', ''); page.click('#edit-form button[type=submit]')
+    try: page.wait_for_selector('#f-name-err', state='visible', timeout=3000)   # sabit bekleme ara sıra yetmiyordu
+    except Exception: pass
     check('boş ad hatası ekranda görünür', page.is_visible('#f-name-err') and page.get_attribute('#f-name', 'aria-invalid') == 'true')
     page.goto(URL + '#/dolap'); page.wait_for_timeout(200)
     check('her ekranın kendi başlığı', page.title() == 'İlaç dolabım · İlaçSes', page.title())
@@ -727,6 +739,35 @@ with sync_playwright() as p:
             check('ekran okuyucu kipinde kendi sesi konuşmaz, metin ekran okuyucuya gider',
                   kp.evaluate('window.__kaynak.length') == n1 and 'Ekran okuyucu deneme.' in kp.evaluate('window.__live.join(" | ")'), '')
             kp.evaluate("ilacses.speaker.mode = 'ses'")
+            # Yavaş tekrar hızında ses karekökle uzar, cümleler arasındaki duraklama da uzar; boş metin takılmaz
+            def zamanlar(metin, hiz):
+                kp.evaluate('window.__kaynak = []; window.__bas = []; window.__bitti = false')
+                kp.evaluate("""([m, h]) => { const c = ilacses.kendi.ctx; const _s = AudioBufferSourceNode.prototype.start;
+                  AudioBufferSourceNode.prototype.start = function (w, ...r) { window.__bas.push([w, this.buffer.duration]); return _s.call(this, w, ...r); };
+                  ilacses.speaker.onend = () => { window.__bitti = true; AudioBufferSourceNode.prototype.start = _s; };
+                  ilacses.speaker.say(m, 'high', { rate: h }); }""", [metin, hiz])
+                wait_js(kp, 'window.__bitti', timeout=60000)
+                b = kp.evaluate('window.__bas')
+                return sum(d for _, d in b), (b[1][0] - b[0][0] - b[0][1]) if len(b) > 1 else None
+            ses1, ara1 = zamanlar('Günde bir kez. Yemekten sonra.', 1)
+            ses55, ara55 = zamanlar('Günde bir kez. Yemekten sonra.', 0.55)
+            check('yavaş hızda ses en çok 1/√hız kat uzar, cümle arası duraklama 1/hız kat uzar',
+                  ara1 is not None and ara55 is not None and 1.15 < ses55 / ses1 < 1.55 and abs(ara55 - 0.5 / 0.55) < 0.06 and abs(ara1 - 0.5) < 0.06,
+                  f'ses {ses1:.2f}→{ses55:.2f} sn, ara {ara1}→{ara55}')
+            kp.evaluate("window.__bitti = false; ilacses.speaker.onend = () => { window.__bitti = true; }; ilacses.speaker.say('', 'high')")
+            kp.wait_for_timeout(1500)
+            check('boş metin takılmaz: konuşma hemen biter, ses meşgul kalmaz', not kp.evaluate('ilacses.speaker.busy'), '')
+            # İnternet yokken: sayfa önbellekten açılır, kendi sesi de önbellekten yüklenip konuşur
+            kctx.set_offline(True)
+            kp.reload(); wait_js(kp, 'window.ilacses && ilacses.kendi', timeout=15000)
+            kp.mouse.click(200, 300)
+            wait_js(kp, "['hazir', 'hata'].includes(ilacses.kendi.durum)", timeout=60000)
+            kp.evaluate("window.__bitti = false; ilacses.speaker.onend = () => { window.__bitti = true; }; ilacses.speaker.say('İnternet yokken de konuşurum.', 'high')")
+            wait_js(kp, 'window.__bitti', timeout=60000)
+            check('internet yokken kendi sesi önbellekten yüklenir ve konuşur',
+                  kp.evaluate('ilacses.kendi.durum') == 'hazir' and kp.evaluate('window.__kaynak.length') > 0 and not any('İnternet yokken' in t for t in spoken(kp)),
+                  kp.evaluate('ilacses.kendi.durum'))
+            kctx.set_offline(False)
             # Ayarlarda telefonun bir sesi seçilince telefonun sesi konuşur
             kp.goto(URL + '#/ayarlar'); wait_js(kp, 'window.ilacses && ilacses.view === "settings"', timeout=10000)
             label0 = kp.evaluate("document.querySelector('#s-voicepick').options[0].textContent")
@@ -939,5 +980,6 @@ with sync_playwright() as p:
     mb.close()
 
 print(f"\n{sum(ok for _, ok, _ in results)}/{len(results)} kontrol geçti")
+(ROOT / 'test' / 'konusulanlar.json').write_text(json.dumps(dict(sorted(KONUSULAN.items())), ensure_ascii=False, indent=0), encoding='utf-8')
 (ROOT / 'test' / 'e2e-sonuc.json').write_text(json.dumps({'tarih': time.strftime('%Y-%m-%d'), 'gecen': sum(ok for _, ok, _ in results), 'toplam': len(results),
     'kontroller': [{'ad': n, 'gecti': ok, 'ayrinti': d[:300]} for n, ok, d in results]}, ensure_ascii=False, indent=1), encoding='utf-8')

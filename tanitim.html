@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>İlaçSes: ilaç kutusunu sesli okuyan uygulama</title>
-  <meta name="description" content="Görme engelli ya da az gören biri telefonu ilaç kutusuna tutar; İlaçSes ilacın adını, etken maddesini ve son kullanma tarihini söyler. 23.041 ilacı tanır, internetsiz çalışır.">
+  <meta name="description" content="Görme engelli ya da az gören biri telefonu ilaç kutusuna tutar; İlaçSes ilacın adını, etken maddesini ve son kullanma tarihini söyler. 23 binden fazla ilacı tanır, internetsiz çalışır.">
   <meta name="theme-color" content="#0d7480">
   <link rel="alternate" hreflang="en" href="en.html">
   <meta property="og:title" content="İlaçSes: ilaç kutusunu sesli okuyan uygulama">
@@ -50,7 +50,7 @@
         <div class="hero__text">
           <h1 id="h1">İlaç kutusunu sesli okuyan uygulama</h1>
           <p class="lead">Görme engelli ya da az gören biri telefonu ilaç kutusuna tutar. İlaçSes ilacın adını, etken maddesini ve son kullanma tarihini söyler.</p>
-          <p class="fact">TİTCK listesindeki 23.041 ilacı tanır. İnternet olmadan çalışır, hesap açmak gerekmez.</p>
+          <p class="fact">TİTCK listesindeki 23 binden fazla ilacı tanır. İnternet olmadan çalışır, hesap açmak gerekmez.</p>
           <div class="actions">
             <a class="btn btn--primary" href="index.html">Uygulamayı aç</a>
             <a class="btn btn--secondary" href="#film">Filmi izle (3 dk)</a>
@@ -304,15 +304,15 @@
           <li><strong>Kod bulucu</strong><span>Karekodu kenarındaki dolu "L" çizgisinden tanır; konumuna göre yön tarifi ve bip üretir.</span></li>
           <li><strong>Kod çözücü</strong><span>zxing-wasm ayrı bir iş parçacığında çalışır; kodun çevresi tam çözünürlükte kesilip çözülür.</span></li>
           <li><strong>GS1 çözümleme</strong><span>Ürün numarası, tarih, parti ve seri ayrılır; kontrol hanesi tutmayan okuma atılır.</span></li>
-          <li><strong>İlaç listesi ve dolap</strong><span>23.041 ilaçlık TİTCK listesi telefonda; dolap, doz kayıtları ve kutular karşılaştırılır.</span></li>
+          <li><strong>İlaç listesi ve dolap</strong><span>23 binden fazla ilaçlık TİTCK listesi telefonda; dolap, doz kayıtları ve kutular karşılaştırılır.</span></li>
           <li><strong>Karar</strong><span>Uyarılar önem sırasına konur: tarihi geçmiş, çift doz, aynı etken madde, sonra ad ve tarih.</span></li>
           <li><strong>Ses, titreşim, ekran okuyucu</strong><span>Türkçe okunuşa çevrilir: "500 MG 20 FTB" yerine "500 miligram 20 film tablet".</span></li>
         </ol>
         <h3 class="sub">Ölçülenler</h3>
         <ul class="measures">
-          <li><strong>~1 MB</strong> sıkıştırılmış indirme, ilaç listesi dahil; sonra internetsiz çalışır</li>
+          <li><strong>~1 MB</strong> sıkıştırılmış indirme, ilaç listesi dahil; uygulamanın kendi sesi bir kerelik yaklaşık 18 MB daha indirir, sonra her şey internetsiz çalışır</li>
           <li><strong>12/12</strong> sentetik kutu görüntüsünde kod bulucu kodun yerini buldu; kodsuz görüntüde yanlış alarm vermedi</li>
-          <li><strong>61</strong> birim testi ve <strong>169</strong> uçtan uca kontrol; WCAG 2.1 AA denetimi 14 ekranda, iki temada, dar ve yatay ekranda</li>
+          <li><strong>75</strong> birim testi ve <strong>179</strong> uçtan uca kontrol; WCAG 2.1 AA denetimi 14 ekranda, iki temada, dar ve yatay ekranda</li>
           <li><strong>~30 ms</strong> bir karenin çözülme süresi (test bilgisayarında, gerçek Chrome)</li>
         </ul>
         <p class="note">Gerçek telefonlarda ve görme engelli kullanıcılarla test sürüyor. Sonuçlar geldikçe bu bölüm güncellenecek.</p>
@@ -392,7 +392,7 @@
             <h3>Hazır</h3>
             <ul>
               <li>Karekod ve barkod okuma, sesli yön tarifi</li>
-              <li>23.041 ilaçlık TİTCK listesi, internetsiz</li>
+              <li>23 binden fazla ilaçlık TİTCK listesi, internetsiz</li>
               <li>İlaç dolabı, doz saatleri, 7 günlük rapor</li>
               <li>Ekran okuyucu kipi, sesli komut, titreşim dili</li>
               <li>Ekran okuyucu olmadan sesli gezinme: ekran anlatımı, dokununca oku</li>
@@ -430,7 +430,7 @@
         <div class="kit">
           <div class="kit__text">
             <span class="out__label">Kısa tanıtım (67 kelime)</span>
-            <p id="kit-metin">İlaçSes, görme engelli ve az gören kişiler için ilaç kutusunu sesli okuyan bir web uygulaması. Telefon kutuya tutulduğunda İlaç Takip Sistemi karekodunu okur; ilacın adını, etken maddesini ve son kullanma tarihini Türkçe söyler. Kutunun tarihi geçmişse, aynı ilaç kısa süre önce alındıysa ya da dolaptaki başka bir ilaçla aynı etken madde varsa önce bunu söyler. TİTCK listesindeki 23.041 ilacı tanır, internetsiz çalışır ve hiçbir veri telefondan çıkmaz.</p>
+            <p id="kit-metin">İlaçSes, görme engelli ve az gören kişiler için ilaç kutusunu sesli okuyan bir web uygulaması. Telefon kutuya tutulduğunda İlaç Takip Sistemi karekodunu okur; ilacın adını, etken maddesini ve son kullanma tarihini Türkçe söyler. Kutunun tarihi geçmişse, aynı ilaç kısa süre önce alındıysa ya da dolaptaki başka bir ilaçla aynı etken madde varsa önce bunu söyler. TİTCK listesindeki 23 binden fazla ilacı tanır, internetsiz çalışır ve hiçbir veri telefondan çıkmaz.</p>
             <div class="kit__copy">
               <button class="btn btn--secondary" type="button" data-copy="kit-metin">Metni kopyala</button>
               <span class="kit__ok" role="status"></span>
