@@ -7,6 +7,7 @@ const UNLU = 'aeıioöuüâîû';
 const KALIN = new Set(['a', 'ı', 'o', 'u']);          // art ünlüler: l kalın (ɫ) okunur
 const INCE = new Set(['e', 'i', 'ö', 'ü', 'â', 'î', 'û']);
 const isV = (c) => !!c && UNLU.includes(c);
+const UNLU_SES = new Set([...'aeiouæøœɔɛɪɯʊyː']);   // fonem dizisindeki ünlüler
 
 // Vurgusuz küçük kelimeler (bağlaç, soru eki, sayı olarak "bir")
 const VURGUSUZ = new Set(['ve', 'ile', 'de', 'da', 'ki', 'mi', 'mı', 'mu', 'mü', 'bir', 'bu', 'şu', 'misin', 'mısın', 'musun', 'müsün']);
@@ -30,13 +31,18 @@ function heceler(w) {
 }
 
 /** Bir kelimenin fonemleri (dizi). vurgu: true ise birincil vurgu işareti eklenir. */
-export function kelimeFonem(word, vurgu = true) {
+export function kelimeFonem(word, vurgu = true, vurguHecesi = null) {
   const w = word.toLocaleLowerCase('tr-TR').normalize('NFC').replace(/[^a-zçğıöşüâîûqwx]/g, '').replace(/x/g, 'ks');
   if (!w) return [];
+  // Bulunma eki d ile biten kelimeye gelince (barkodda, karekodda) çift d tek d gibi duyuluyordu ("barkoda").
+  // Ek ayrı söylenince cümle içinde 60 denemede 22 doğru (önce 30'da 0). "madde" gibi kök içi çift d'ye dokunulmaz.
+  const dd = vurgu && vurguHecesi == null && w.match(/^(.{4,}d)d([ae])$/);
+  if (dd) return [...kelimeFonem(dd[1], false), ' ', 'd', 'ˈ', dd[2] === 'a' ? 'a' : 'ɛ'];
   const sy = heceler(w);
   // Vurgulu hece: varsayılan son hece
   let vh = sy.length - 1;
-  if (!vurgu || VURGUSUZ.has(w)) vh = -1;
+  if (vurguHecesi != null) vh = vurguHecesi;
+  else if (!vurgu || VURGUSUZ.has(w)) vh = -1;
   else if (ILK_HECE.has(w)) vh = 0;
   else {
     // Olumsuzluk ve ad-fiil eki -ma/-me vurgu almaz, vurgu önündeki hecede kalır: kullanma, almadın, gelmedi
@@ -70,17 +76,21 @@ export function kelimeFonem(word, vurgu = true) {
       const prev = w[pos - 1] || '', next = w[pos + 1] || '';
       if (isV(c)) {
         if (si === vh) out.push('ˈ');
-        let v = unluSes(c, closed, final, coda);
-        // Kalın l'den sonraki kapalı o (bloker, klorür) konuşma tanıyıcıyla dinlemede ü/u gibi duyuldu; açık ɔ
-        // daha doğru anlaşılıyor (tools/telaffuz_tarama.py, A/B: 75 denemede 38 -> 52, 84 denemede 47 -> 55)
-        if (v === 'o' && out.filter((x) => x !== 'ˈ').at(-1) === 'ɫ') v = 'ɔ';
-        out.push(v);
+        out.push(unluSes(c, closed, final, coda));
         continue;
       }
-      if (c === prev && 'bcçdgkpt'.includes(c)) { out.push('ː'); continue; }   // ikiz patlamalı: dikkat -> dikːat
+      // İkiz patlamalı ünsüz uzatılır: madde -> madːɛ. İkiz k iki kez yazılır: "Dikkat." uzatma işaretiyle cümle içinde
+      // 30 denemede 26, iki k ile 30 doğru duyuldu (docs/kararlar.md 9.18).
+      if (c === prev && c === 'k') { out.push('k'); continue; }
+      if (c === prev && 'bcçdgkpt'.includes(c)) { out.push('ː'); continue; }
       out.push(...unsuzSes(c, w, pos, prev, next, out));
     }
   });
+  // Vurgusuz "ül + ünsüz" hecesi yutuluyordu (emülsiyon -> "emisyon", sülfat -> "süfat"). O heceye ikincil vurgu
+  // verince cümle içinde 60 denemede doğru duyulma 40'tan 56'ya çıktı (docs/kararlar.md 9.18).
+  for (let i = 0; i < out.length - 2; i++) {
+    if (out[i] === 'ø' && out[i - 1] !== 'ˈ' && out[i + 1] === 'l' && out[i + 2] && !UNLU_SES.has(out[i + 2]) && out[i + 2] !== 'ˈ') { out.splice(i, 0, 'ˌ'); i++; }
+  }
   return ğBirlestir(out);
 }
 
@@ -102,6 +112,8 @@ function unluSes(c, closed, final, coda) {
   switch (c) {
     case 'a': case 'â': return 'a';
     case 'ı': return 'ɯ';
+    // Kapalı hecede l, m, n önünde açık e (æ). l önünde ɛ denendi: tek kelimelik denemede iyi göründü ama cümle içinde
+    // "çözelti" 30'da 30'dan 22'ye düştü (docs/kararlar.md 9.18); æ kaldı.
     case 'e': return closed && /^[lmn]/.test(coda) ? 'æ' : (closed || final) ? 'ɛ' : 'e';
     case 'i': case 'î': return (closed || final) ? 'ɪ' : 'i';
     case 'u': case 'û': return (closed || final) ? 'ʊ' : 'u';
@@ -168,14 +180,19 @@ function unsuzSes(c, w, pos, prev, next, out) {
  * Cümleyi fonem dizisine çevirir: kelimeler arası boşluk, noktalama korunur.
  * Metin önce okunus() ile yazıya çevrilmiş olmalı (sayı, saat, kısaltma).
  */
+// Duraktan önceki m ve n zayıf çıkıyor, birbirine karışıyordu ("sildim" -> sildin, "ilacım" -> ilacın). Durak öncesinde
+// iki kez yazılınca cümle içinde 132 denemede doğru duyulma 99'dan 118'e çıktı; uzatma işareti (ː) daha kötüydü (62).
+function sonGenizli(out) { const s = out[out.length - 1]; if (s === 'm' || s === 'n') out.push(s); }
+
 export function cumleFonem(text) {
   const out = [];
   const tokens = String(text).match(/[a-zA-ZçğıöşüâîûÇĞİÖŞÜÂÎÛ]+|[,.!?:;]/g) || [];
   tokens.forEach((t, i) => {
-    if (/^[,.!?:;]$/.test(t)) { out.push(t); return; }
+    if (/^[,.!?:;]$/.test(t)) { sonGenizli(out); out.push(t); return; }
     if (out.length && out[out.length - 1] !== ' ') out.push(' ');
     out.push(...kelimeFonem(t));
   });
+  sonGenizli(out);
   while (out[0] === ' ') out.shift();
   return out;
 }

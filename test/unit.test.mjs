@@ -275,7 +275,7 @@ test('bugünkü plan: alındı, zamanı geldi, gelecek, kaçırıldı', () => {
   assert.deepEqual(plan.map((x) => x.status), ['alindi', 'kacirildi', 'zamani']);
   assert.deepEqual(c.todayPlan(new Date(2026, 10, 29, 12, 30)).map((x) => x.status), ['alindi', 'zamani', 'gelecek']);
   const sp = planSpeech(plan);
-  assert.match(sp, /^Bugün 3 dozun var, 1 tanesi kaldı\. Sabah 08:00, Tansiyon ilacım: alındı, saat 8:05\. Öğle 13:00, Tansiyon ilacım: alınmadı\./);
+  assert.match(sp, /^Bugün 3 doz var, 1 tanesi kaldı\. Sabah 08:00, Tansiyon ilacım: alındı, saat 8:05\. Öğle 13:00, Tansiyon ilacım: alınmadı\./);
 });
 
 test('7 günlük doz uyumu', () => {
@@ -826,7 +826,8 @@ test('fonemler: Türkçe ses kuralları', () => {
   assert.equal(f('ağrı'), 'aːɾˈɯ');                    // ğ önceki ünlüyü uzatır, ünlüler arası ɾ
   assert.equal(f('değil'), 'dˈejɪl');                   // ince ünlüden sonra ğ -> j; vurgu ilk hecede
   assert.equal(f('gece'), 'ɟedʒˈɛ');                     // ince ünlü önünde g -> ɟ
-  assert.equal(f('dikkat'), 'dikːˈat');                  // ikiz patlamalı uzar
+  assert.equal(f('dikkat'), 'dikkˈat');                   // ikiz k iki kez yazılır
+  assert.equal(f('madde'), 'madːˈɛ');                    // öteki ikiz patlamalılar uzar
   assert.equal(f('kullanma'), 'kʊɫɫˈanma');              // -ma eki vurgusuz
   assert.equal(f('sodyum'), 'sˈɔdjʊm');                  // -yum: vurgu önceki hecede
   assert.equal(f('ve'), 'vɛ');                           // vurgusuz bağlaç
@@ -920,11 +921,11 @@ test('kendi ses: yavaş hızda ses karekökle uzar, duraklar uzar; hızlıda dur
   assert.equal(durak('Bitti.', 0.5), 1); assert.equal(durak('Bitti.', 1.8), 0.5);
 });
 
-test('fonem: l ile o yan yana gelince açık o (bloker, klorür konuşma tanıyıcıda daha iyi anlaşıldı)', () => {
+test('fonem: denenip geri alınan kurallar geri gelmesin (bloker, mililitrede, çözelti eSpeak ile aynı)', () => {
   const f = (w) => kelimeFonem(w).join('');
-  assert.equal(f('bloker'), 'bɫɔkˈɛr');
-  assert.match(f('klorür'), /ɫɔ/);
-  assert.equal(f('broker'), 'brokˈɛr');   // l olmayan yerde o değişmez
+  assert.equal(f('bloker'), 'bɫokˈɛr');
+  assert.equal(f('mililitrede'), 'mililˈɪtredɛ');
+  assert.equal(f('çözelti'), 'tʃœzæltˈɪ');
 });
 
 test('telefon sesi de ilaç adlarını okunuşuyla alır; sayılar ve Türkçe kelimeler dokunulmaz', async () => {
@@ -932,4 +933,92 @@ test('telefon sesi de ilaç adlarını okunuşuyla alır; sayılar ve Türkçe k
   sozlukYukle({ coraspin: 'koraspin' });
   assert.equal(telefonOkunus('Coraspin 100 miligram, 28 tablet. Günde bir kez.'), 'koraspin 100 miligram, 28 tablet. Günde bir kez.');
   sozlukYukle({});
+});
+
+test('okunuş: birim kısaltmaları açılır (kullanıcının yazdığı takma adlar için)', () => {
+  assert.equal(okunus('Parol 500mg'), 'Parol beş yüz miligram');
+  assert.equal(okunus('0,5 MG'), 'sıfır virgül beş miligram');
+  assert.equal(okunus('25 mcg, 5 ml'), 'yirmi beş mikrogram, beş mililitre');
+  assert.equal(okunus('100 mg/5 ml şurup'), 'her beş mililitrede yüz miligram şurup');
+  assert.equal(okunus('10MG/ML'), 'her mililitrede on miligram');
+  assert.equal(okunus('1000 IU'), 'bin ünite');
+  assert.equal(okunus('IM/IV ampul'), 'i me i ve ampul');
+  assert.equal(okunus('5 günde 3 gram'), 'beş günde üç gram');          // "g" ile başlayan kelime birim sanılmaz
+  assert.equal(okunus('Magnezyum Mg'), 'Magnezyum me ge');             // element simgesi birim değil
+});
+
+test('ilaç adı: büyük harfte kaybolan ı ünlü uyumuyla geri gelir (uzatılmış, laktatlı, salım, dağılabilir)', () => {
+  assert.equal(speakableName('XEPLION 150 MG UZATILMIŞ SALIMLI ENJEKSIYONLUK SUSPANSIYON'), 'Xeplion 150 miligram uzatılmış salımlı enjeksiyonluk süspansiyon');
+  assert.match(speakableName('%5 DEKSTROZ LAKTATLI RINGER COZELTISI SETLI, 1000 ML'), /dekstroz laktatlı ringer çözeltisi setli/);
+  assert.match(speakableName('CALPOL 250 MG DAĞILABILIR TABLET'), /dağılabilir tablet/);
+  assert.match(speakableName('X 30 MG KONTROLLU SALIM TABLETI'), /kontrollü salım tableti/);
+  assert.match(speakableName('BYANNLI 700 MG'), /^Byannli/);                         // marka adına dokunulmaz
+  assert.match(speakableName('ASPIRIN 100 MG TABLET'), /^Aspirin/);
+});
+
+test('ilaç adı: yapışık ve noktalı kısaltmalar açılır, nokta cümle sonu gibi okunmaz', () => {
+  assert.equal(speakableName('AGRIPPAL 2.5 ML IM/SC ENJ.ICIN SUS.ICEREN KUL.HAZIR ENJEKTOR'),
+    'Agrippal 2 virgül 5 mililitre kas içi ve cilt altı enjeksiyonluk için süspansiyon içeren kullanıma hazır enjektör');
+  assert.equal(speakableName('GENTA 80 MG I.M./I.V. AMPUL'), 'Genta 80 miligram kas içi ve damar içi ampul');
+  assert.equal(displayName('GENTA 80 MG I.M./I.V. AMPUL'), 'Genta 80 mg i.m./i.v. ampul');        // ekranda kutudaki gibi
+  assert.match(speakableName('KOATE FAKTOR VIII 500 IU'), /faktör 8 500 ünite/);
+  assert.match(speakableName('İRİTEC 100 MG/5 ML IV INFUZYON ICIN KON. COZ. ICEREN FLAKON'), /damar içi infüzyon için konsantre çözelti içeren flakon/);
+  assert.match(speakableName('CEPHIX PEDIATRIK SUSPANSIYON HAZ. ICIN KURU TOZ'), /süspansiyon hazırlamak için kuru toz/);
+  assert.match(speakableName('DENEME 10 MLENJEKSIYONLUK COZELTI'), /10 mililitre enjeksiyonluk çözelti/);
+  assert.match(speakableName('X Cozeltisi Iceren Flakon'), /çözeltisi içeren flakon/);
+  assert.equal(displayName('AGRIPPAL 2.5 ML IM/SC ENJ.ICIN SUS.ICEREN KUL.HAZIR ENJEKTOR'), 'Agrippal 2.5 ml im/sc enjeksiyonluk için süspansiyon içeren kullanıma hazır enjektör');
+  assert.equal(speakableName('VIT. B12 AMP'), 'Vitamin b12 ampul');
+});
+
+test('etken madde: küçük harfle yazılmış Türkçe harfsiz kelimeler düzelir', () => {
+  assert.equal(speakableIngredient('saflaştirilmiş hepatit b yüzey antijeni'), 'saflaştırılmış hepatit b yüzey antijeni');
+  assert.equal(speakableIngredient('kizamik, kizamikçik'), 'kızamık, kızamıkçık');
+  assert.equal(speakableIngredient('zeytinyaği'), 'zeytinyağı');
+});
+
+test('etken madde: İngilizce ATC grup adları Türkçeye çevrilir (ekranda ve seste)', async () => {
+  const { ingredientTr } = await import('../js/tr.js');
+  assert.equal(ingredientTr('other cold preparations'), 'diğer soğuk algınlığı ilaçları');
+  assert.equal(ingredientTr('valsartan and diuretics'), 'valsartan ve diüretikler');
+  assert.equal(ingredientTr('parasetamol, combinations excl. psycholeptics'), 'parasetamol, psikoleptik içermeyen kombinasyonlar');
+  assert.equal(ingredientTr('vitamin b-complex, plain'), 'B vitamini kompleksi');
+  assert.equal(ingredientTr('parasetamol'), 'parasetamol');
+  assert.equal(speakableIngredient('amoxicillin and enzyme inhibitor'), 'amoxicillin ve enzim inhibitörü');
+});
+
+test('fonem: barkodda eki ayrı söylenir; madde ve çözelti değişmez', () => {
+  const f = (w) => kelimeFonem(w).join('');
+  assert.equal(f('çözelti'), 'tʃœzæltˈɪ');              // ɛ denendi, cümle içinde daha kötü çıktı
+  assert.equal(f('barkodda'), 'barkɔd dˈa');
+  assert.equal(f('madde'), 'madːˈɛ');
+});
+
+test('yazım tablosu: ilaç dilinde başka anlama gelen kelimeler "düzeltilmez" (alanin, gotu kola)', async () => {
+  const { TR_YAZIM } = await import('../js/tr-yazim.js');
+  for (const w of ['alanin', 'gotu', 'susu', 'alin']) assert.equal(TR_YAZIM[w], undefined, w);
+  assert.equal(speakableIngredient('l-alanin, gotu kola özütü'), 'l-alanin, gotu kola özütü');
+  assert.equal(speakableIngredient('aktifleştirilmiş kömür'), 'aktifleştirilmiş kömür');
+});
+
+test('fonem: vurgusuz ül + ünsüz hecesi ikincil vurgu alır (sülfat, emülsiyon); vurgulu ya da açık hece almaz', () => {
+  const f = (w) => kelimeFonem(w).join('');
+  assert.equal(f('sülfat'), 'sˌølfˈat');
+  assert.match(f('emülsiyon'), /emˌølsi/);
+  assert.equal(f('ovül'), 'ovˈøl');
+  assert.doesNotMatch(f('gülü'), /ˌ/);
+});
+
+test('ilaç adı: listede yanlışlıkla ı ile yazılmış yabancı markalar i ile okunur ve gösterilir', () => {
+  assert.match(speakableName('Paxlovıd 150 mg/100 mg Film Kaplı Tablet (30 adet)'), /^Paxlovid /);
+  assert.match(displayName('Wınrevaır 45 mg Enjeksiyonluk Çözelti'), /^Winrevair 45 mg/);
+  assert.equal(displayName('Kullanıma hazır şırınga, sıvı'), 'Kullanıma hazır şırınga, sıvı');      // Türkçe kelimelerdeki ı kalır
+  assert.equal(displayName('Baş ağrısı ilacım'), 'Baş ağrısı ilacım');
+});
+
+test('fonem: duraktan önceki m ve n iki kez yazılır; cümle içindekilere dokunulmaz', () => {
+  const f = (t) => cumleFonem(t).join('');
+  assert.match(f('İlaç listesini sildim.'), /sɪldˈɪmm\.$/);
+  assert.match(f('Bu senin ilacın, dikkat.'), /ˈɯnn,/);
+  assert.doesNotMatch(f('Bu senin ilacın, dikkat.'), /sænˈɪnn|sænnˈɪn/);
+  assert.match(f('yüz miligram'), /mm$/);
 });

@@ -3,6 +3,8 @@
 // Bulunan hata türleri (her biri sayılır, örnek verilir):
 //   tekrar      kısaltma açılırken kelimenin bir parçası çoğalmış ("solüsyonüsyonu")
 //   noktasiz    büyük I harfi i'ye çevrilmiş ama Türkçede ı'lı biçimi var ("kapali" -> kapalı)
+//   uyum        Türkçe ekle biten kelimede ünlü uyumu bozuk ("uzatilmiş" -> uzatılmış)
+//   ingilizce   etken madde alanında çevrilmemiş İngilizce grup adı
 //   kisaltma    noktalı kısaltma cümle sonu gibi okunuyor ("i.v.")
 //   kalan       okunuşta rakam ya da simge kalmış
 //   fonem       modelin tanımadığı ses birimi
@@ -63,7 +65,11 @@ for (const [kaynak, ham, soz] of metinler) {
       }
     }
     if (/[çğıöşü]/.test(w) && yabanciMi(w)) ekle('turkce_yab', `${w} | ${ham}`);
+    // uyum: Türkçe ekle biten kelimede kalın ünlüden sonra i kalmış ("uzatilmiş", "laktatli")
+    if ((/m[iı]ş$/.test(w) || (w.length >= 7 && /[aıou][^aeıioöuü]+l[i]$/.test(w))) && /[aıou][^aeıoöuü]*i[^aeıoöuü]*$/.test(w) && w !== 'byannli') ekle('uyum', `${w} | ${ham}`);   // yalnız sondaki ek zinciri
   }
+  // ingilizce: etken madde alanında çevrilmemiş İngilizce grup adı kalmış
+  if (/(?<![\p{L}])(with|and|of|for|other|combinations?|preparations|agents|products|drugs)(?![\p{L}])/iu.test(soz)) ekle('ingilizce', `${ham} -> ${soz}`);
   if (/\p{L}\.\p{L}\./u.test(o)) ekle('kisaltma', `${soz} -> ${o}`);
   if (/[\d%&+=/\\*#@<>_]/.test(o)) ekle('kalan', `${soz} -> ${o}`);
   const bilinmeyen = [...new Set(f.filter((p) => !(p in MAP)))];

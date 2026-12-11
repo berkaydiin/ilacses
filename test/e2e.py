@@ -233,7 +233,7 @@ with sync_playwright() as p:
     page.goto(URL + '#/'); page.wait_for_timeout(300)
     check('ana sayfada bugünkü dozlar', page.locator('#home-plan li').count() == 2, page.inner_text('#home-plan').replace(chr(10), ' | '))
     page.click('#btn-summary-say')
-    check('bugünü sesli dinle', wait_spoken(page, r'^Bugün 2 dozun var', 3), spoken(page)[-1][:150])
+    check('bugünü sesli dinle', wait_spoken(page, r'^Bugün 2 doz var', 3), spoken(page)[-1][:150])
     page.screenshot(path=SHOTS / '17-bugun.png', full_page=True)
     axe(page, 'ana sayfa, bugünkü plan')
 
@@ -447,8 +447,11 @@ with sync_playwright() as p:
 
     # Boş ilaç adında hata ekranda da yazar (WCAG 3.3.1)
     page.goto(URL + '#/duzenle/02000000000046'); page.wait_for_selector('#view-edit:not([hidden])')
+    # Form ilacın adıyla dolduktan sonra boşaltılır; yoksa geç gelen doldurma boşaltmayı ezer ve hata hiç çıkmaz
+    try: page.wait_for_function("document.querySelector('#f-name').value.length > 0", timeout=5000)
+    except Exception: pass
     page.fill('#f-name', ''); page.click('#edit-form button[type=submit]')
-    try: page.wait_for_selector('#f-name-err', state='visible', timeout=3000)   # sabit bekleme ara sıra yetmiyordu
+    try: page.wait_for_selector('#f-name-err', state='visible', timeout=3000)
     except Exception: pass
     check('boş ad hatası ekranda görünür', page.is_visible('#f-name-err') and page.get_attribute('#f-name', 'aria-invalid') == 'true')
     page.goto(URL + '#/dolap'); page.wait_for_timeout(200)

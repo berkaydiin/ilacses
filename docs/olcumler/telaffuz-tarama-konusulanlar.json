@@ -1,194 +1,165 @@
 {
- "metin": 63,
- "kelime": 1010,
+ "metin": 62,
+ "kelime": 948,
  "sayilmayan_kesik_paket": 2,
- "kelime_hata_orani_bizim_fonemler": 0.0297,
- "kelime_hata_orani_espeak_fonemleri": 0.0426,
- "not": "Konuşma tanıyıcı (Whisper turbo) yeniden yazıya çevirdi; tanıyıcının kendi hataları ikisinde de vardır.",
+ "kelime_hata_orani_bizim_fonemler": 0.0243,
+ "kelime_hata_orani_espeak_fonemleri": 0.0348,
+ "harf_hata_orani_bizim_fonemler": 0.0065,
+ "harf_hata_orani_espeak_fonemleri": 0.0098,
+ "kategoriler": {
+  "konuşulan": {
+   "kelime": 948,
+   "kelime_hata_bizim": 0.0243,
+   "kelime_hata_espeak": 0.0348,
+   "harf_hata_bizim": 0.0065,
+   "harf_hata_espeak": 0.0098
+  }
+ },
+ "not": "Konuşma tanıyıcı (Whisper turbo) yeniden yazıya çevirdi; tanıyıcının kendi hataları ikisinde de vardır. Harf hatası: yanlış duyulan kelimelerde kaç harfin değiştiği (bütün harflere oranı).",
  "yalniz_bizde_yanlis": {
+  "görünüm": [
+   {
+    "duyulan": "yörünüm",
+    "kaynak": "konuşulan",
+    "metin": "Ayarlar. Yukarıdan aşağıya: kim okusun, görmeden kullanım, ses ve konuşma hızı, yazı boyut"
+   }
+  ],
+  "yedek": [
+   {
+    "duyulan": "yelek",
+    "kaynak": "konuşulan",
+    "metin": "Ayarlar. Yukarıdan aşağıya: kim okusun, görmeden kullanım, ses ve konuşma hızı, yazı boyut"
+   }
+  ],
+  "hidroklorür": [
+   {
+    "duyulan": "hidroklorur",
+    "kaynak": "konuşulan",
+    "metin": "Cromtol 5 miligram tablet, 28 tablet. İlaç grubu: kalp ve tansiyon ilacı, beta bloker. Etk"
+   }
+  ],
+  "kromtol": [
+   {
+    "duyulan": "kronitol",
+    "kaynak": "konuşulan",
+    "metin": "Cromtol 5 miligram tablet, 28 tablet. İlaç grubu: kalp ve tansiyon ilacı, beta bloker. Etk"
+   }
+  ],
+  "ekranı": [
+   {
+    "duyulan": "hekanı",
+    "kaynak": "konuşulan",
+    "metin": "Ekranı dinle, düğme. Seçmek için tekrar dokun."
+   }
+  ],
+  "doz": [
+   {
+    "duyulan": "doğu",
+    "kaynak": "konuşulan",
+    "metin": "Henüz raporlanacak doz yok. Doz saati girilmiş ilaçlar için \"Aldım\" kayıtları biriktikçe r"
+   }
+  ],
+  "çevir": [
+   {
+    "duyulan": "çelir",
+    "kaynak": "konuşulan",
+    "metin": "Kod görünmüyor. Kutuyu yavaşça çevir, başka bir yüzünü dene."
+   }
+  ],
+  "kutunun": [
+   {
+    "duyulan": "kodunun",
+    "kaynak": "konuşulan",
+    "metin": "Kutunun üstündeki yazıda son kullanma tarihi Nisan 2028 görünüyor. Bunu yazıdan okudum; em"
+   }
+  ],
   "alarm": [
    {
-    "duyulan": "allahım",
+    "duyulan": "alarma",
     "kaynak": "konuşulan",
-    "metin": "Baş ağrısı ilacım dolabına kaydedildi. Doz saatlerini takvimine alarm olarak eklemek ister"
+    "metin": "Takvime hatırlatıcı ekliyorsun. Baş ağrısı ilacım için takvimine her gün çalan 2 alarm ekl"
    }
   ],
-  "bloker": [
+  "de": [
    {
-    "duyulan": "bluker",
+    "duyulan": "kapalı kendi",
     "kaynak": "konuşulan",
-    "metin": "Cromtol 5 miligram tablet, 28 tablet. İlaç grubu: kalp ve tansiyon ilacı, beta bloker. Etk"
+    "metin": "Takvime hatırlatıcı ekliyorsun. Baş ağrısı ilacım için takvimine her gün çalan 2 alarm ekl"
    }
   ],
-  "nebivolol": [
+  "söyleyeceğim": [
    {
-    "duyulan": "nebivol hidroklorur",
+    "duyulan": "söyleyeceğin",
     "kaynak": "konuşulan",
-    "metin": "Cromtol 5 miligram tablet, 28 tablet. İlaç grubu: kalp ve tansiyon ilacı, beta bloker. Etk"
+    "metin": "Tamam. Her ekranda neresi olduğunu söyleyeceğim. Bir düğmeye bir kez dokununca adını söyle"
    }
   ],
-  "dikkat": [
+  "bağlantı": [
    {
-    "duyulan": "diktat",
+    "duyulan": "bağlanta",
     "kaynak": "konuşulan",
-    "metin": "Dikkat. Bu kutunun son kullanma tarihi geçmiş. Tarih 31 Ekim 2026, 39 gün önce doldu. Bu i"
-   }
-  ],
-  "lavaboya": [
-   {
-    "duyulan": "dava boya",
-    "kaynak": "konuşulan",
-    "metin": "Dikkat. Bu kutunun son kullanma tarihi geçmiş. Tarih 31 Ekim 2026, 39 gün önce doldu. Bu i"
-   }
-  ],
-  "okurum": [
-   {
-    "duyulan": "okun",
-    "kaynak": "konuşulan",
-    "metin": "Görüntü karanlık. Işığı açarsan ya da kutuyu ışığa yaklaştırırsan daha kolay okurum."
-   }
-  ],
-  "hazırım": [
-   {
-    "duyulan": "hazırın",
-    "kaynak": "konuşulan",
-    "metin": "Hazırım. \"Kutuyu okut\" düğmesine basınca kamera açılır."
-   }
-  ],
-  "telefonu": [
-   {
-    "duyulan": "telefonunu",
-    "kaynak": "konuşulan",
-    "metin": "Kamera açık. Telefonu kutudan bir karış uzakta tut ve kutuyu yavaşça çevir."
-   }
-  ],
-  "takvime": [
-   {
-    "duyulan": "taklime",
-    "kaynak": "konuşulan",
-    "metin": "Takvime hatırlatıcı ekleme. Baş ağrısı ilacım için sabah 08:00, akşam 20:00 saatleri her g"
-   }
-  ],
-  "barkod": [
-   {
-    "duyulan": "barcode",
-    "kaynak": "konuşulan",
-    "metin": "İlacın adı, etken madde ya da barkod numarası, yazı kutusu."
+    "metin": "İlaç ara, bağlantı. Seçmek için tekrar dokun."
    }
   ]
  },
  "ikisinde_de_yanlis": {
-  "hidroklorür": [
-   {
-    "duyulan": "nebivol hidroklorur",
-    "kaynak": "konuşulan"
-   },
-   {
-    "duyulan": "hidrokorur",
-    "kaynak": "konuşulan"
-   },
-   {
-    "duyulan": "hidroklur",
-    "kaynak": "konuşulan"
-   }
-  ],
-  "kapalıyken": [
-   {
-    "duyulan": "kapalı kend",
-    "kaynak": "konuşulan"
-   },
-   {
-    "duyulan": "kapalı iken",
-    "kaynak": "konuşulan"
-   }
-  ],
-  "kullanım": [
-   {
-    "duyulan": "kullanın",
-    "kaynak": "konuşulan"
-   }
-  ],
-  "dozun": [
-   {
-    "duyulan": "dozum",
-    "kaynak": "konuşulan"
-   }
-  ],
-  "barkodda": [
-   {
-    "duyulan": "barkoda",
-    "kaynak": "konuşulan"
-   }
-  ],
   "bloker": [
+   {
+    "duyulan": "blüker",
+    "kaynak": "konuşulan"
+   },
+   {
+    "duyulan": "blüker",
+    "kaynak": "konuşulan"
+   },
    {
     "duyulan": "blüker",
     "kaynak": "konuşulan"
    }
   ],
-  "senin": [
+  "hidroklorür": [
    {
-    "duyulan": "—",
+    "duyulan": "hidroplarür",
+    "kaynak": "konuşulan"
+   },
+   {
+    "duyulan": "hidroplarür",
     "kaynak": "konuşulan"
    }
   ],
-  "ilaçlarından": [
+  "doz": [
    {
-    "duyulan": "—",
+    "duyulan": "dost",
     "kaynak": "konuşulan"
    }
   ],
-  "biri": [
+  "barkodda": [
    {
-    "duyulan": "—",
+    "duyulan": "barkotta",
     "kaynak": "konuşulan"
    }
   ],
-  "olmayabilir": [
+  "annem": [
    {
-    "duyulan": "—",
+    "duyulan": "anlam",
     "kaynak": "konuşulan"
    }
   ],
-  "karekodda": [
+  "eğersen": [
    {
-    "duyulan": "karekoda",
+    "duyulan": "irsen",
     "kaynak": "konuşulan"
    }
   ],
-  "karekoddaki": [
+  "kapalıyken": [
    {
-    "duyulan": "karekodaki",
-    "kaynak": "konuşulan"
-   }
-  ],
-  "düğme": [
-   {
-    "duyulan": "düğünü",
-    "kaynak": "konuşulan"
-   }
-  ],
-  "işaretledim": [
-   {
-    "duyulan": "işaretlildim",
-    "kaynak": "konuşulan"
-   }
-  ],
-  "parasetamol": [
-   {
-    "duyulan": "paracetamol",
-    "kaynak": "konuşulan"
-   }
-  ],
-  "takvime": [
-   {
-    "duyulan": "taklime",
+    "duyulan": "kapalı kendi",
     "kaynak": "konuşulan"
    }
   ],
   "ibuprofen": [
    {
-    "duyulan": "ıbuprofen",
+    "duyulan": "ıbukrofen",
     "kaynak": "konuşulan"
    }
   ]

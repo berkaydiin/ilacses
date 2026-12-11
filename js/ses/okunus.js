@@ -38,12 +38,15 @@ const HARF = {
 // Türkçe kurallarla okununca bozulan sık kelimeler
 const SOZLUK = new Map(Object.entries({
   whatsapp: 'vatsap', talkback: 'tolkbek', voiceover: 'voysover', android: 'android', iphone: 'ayfon',
-  ilaçses: 'ilaçses', iv: 'i ve', im: 'i me', pdf: 'pe de fe', qr: 'kü ar', ok: 'tamam', google: 'gugıl', excel: 'eksel', chrome: 'krom',
+  ilaçses: 'ilaçses', iv: 'i ve', im: 'i me', sc: 'se ce', iu: 'ünite', meq: 'mili ekivalan', anhidr: 'anhidır', pdf: 'pe de fe', qr: 'kü ar', ok: 'tamam', google: 'gugıl', excel: 'eksel', chrome: 'krom',
   safari: 'safari', edge: 'ec', online: 'onlayn', play: 'pley', store: 'stor', youtube: 'yutub', bluetooth: 'bluetut',
   freshfruit: 'freşfrut', fresh: 'freş', fruit: 'frut', plus: 'plas', forte: 'forte', cold: 'kold', flu: 'flu',
 }));
 
 const lower = (s) => s.toLocaleLowerCase('tr-TR');
+
+const BIRIM = { mg: 'miligram', mcg: 'mikrogram', 'µg': 'mikrogram', 'μg': 'mikrogram', ml: 'mililitre', kg: 'kilogram', gr: 'gram',
+  g: 'gram', iu: 'ünite', lt: 'litre', cm: 'santimetre', mm: 'milimetre' };
 
 // İlaç adlarındaki kelimelerin okunuşu (tools/ses_sozluk.mjs üretir): Türkçe harfleri düşmüş yazımlar
 // ("icin" -> "için") ve İngilizce/Latince adlar ("amoxicillin" -> "amoksisilin"). Yüklenmezse kurallar çalışır.
@@ -117,6 +120,14 @@ export function okunus(text) {
   });
   // Bitişik yazılmış sayı ve harf: "30adet", "b12", "2x60" -> araya boşluk; sayılar arasındaki x "çarpı"
   s = s.replace(/(\p{L})(\d)/gu, '$1 $2').replace(/(\d)(\p{L})/gu, '$1 $2').replace(/(\d)\s*[x×]\s*(?=\d)/gi, '$1 çarpı ');
+  // Birim kısaltmaları: "500 mg", "5mg/ml", "25 MCG" -> miligram, mililitre, mikrogram (kullanıcının yazdığı takma adlarda geçer)
+  // Oran: "100 mg/5 ml" -> her 5 mililitrede 100 miligram
+  s = s.replace(/(\d+(?:[.,]\d+)?)\s?(mcg|µg|μg|mg|g|iu)\s?\/\s?(\d+(?:[.,]\d+)?)?\s?(ml|g|kg|lt|l)(?![\p{L}])/giu, (m, n1, u1, n2, u2) => {
+    const b = BIRIM[u2.toLowerCase()] || 'litre';
+    return `her ${n2 ? n2 + ' ' : ''}${b}${/[ae]$/.test(b) ? 'de' : 'da'} ${n1} ${BIRIM[u1.toLowerCase()]}`;
+  });
+  s = s.replace(/(\d)\s?(mcg|µg|μg|mg|ml|kg|gr|g|iu|lt|cm|mm)(?![\p{L}])/giu, (m, d, u) => `${d} ${BIRIM[u.toLowerCase()]}`)
+    .replace(/(?<![\p{L}])(mcg|µg|μg|mg|ml)(?![\p{L}])/gu, (m, u) => BIRIM[u]);          // yalnız küçük harf: "Mg" magnezyumdur
   s = s.replace(/%\s?(\d+(?:[.,]\d+)?)/g, 'yüzde $1').replace(/(\d+(?:[.,]\d+)?)\s?%/g, 'yüzde $1');
   // Saat: 20:00 -> yirmi, 20:04 -> yirmi sıfır dört, 8:30 -> sekiz otuz
   s = s.replace(/\b(\d{1,2}):(\d{2})\b(?![.,]?\d)/g, (m, h, dk) => {
@@ -140,6 +151,7 @@ export function okunus(text) {
     const lw = lower(w.replace(/['’]/g, ''));
     if (SOZLUK.has(lw)) return SOZLUK.get(lw);
     if (SOZLUK_ILAC.has(lw)) return SOZLUK_ILAC.get(lw);
+    if (/^(IM|IV)$/.test(w)) return SOZLUK.get(w.toLowerCase());           // büyük I Türkçe küçültmede ı olur
     // Tamamı büyük, en çok 5 harf ve sesli harfi yok ya da bilinen kısaltma: harf harf ("TİTCK", "ATC", "SKT")
     if (w.length >= 2 && w.length <= 5 && w === w.toLocaleUpperCase('tr-TR') && /[A-ZÇĞİÖŞÜ]/.test(w)
       && (!/[AEIİOÖUÜ]/.test(w) || /^(ATC|SKT|GTIN|TİTCK)$/.test(w))) {

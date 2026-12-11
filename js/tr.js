@@ -6,7 +6,8 @@ import { TR_YAZIM } from './tr-yazim.js';
 
 // JavaScript'in \b'si Türkçe harfleri (Ü, Ş, İ...) kelime harfi saymaz: "SOL" kısaltması "SOLÜSYONU"nun içinde
 // eşleşip "solüsyonüsyonu" çıkıyordu. U() düzenli ifadedeki \b'leri Unicode harf sınırına çevirir.
-const SINIR = '(?:(?<![\\p{L}\\p{N}])(?=[\\p{L}\\p{N}])|(?<=[\\p{L}\\p{N}])(?![\\p{L}\\p{N}]))';
+// \uE000: büyütürken ı'yı koruyan geçici işaret (aşağıda NOKTASIZ_I); o da harf sayılır, yoksa "HAZ|ıRLAMAK" kelime sınırı gibi görünür
+const SINIR = '(?:(?<![\\p{L}\\p{N}\\uE000])(?=[\\p{L}\\p{N}\\uE000])|(?<=[\\p{L}\\p{N}\\uE000])(?![\\p{L}\\p{N}\\uE000]))';
 const U = (re) => new RegExp(re.source.replace(/\\b/g, SINIR), re.flags.includes('u') ? re.flags : re.flags + 'u');
 
 export const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
@@ -24,7 +25,15 @@ const NOKTASIZ_I = '\uE000';
 const lowerWord = (w) => {
   if (TR_DOTLESS[w]) return TR_DOTLESS[w];
   if (TR_YAZIM[w]) return TR_YAZIM[w];
-  if (w.includes(NOKTASIZ_I)) return w.replaceAll(NOKTASIZ_I, 'ı').toLocaleLowerCase('tr-TR');
+  if (w.includes('İ') && TR_YAZIM[w.replaceAll('İ', 'I')]) return TR_YAZIM[w.replaceAll('İ', 'I')];   // "Cozeltisi" büyütülünce COZELTİSİ olur
+  if (w.includes(NOKTASIZ_I)) {
+    // Listede bazı yabancı markalar yanlışlıkla ı ile yazılmış ("Wınrevaır", "Paxlovıd"). Türkçe kelimede ı, w/x/q ile
+    // ya da başka bir ünlünün yanında bulunmaz; öyleyse i'dir. "altıinfüzyonluk" gibi yapışık yazım ayrılır.
+    const yapisik = w.match(new RegExp(`^(ALT${NOKTASIZ_I})([İI]NF|ENJ)(.*)$`));
+    if (yapisik) return 'altı ' + lowerWord(yapisik[2] + yapisik[3]);
+    if (/[WXQ]/.test(w) || new RegExp(`[AEİOÖUÜ]${NOKTASIZ_I}|${NOKTASIZ_I}[AEİOÖUÜ]`).test(w)) return w.replaceAll(NOKTASIZ_I, 'i').toLocaleLowerCase('tr-TR');
+    return w.replaceAll(NOKTASIZ_I, 'ı').toLocaleLowerCase('tr-TR');
+  }
   return (/[İı]/.test(w) ? w : w.replace(/I/g, 'i')).toLocaleLowerCase('tr-TR');
 };
 const lower = (s) => String(s).split(/(\s+|[,/()+-])/).map(lowerWord).join('');
@@ -63,12 +72,23 @@ const WORDS = [
   [/\bSUPP?\b|\bSUPOZ\b/g, 'fitil'],
   [/\bINH\b/g, 'inhaler'],
   [/\bENJ\b/g, 'enjeksiyonluk'],
+  [/\bINJ\b/g, 'enjeksiyon'],
+  [/\bHCL\b/g, 'hidroklorür'],
+  [/\bV[Iİ]T\b(?=\.|\s+[A-Z]\d*\b)/g, 'vitamin'],
+  [/\bCOZ\b|\bÇÖZ\b/g, 'çözelti'], [/\bINF\b|\bİNF\b/g, 'infüzyon'], [/\bSUS\b/g, 'süspansiyon'],
+  [/\bKONS?\b/g, 'konsantre'], [/\bKULL?\b/g, 'kullanıma'], [/\bLIY\b|\bLİY\b/g, 'liyofilize'], [/\bPED\b/g, 'pediatrik'],
+  [/\bHAZ\b\.?(?=\s*[Iİ][CÇ][Iİ]N)/g, 'hazırlamak'], [/\bHAZ\b/g, 'hazır'], [/\bSOD\b(?=\.)/g, 'sodyum'],
   [/\bGRAN\b/g, 'granül'],
   [/\bOFT\b/g, 'göz'],
   [/\bTUP\b/g, 'tüp'],
   [/\bSASE\b|\bSAŞE\b/g, 'saşe'],
   [/\bADET\b/g, 'adet'],
   [/\bX\b(?=\s*\d)/g, ''],
+].map(([re, w]) => [U(re), w]);
+
+// Yalnız seste açılan kısaltmalar (ekranda kutudaki gibi kalır): veriliş yolu harf harf okununca anlaşılmıyor ("i me")
+const YOL = [
+  [/\b[Iİ]\.?\s?V\b\.?/g, 'damar içi'], [/\b[Iİ]\.?\s?M\b\.?/g, 'kas içi'], [/\bS\.?\s?C\b\.?/g, 'cilt altı'],
 ].map(([re, w]) => [U(re), w]);
 
 /**
@@ -82,8 +102,89 @@ const ING_ABBR = [
   [/\bmg\b/gi, 'miligram'], [/\bmcg\b|\bµg\b/gi, 'mikrogram'], [/\biu\b/gi, 'ünite'],
   [/\band\/or\b/gi, 've veya'], [/\bwith\b/gi, 'ile'], [/\band\b/gi, 've'],
 ].map(([re, w]) => [U(re), w]);
-export function speakableIngredient(raw) {
+// TİTCK listesinde etken madde yerine İngilizce ATC grup adı yazılmış ilaçlar var ("other cold preparations",
+// "valsartan and diuretics"). Türkçeye çevrilir; önce uzun kalıplar, sonra tek kelimeler.
+const ING_EN = [
+  [/\bother cold preparations\b/gi, 'diğer soğuk algınlığı ilaçları'],
+  [/\belectrolytes with carbohydrates\b/gi, 'elektrolitler ve karbonhidratlar'],
+  [/\belectrolytes in combination with other drugs\b/gi, 'elektrolitler ve diğer ilaçlar'],
+  [/\bcombinations of electrolytes\b/gi, 'elektrolit kombinasyonları'],
+  [/\bcombinations excl\.? psycholeptics\b/gi, 'psikoleptik içermeyen kombinasyonlar'],
+  [/\bcombinations with psycholeptics\b/gi, 'psikoleptik içeren kombinasyonlar'],
+  [/\bhemodialytics and hemofiltrates\b/gi, 'hemodiyaliz ve hemofiltrasyon çözeltileri'],
+  [/\bperitoneal dialytics\b/gi, 'periton diyalizi çözeltileri'],
+  [/\bamino acids, incl\.? combinations with polypeptides\b/gi, 'amino asitler, polipeptitli kombinasyonlar dahil'],
+  [/\bamino acids\b/gi, 'amino asitler'],
+  [/\bhuman menopausal gonadotrophin\b/gi, 'insan menopoz gonadotropini'],
+  [/\binsulin \(human\)/gi, 'insan insülini'],
+  [/\bimmunoglobulins, normal human, for intravascular adm\.?/gi, 'normal insan immünoglobulini, damar içi kullanım için'],
+  [/\bimmunoglobulins, normal human, for extravascular adm\.?/gi, 'normal insan immünoglobulini, damar dışı kullanım için'],
+  [/\bother drugs for obstructive airway diseases\b/gi, 'tıkayıcı hava yolu hastalıkları için diğer ilaçlar'],
+  [/\bbarium sulfate with suspending agents\b/gi, 'baryum sülfat ve süspansiyon yapıcılar'],
+  [/\bvitamin b-complex\b/gi, 'B vitamini kompleksi'],
+  [/\bmultivitamins and trace elements\b/gi, 'multivitaminler ve eser elementler'],
+  [/\bother combinations of nutrients\b/gi, 'diğer besin kombinasyonları'],
+  [/\bcombinations of levothyroxine and liothyronine\b/gi, 'levotiroksin ve liyotironin kombinasyonu'],
+  [/\bvitamin b1 in combination with vitamin b6 and\/or vitamin b12\b/gi, 'B1 vitamini, B6 ve veya B12 vitamini ile birlikte'],
+  [/\bcalcium, combinations with vitamin d and\/or other drugs\b/gi, 'kalsiyum, D vitamini ve veya diğer ilaçlarla birlikte'],
+  [/\bcombinations of nutrients\b/gi, 'besin kombinasyonları'],
+  [/\bcastor oil\b/gi, 'hint yağı'],
+  [/\bcalcium \(different salts in combination\)/gi, 'kalsiyum, farklı tuzları birlikte'],
+  [/\bwart and anti-corn preparations\b/gi, 'siğil ve nasır ilaçları'],
+  [/\biron trivalent, oral preparations\b/gi, 'üç değerlikli demir, ağızdan'],
+  [/\biron, parenteral preparations\b/gi, 'demir, enjeksiyonluk'],
+  [/\bgelatin agents\b/gi, 'jelatin türevleri'],
+  [/\bmeningococcus a,\s?c,\s?y,\s?w-135, tetravalent purified polysaccharides antigen conjugated\b/gi, 'meningokok A, C, Y, W 135 dört bileşenli konjuge aşı'],
+  [/\binfluenza, inactivated, split virus or surface antigen\b/gi, 'grip aşısı, inaktif'],
+  [/\bvarious alimentary tract and metabolism products\b/gi, 'çeşitli sindirim sistemi ve metabolizma ürünleri'],
+  [/\bbcg vaccine\b/gi, 'BCG aşısı'],
+  [/\bother respiratory system products\b/gi, 'diğer solunum sistemi ürünleri'],
+  [/\bpreparations with salicylic acid derivatives\b/gi, 'salisilik asit türevli ilaçlar'],
+  [/\bantipruritics, incl\.? antihistamines, anesthetics, etc\.?/gi, 'kaşıntı gidericiler'],
+  [/\bother antipruritics\b/gi, 'diğer kaşıntı gidericiler'],
+  [/\bhepatitis b, purified antigen\b/gi, 'hepatit B, saflaştırılmış antijen'],
+  [/\bartificial tears and other indifferent preparations\b/gi, 'yapay gözyaşı'],
+  [/\bsynthetic anticholinergics, quaternary ammonium compounds\b/gi, 'sentetik antikolinerjikler'],
+  [/\bcombinations and complexes of aluminium, calcium and magnesium compounds\b/gi, 'alüminyum, kalsiyum ve magnezyum bileşikleri'],
+  [/\bmedicinal charcoal\b/gi, 'tıbbi kömür'],
+  [/\bcapsaicin and similar agents\b/gi, 'kapsaisin ve benzeri maddeler'],
+  [/\bother diagnostic agents\b/gi, 'diğer tanı maddeleri'],
+  [/\bother non-therapeutic auxiliary products\b/gi, 'diğer yardımcı ürünler'],
+  [/\bother antiseptics and disinfectants\b/gi, 'diğer antiseptikler ve dezenfektanlar'],
+  [/\banesthetics for topical use\b/gi, 'cilde sürülen anestezikler'],
+  [/\bethyl esters of iodised fatty acids\b/gi, 'iyotlu yağ asitlerinin etil esterleri'],
+  [/\bother mineral supplements\b/gi, 'diğer mineral takviyeleri'],
+  [/\bmeasles, combinations with mumps and rubella, live attenuated\b/gi, 'kızamık, kabakulak ve kızamıkçık aşısı, canlı'],
+  [/\bomega-3-triglycerides incl\.? other esters and acids\b/gi, 'omega 3 trigliseritler'],
+  [/\bantipsoriatics for topical use\b/gi, 'cilde sürülen sedef ilaçları'],
+  [/\bcaries prophylactic agents\b/gi, 'çürük önleyiciler'],
+  [/\bother ectoparasiticides, incl\.? scabicides\b/gi, 'diğer dış parazit ilaçları'],
+  [/\bbile acid preparations\b/gi, 'safra asidi ilaçları'],
+  [/\btetanus toxoid, combinations with diphtheria toxoid\b/gi, 'tetanoz ve difteri toksoidi'],
+  [/\bantiinflammatory preparations, non-steroids for topical use\b/gi, 'cilde sürülen steroid olmayan iltihap gidericiler'],
+  [/\bother dermatologicals\b/gi, 'diğer cilt ilaçları'],
+  [/\bother preparations\b/gi, 'diğer ilaçlar'],
+  [/\bother antiemetics\b/gi, 'diğer bulantı önleyiciler'],
+  [/\bhuman papillomavir[uü]s\b/gi, 'insan papilloma virüsü'],
+  [/\bin combination with\b/gi, 've'], [/\bcombinations with\b/gi, 'kombinasyonları:'], [/\bother combinations\b/gi, 'diğer kombinasyonlar'],
+  [/\bother drugs\b/gi, 'diğer ilaçlar'], [/\benzyme inhibitor\b/gi, 'enzim inhibitörü'], [/\bfolic acid\b/gi, 'folik asit'],
+  [/\bacetylsalicylic acid\b/gi, 'asetilsalisilik asit'], [/\balendronic acid\b/gi, 'alendronik asit'],
+  [/\bcombinations\b/gi, 'kombinasyonlar'], [/\bdiuretics\b/gi, 'diüretikler'], [/\bthiazides\b/gi, 'tiyazidler'],
+  [/\bantiflatulents\b/gi, 'gaz gidericiler'], [/\bantacids\b/gi, 'antasitler'], [/\banalgesics\b/gi, 'ağrı kesiciler'],
+  [/\bantibiotics\b/gi, 'antibiyotikler'], [/\bantiinfectives\b/gi, 'enfeksiyon önleyiciler'], [/\bmydriatics\b/gi, 'göz bebeği büyütücüler'],
+  [/\bmultivitamins\b/gi, 'multivitaminler'], [/\bvitamins\b/gi, 'vitaminler'], [/\bminerals\b/gi, 'mineraller'],
+  [/\bvarious\b/gi, 'çeşitli'], [/\bsequential\b/gi, 'sıralı'], [/, plain\b/gi, ''], [/\biron\b/gi, 'demir'],
+  [/\band\/or\b/gi, 've veya'], [/\bwith\b/gi, 'ile'], [/\band\b/gi, 've'],
+].map(([re, w]) => [U(re), w]);
+/** Etken madde alanındaki İngilizce grup adlarını Türkçeye çevirir; ekranda ve seste aynı metin kullanılır. */
+export function ingredientTr(raw) {
   let s = String(raw || '').trim();
+  if (!/[a-z]/i.test(s)) return s;
+  for (const [re, w] of ING_EN) s = s.replace(re, w);
+  return s.replace(/[a-zçğıöşü]{4,}/g, (w) => TR_YAZIM[w] || w).replace(/\s+/g, ' ').trim();   // "zeytinyaği" -> zeytinyağı
+}
+export function speakableIngredient(raw) {
+  let s = ingredientTr(raw);
   for (const [re, w] of ING_ABBR) s = s.replace(re, w);
   s = s.replace(/[a-zçğıöşü]{4,}/g, (w) => TR_YAZIM[w] || w);          // "zeytinyaği" -> zeytinyağı
   return s.replace(/\s*\+\s*/g, ' ve ').replace(/\s+/g, ' ');
@@ -103,13 +204,15 @@ export function speakableName(raw) {
     // Binlik ayırıcı: "50,000 IU", "1.200.000 IU" (tam kısmı 0 değil, ardından tam üç rakam)
     .replace(/(?<![\d,.])([1-9]\d{0,2})(?:[.,]\d{3})+(?![\d])/g, (m) => m.replace(/[.,]/g, ''))
     // Faktör VIII, tip II gibi Romen rakamları
-    .replace(U(/\b(FAKTÖRÜ?|FACTOR|TİP|TIP|EVRE)\s+([IVX]{1,5})\b/g), (m, a, r) => `${a} ${romen(r) ?? r}`)
+    .replace(U(/\b(FAKT[ÖO]R[ÜU]?|FACTOR|TİP|TIP|EVRE)\s+([IVX]{1,5})\b/g), (m, a, r) => `${a} ${romen(r) ?? r}`)
     .replace(/\b[Iİ]\.\s?[UÜ]\.?(?=[\s,/]|$)/g, 'IU')
     .replace(/(\d),(\d)/g, '$1 virgül $2')
     .replace(/(\d)\.(\d)/g, '$1 virgül $2')
     .replace(/%\s?(\d+(?: virgül \d+)?)/g, 'yüzde $1 ')
     .replace(/(\d+(?: virgül \d+)?)\s?%/g, 'yüzde $1 ');
 
+  // Birime yapışık yazılmış kelime: "10 MLENJEKSIYONLUK", "500 MGTABLET"
+  s = s.replace(/(\d\s?)(MCG|MG|ML)(?=(?:ENJEKS|TABLET|FLAKON|KAPS|FILM|FİLM|AMPUL|ŞURUP|SURUP))/g, '$1$2 ');
   // Oran: 100 MG/5 ML  -> her 5 mililitrede 100 miligram
   s = s.replace(U(/(\d+(?: virgül \d+)?)\s?(MCG|µG|UG|MG|GR|G|IU|İÜ|U|Ü|MMOL)\s?\/\s?(\d+(?: virgül \d+)?)?\s?(ML|G|GR|L|DOZ|DOSE)\b/g),
     (m, n1, u1, n2, u2) => {
@@ -122,10 +225,16 @@ export function speakableName(raw) {
   s = s.replace(U(/(\d+(?: virgül \d+)?)\s?(MCG|µG|UG|MG|GR|G|ML|L|IU|İÜ|MMOL)\b/g),
     (m, n, u) => `${n} ${UNITS[u]?.[0] ?? lower(u)}`);
 
+  // Yapışık yazılmış kısaltmalar ayrılır: "ENJ.ICIN SUS.ICEREN KUL.HAZIR" -> ENJ. ICIN SUS. ICEREN KUL. HAZIR
+  for (const [re, w] of YOL) s = s.replace(re, w);
+  s = s.replace(/(kas içi|damar içi|cilt altı)\s*\/\s*(?=kas içi|damar içi|cilt altı)/g, '$1 ve ');
+  s = s.replace(/\.(?=[A-ZÇĞİÖŞÜ]{2,})/g, '. ');
   for (const [re, w] of WORDS) s = s.replace(re, w);
+  // Ad tek bir söz öbeğidir: kelime sonundaki kısaltma noktası cümle sonu gibi okunmasın ("çözelti. için")
+  s = s.replace(/(\p{L}{3,})\.(?=\s*[\p{L}\d])/gu, '$1 ');
 
   s = s.replace(/\s*\+\s*/g, ' artı ').replace(/\s*\/\s*/g, ' ').replace(/\s{2,}/g, ' ').replace(/\s+,/g, ',').replace(/,(\s*,)+/g, ',').trim();
-  s = s.replace(/,\s*$/, '');
+  s = s.replace(/[,.]\s*$/, '').replace(/,(?=[^\s,])/g, ', ');
   // İlk kelime (genelde marka) büyük harfle, gerisi küçük
   const t = lower(s);
   return t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1);
@@ -139,10 +248,18 @@ export function speakableName(raw) {
 export function displayName(raw) {
   if (!raw) return '';
   // Küçük harf içeriyorsa zaten düzenlenmiş (ör. kullanıcının dolaba yazdığı ad): olduğu gibi bırak
-  if (/[a-zçğıöşü]/.test(String(raw))) return String(raw).replace(/\s{2,}/g, ' ').trim();
+  if (/[a-zçğıöşü]/.test(String(raw))) {
+    return String(raw).replace(/\s{2,}/g, ' ').trim().replace(/\p{L}+/gu, (w) => {
+      if (!w.includes('ı')) return w;
+      if (/^alt[ıI]ı?(inf|enj)/i.test(w)) return w.replace(/^(alt[ıI])/i, '$1 ');                     // "altıinfüzyonluk"
+      return /[wxq]/i.test(w) || /[aeioöuüAEİOÖUÜ]ı|ı[aeioöuü]/.test(w) ? w.replaceAll('ı', 'i') : w;   // "Paxlovıd" -> Paxlovid
+    });
+  }
   let s = upper(String(raw)).replace(/[*#]+/g, ' ').replace(/\((PSI|ITHAL|İTHAL)\)/g, ' ');
   s = s.replace(U(/(\d)\s?(MCG|MG|ML|GR|IU|G)\b/g), (m, n, u) => `${n} ${u}`);
+  s = s.replace(/\.(?=[A-ZÇĞİÖŞÜ]{2,})/g, '. ');
   for (const [re, w] of WORDS) s = s.replace(re, w);
+  s = s.replace(/(\p{L}{3,})\.(?=\s*[\p{L}\d])/gu, '$1 ');
   // Marka (ilk kelime) büyük harfle, gerisi küçük: "Ecopirin 100 mg enterik kaplı tablet, 90 adet"
   const t = lower(s).replace(/\s{2,}/g, ' ').replace(/\s+,/g, ',').trim();
   return t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1);

@@ -3,7 +3,7 @@
 // Bu dosya tarayıcıya bağımlı değildir; Node'da test edilebilir.
 
 import { drugGroup } from './atc-gruplari.js';
-import { expiryText, spanText, durationText, clockText, slotName, speakableName, speakableIngredient, displayName, AYLAR } from './tr.js';
+import { expiryText, spanText, durationText, clockText, slotName, speakableName, speakableIngredient, ingredientTr, displayName, AYLAR } from './tr.js';
 
 const KEY = 'ilacses.dolap.v1';
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -458,7 +458,7 @@ export function evaluateScan(parsed, product, cabinet, now = new Date(), { atcWa
   const ingredient = product?.ingredient || med?.ingredient || '';
   let ingredientSentence = '';
   if (ingredient) {
-    facts.push({ label: 'Etken madde', value: ingredient, tone: 'ok' });
+    facts.push({ label: 'Etken madde', value: ingredientTr(ingredient), tone: 'ok' });
     // Farklı kişilerin ilaçları (ikisinde de sahip yazılı ve farklıysa) çakışma sayılmaz
     const sameOwner = (m) => !med?.owner || !m.owner || m.owner.toLocaleLowerCase('tr-TR') === med.owner.toLocaleLowerCase('tr-TR');
     const clashes = cabinet.meds.filter((m) => m.gtin !== parsed.gtin && m.ingredient && sameOwner(m) && sharedIngredients(ingredient, m.ingredient).length);
@@ -616,7 +616,7 @@ const STATUS_TEXT = {
 export function planSpeech(plan) {
   if (!plan.length) return 'Bugün için doz saati girilmiş ilacın yok. Dolabım ekranından ilaçlarına doz saati ekleyebilirsin.';
   const left = plan.filter((x) => x.status === 'zamani' || x.status === 'gelecek').length;
-  const parts = [`Bugün ${plan.length} dozun var${left ? `, ${left} tanesi kaldı` : ', hepsi tamam'}.`];
+  const parts = [`Bugün ${plan.length} doz var${left ? `, ${left} tanesi kaldı` : ', hepsi tamam'}.`];
   for (const x of plan) {
     parts.push(`${slotName(x.hhmm).replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'))} ${x.hhmm}, ${medSpoken(x.med)}${x.med.owner ? ` (${x.med.owner})` : ''}: ${STATUS_TEXT[x.status](x)}.`);
   }

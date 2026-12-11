@@ -30,6 +30,8 @@ Ekip: Mustafa Berk Aydın (geliştirme) ve Egemen Altun (sunum), Üsküdar Ameri
 - Tarihi geçmiş kutuda "çöpe ya da lavaboya atma, eczacına sor" der. Boş kutu "Bu kutu bitti" ile dolaptan düşülür.
 - "Yavaş dinle": sonucu ayarlı hızın yaklaşık dörtte üçüyle yeniden okur. Sesli komutta "yavaş" demek de aynı işi yapar.
 - Etken maddedeki kimya kısaltmaları açılarak okunur: "nebivolol hcl" ses motorunda harf harf okunacağı için "nebivolol hidroklorür" denir.
+- İlaç listesindeki adlar olduğu gibi okunmaz, önce düzeltilir. Liste adları büyük harfle ve kısaltmalarla yazar: "UZATILMIŞ SALIMLI" (ı'lar kaybolmuş), "ENJ.ICIN SUS.ICEREN KUL.HAZIR", "IM/IV". Uygulama bunları "uzatılmış salımlı", "enjeksiyonluk için süspansiyon içeren kullanıma hazır", "kas içi ve damar içi" diye okur. Veriliş yolu ekranda kutudaki gibi (IM/IV) kalır.
+- Etken madde alanında İngilizce grup adı yazan ilaçlarda ("other cold preparations", "valsartan and diuretics") Türkçesi gösterilir ve okunur: "diğer soğuk algınlığı ilaçları", "valsartan ve diüretikler".
 - Kod birkaç kez bulunamazsa karekodun çoğu kutuda dar yan yüzde olduğu hatırlatılır. İki dakika hiç kod görünmezse kamera pil için kapanır.
 - Kamera izni verilmemişse telefona göre (iPhone, Android, bilgisayar) adım adım izin rehberi ve "Fotoğraftan oku" seçeneği çıkar.
 - Aramada kutudaki barkod numarası (8-14 hane) yazılırsa ilaç doğrudan bulunur; kontrol hanesi tutmayan numara için "rakamları kontrol et" denir.
@@ -190,7 +192,7 @@ Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu
 - Görüntü kalitesi eşikleri ve OCR güven eşiği sentetik görüntülerle seçildi; gerçek telefon kamerasında doğrulanmadı.
 - Performans ölçümleri başsız Chrome'da CPU yavaşlatmasıyla yapıldı; yavaşlatma çözücü işçiyi orantılı yavaşlatmıyor. Telefonda ölçülmedi.
 - Uygulamanın kendi sesinin hızı telefonda ölçülmedi; bilgisayardaki tarayıcıda ilk ses ortanca 414 ms geliyor (`docs/olcumler/ses-tarayici.json`). Ses modelinin lisansı ticari olmayan kullanıma izin veriyor.
-- Sesin anlaşılırlığı bir konuşma tanıyıcıyla (Whisper) bilgisayarda ölçüldü: uygulamanın gerçekten söylediği cümlelerde kelimelerin %97'si doğru duyuldu, tarih, saat ve dozların hepsi doğruydu (`docs/kararlar.md`, 9.13 ve 9.15). Tanıyıcı bir insan dinleyicinin yerini tutmaz; asıl ölçüm görme engelli kullanıcılarla yapılacak.
+- Sesin anlaşılırlığı bir konuşma tanıyıcıyla (Whisper) bilgisayarda ölçüldü: uygulamanın gerçekten söylediği cümlelerde kelimelerin %97,6'sı, sayı, tarih ve doz cümlelerinde %99,4'ü doğru yazıldı. İlaç adlarında oran %90 civarında; tanıyıcı çoğu ilaç adını bilmiyor (`docs/kararlar.md`, 9.18). Tanıyıcı bir insan dinleyicinin yerini tutmaz; asıl ölçüm görme engelli kullanıcılarla yapılacak.
 - Telefonu kilidi açık ele geçiren biri dolabı görebilir; uygulama içi kilit yok (`docs/tehdit-modeli.md`, T1).
 
 ## Sıradaki adım: kullanıcı testi

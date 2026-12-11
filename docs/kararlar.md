@@ -435,7 +435,7 @@ ettim. Hepsi bu bilgisayarda, aynı konuşma tanıyıcıyla ölçüldü; telefon
 | İlaç adları ve sık kelimeler, 9.13'teki 605 metin (düzeltmeden sonra) | %12,8 | %18,2 |
 
 Düzeltmeler:
-- **l'den sonra gelen o.** "bloker" iki tarafta da "blüker" duyuluyordu, "hidroklorür" de "hidroklur".
+- **l'den sonra gelen o (9.18'de geri alındı).** "bloker" iki tarafta da "blüker" duyuluyordu, "hidroklorür" de "hidroklur".
   l'den sonraki o'yu açık o (ɔ) okuttum. 75 kelimelik denemede doğru duyulma 38'den 52'ye, daha geniş 84 kelimelik
   denemede 47'den 55'e çıktı. Bütün o'ları açık okutmak 54/84 verdi; kazanç yalnız l'den sonraki o'dan geliyor.
 - **Yavaş hız.** Uygulamadaki hız ayarı 0,6 ile 1,8 arasında; "yavaş tekrar" bunun 0,72 katı, en düşük 0,55.
@@ -465,3 +465,85 @@ yazılıyor (ses doğru, yazım farkı). "Dozun"/"dozum" iki tarafta da karış�
 - Teknik rapora kendi sesin hız ve anlaşılırlık ölçümleri eklendi.
 
 **9.17 Uygulama sürümü 1.10.3.**
+
+**9.18 "Yanlış duyulan kelime sıfır olsun" çalışması (10-11 Aralık 2026).** Hedef, konuşma tanıyıcının yanlış yazdığı
+kelimeleri sıfıra indirmekti. Sıfıra inmedi; neden inmediği ve nelerin düzeldiği aşağıda. Ölçümlerin hepsi bu
+bilgisayarda, Whisper large-v3-turbo ile yapıldı.
+
+*Önce ölçümün kendi hataları.* Tarama aracında dört hata vardı, hepsi sayıyı olduğundan kötü gösteriyordu:
+- Tek kelimelik örnekler Python'un `capitalize()` işleviyle büyütülüyordu; "içecek" → "Içecek" oluyor, ses de haklı
+  olarak "ıçecek" diyordu.
+- Uygulama metni diye alınan cümlelerin bir kısmı kod parçasıydı ("textContent", "kendiSesiVar").
+- Tanıyıcı "500mg" yazınca bizim okunuş kuralı bunu "beş yüz me ge" yapıyor, "miligram" yanlış sayılıyordu.
+- Klip 30 saniyeyi geçince tanıyıcı sonunu atıyor, atılan kelimeler yanlış sayılıyordu.
+
+Bunlar düzeltildi. Ayrıca aynı sesin iki yazımı artık hata sayılmıyor ("dextroz" = dekstroz, "dializ" = diyaliz,
+"lactat" = laktat, sondaki d/t). Rapora harf hata oranı ve metin türüne göre ayrım eklendi.
+
+*Sesin ayarları sorun değil.* Sıkıştırılmamış modelle (63 MB) aynı 202 metin: %13,0; uygulamadaki sıkıştırılmış
+modelle %12,6. Fark tekrarlar arası oynamadan (yaklaşık 1 puan) küçük. Sesin rastgelelik ayarları (0,667 → 0,4;
+0,8 → 0,5) ve hız (1,1 → 1,0) da aynı aralıkta kaldı (%11,0-12,2). Model büyütmek ya da ayarı değiştirmek bir şey
+kazandırmıyor.
+
+*Tek kelimelik deneme yanıltıyor.* En sık söylenen 426 kelimeyi "Şimdi … diyorum" cümlesinde üçer kez söylettim; 320'si
+her seferinde doğru yazıldı. Kalanlar için fonem değişiklikleri denedim. Aynı kelimenin art arda söylendiği kliplerde
+tanıyıcı bir kez doğru yazınca devamını da doğru yazıyor; bu yüzden bu denemeler farkı olduğundan büyük gösterdi
+("mililitrede" için 30'da 16'ya karşı 30'da 30). Aynı kuralları, her klipte başka cümleler olacak biçimde gerçek
+cümlelerde yeniden denedim:
+
+| Kural | Önce | Sonra | Karar |
+|---|---|---|---|
+| "barkodda", "karekodda": ek ayrı söylenir | 0/30 | 22/60 | kaldı |
+| Vurgusuz "ül + ünsüz" hecesine ikincil vurgu (sülfat, emülsiyon) | 40/60 | 56/60 | kaldı |
+| Duraktan önceki m ve n iki kez ("sildim.", "ilacın,") | 99/132 | 118/132 | kaldı |
+| Aynı yerde uzatma işaretiyle (mː, nː) | 99/132 | 62/132 | alınmadı |
+| "Dikkat": çift k uzatma işareti yerine iki k | 26/30 | 30/30 | kaldı |
+| "eczane", "eczacı": c yerine çift z | 28/30 | 11/30 | denendi, alınmadı |
+| "çözelti": l önünde ɛ | 30/30 | 22/30 | geri alındı |
+| Ünlüden sonra kelime başı r'yi güçlendirme | 28/30 | 22/30 | geri alındı |
+| "mililitrede" iki vurguyla | 25/30 | 23/30 | geri alındı |
+| l'den sonra açık o (bloker, klorür; 1.10.3'te eklenmişti) | 19/60 | 15/60 | geri alındı |
+
+l'den sonra açık o satırı 9.15'teki "38'den 52'ye çıktı" sonucunu düzeltiyor: o ölçüm tek kelimelik denemeydi, cümle içinde fark yok.
+
+Bir cümle de değişti: "Bugün 2 dozun var" tanıyıcıda sekiz denemenin sekizinde "dozum var" yazılıyordu (u'dan sonraki n,
+m'ye yakın çıkıyor). Cümle artık "Bugün 2 doz var".
+
+*Modelin sınırı olanlar.* "klorür" ve "hidroklorür" çoğu zaman "klorur" yazılıyor. Sesin ü'sünü ölçtüm (ikinci
+formant): "gül"de çoğunlukla 1.550-1.750 Hz, "klorür"de 1.400 Hz, "klorur"daki u'da 1.200-1.300 Hz. Yani r'ler arasındaki ü,
+u'ya yakın çıkıyor. Altı ayrı yazım denedim, hiçbiri düzeltmedi; araya y koymak ("kloryür") ünlüyü düzeltiyor ama
+kelimeye fazladan bir ses ekliyor, kullanmadım. Aynı durum ünsüz kümelerindeki l ve r'de de var ("valsartan" →
+vasartan, "sprey" → spey); ince l, uzun l, çift r ve araya boşluk koymak fark etmedi. Bunlar insan dinleyici için
+kelimeyi tanınmaz yapmaz ama tanıyıcının yazımını bozar.
+
+*Sonuç.* Yayındaki sürüm (1.10.3) ile bu sürüm aynı araçla, aynı metin kümeleriyle ölçüldü:
+
+| Metin kümesi | Kelime | 1.10.3 | 1.10.4 |
+|---|---|---|---|
+| Sayı, tarih, saat, doz cümleleri | 720 | %3,9 | %0,6 (4 kelime) |
+| Uygulamanın gerçekten söylediği cümleler | 948 | %3,0 | %2,4 |
+| İlaç adları, etken maddeler, arayüz metinleri, tek kelimeler | 3.364 | %11,6 | %10,8 |
+
+Son satırdaki fark tekrarlar arası oynamanın (yaklaşık 1 puan) içinde. O kümede hatanın çoğu ilaç adlarında:
+tanıyıcı "silazapril", "deksketoprofen" gibi kelimeleri bilmiyor, bir harfini değiştirerek yazıyor (harf hata oranı
+%2,7). Sıfıra inmeyen kısım bu ve yukarıdaki model sınırları. Gerçek ölçüm görme engelli dinleyicilerle yapılacak.
+
+**9.19 Aynı çalışmada bulunan okuma hataları.** Asıl kazanç buradan geldi: ses doğru söylüyordu ama söylediği metin
+yanlıştı. 23.111 ilacın 5.635'inde adın okunuşu, 610'unda etken maddenin okunuşu değişti.
+- **Kaybolan ı.** TİTCK adları büyük harfle yazıyor, uygulama I'yı i sayıyor. "UZATILMIŞ" 269 ilaçta "uzatilmiş",
+  "LAKTATLI" 94 ilaçta "laktatli", "SALIM" 37 ilaçta "salim" okunuyordu. Türkçe ekle biten kelimelerde ünlü uyumuna
+  bakan bir kural eklendi (`tools/ses_sozluk.mjs`); 411 ilaç düzeldi. Kural yalnız sondaki eke bakar, "aktifleştirilmiş"
+  gibi kelimeleri bozmaz.
+- **Yanlış "düzeltmeler".** Sıklık listesi yüzünden "alanin" (amino asit) "alanın", "gotu kola" bitkisi "götü kola",
+  "Kacin" markası "Kaçın" okunuyordu. Bu kelimeler tablodan çıkarıldı.
+- **Yapışık kısaltmalar.** "ENJ.ICIN SUS.ICEREN KUL.HAZIR" → "enjeksiyonluk için süspansiyon içeren kullanıma hazır".
+  Yaklaşık 1.200 adda nokta cümle sonu gibi okunuyordu.
+- **Veriliş yolu.** IV, IM ve SC harf harf okunuyordu ("i me"); tanıyıcı da "imeyi" yazıyordu. Seste artık "damar içi",
+  "kas içi", "cilt altı" deniyor (3.668 ilaç). Ekranda kutudaki gibi kalıyor.
+- **İngilizce etken madde.** 421 ilacın etken madde alanında İngilizce ATC grup adı var ("other cold preparations");
+  "oter kold preparasyon" diye okunuyordu. Türkçeye çevriliyor ("diğer soğuk algınlığı ilaçları"), ekranda da.
+- **Birimler.** Kullanıcının yazdığı takma adda "500mg" geçerse "beş yüz me ge" okunuyordu; artık "miligram".
+- **Yanlış ı ile yazılmış markalar.** "Paxlovıd", "Wınrevaır" gibi 11 ad i ile okunuyor ve gösteriliyor.
+- Okunuş denetimine (`tools/okunus_denetim.mjs`) iki kontrol eklendi: ünlü uyumu ve çevrilmemiş İngilizce.
+
+**9.20 Uygulama sürümü 1.10.4.**

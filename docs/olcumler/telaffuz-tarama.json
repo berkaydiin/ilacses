@@ -1,202 +1,285 @@
 {
- "metin": 605,
- "kelime": 3322,
- "sayilmayan_kesik_paket": 0,
- "kelime_hata_orani_bizim_fonemler": 0.1279,
- "kelime_hata_orani_espeak_fonemleri": 0.1815,
- "not": "Konuşma tanıyıcı (Whisper turbo) yeniden yazıya çevirdi; tanıyıcının kendi hataları ikisinde de vardır.",
+ "metin": 638,
+ "kelime": 3364,
+ "sayilmayan_kesik_paket": 2,
+ "kelime_hata_orani_bizim_fonemler": 0.1082,
+ "kelime_hata_orani_espeak_fonemleri": 0.1433,
+ "harf_hata_orani_bizim_fonemler": 0.0268,
+ "harf_hata_orani_espeak_fonemleri": 0.0361,
+ "kategoriler": {
+  "etken madde": {
+   "kelime": 628,
+   "kelime_hata_bizim": 0.2182,
+   "kelime_hata_espeak": 0.4299,
+   "harf_hata_bizim": 0.0493,
+   "harf_hata_espeak": 0.0915
+  },
+  "ilaç adı": {
+   "kelime": 1465,
+   "kelime_hata_bizim": 0.0956,
+   "kelime_hata_espeak": 0.0874,
+   "harf_hata_bizim": 0.0241,
+   "harf_hata_espeak": 0.0236
+  },
+  "kelime": {
+   "kelime": 160,
+   "kelime_hata_bizim": 0.1688,
+   "kelime_hata_espeak": 0.15,
+   "harf_hata_bizim": 0.0398,
+   "harf_hata_espeak": 0.0486
+  },
+  "uygulama": {
+   "kelime": 1111,
+   "kelime_hata_bizim": 0.054,
+   "kelime_hata_espeak": 0.054,
+   "harf_hata_bizim": 0.013,
+   "harf_hata_espeak": 0.0125
+  }
+ },
+ "not": "Konuşma tanıyıcı (Whisper turbo) yeniden yazıya çevirdi; tanıyıcının kendi hataları ikisinde de vardır. Harf hatası: yanlış duyulan kelimelerde kaç harfin değiştiği (bütün harflere oranı).",
  "yalniz_bizde_yanlis": {
   "klorür": [
    {
-    "duyulan": "klorur",
+    "duyulan": "klorüş",
     "kaynak": "etken madde",
-    "metin": "Etken madde: kalsiyum klorür, sodyum klorür, potasyum klorür, sodyum laktat."
+    "metin": "Etken madde: glukoz anhidroz, kalsiyum klorür, magnezyum klorür, sodyum klorür, sodyum lak"
+   },
+   {
+    "duyulan": "klorüş",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: glukoz anhidroz, kalsiyum klorür, magnezyum klorür, sodyum klorür, sodyum lak"
+   },
+   {
+    "duyulan": "klorüş",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: glukoz anhidroz, kalsiyum klorür, magnezyum klorür, sodyum klorür, sodyum lak"
    },
    {
     "duyulan": "klorur",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: kalsiyum klorür, sodyum klorür, potasyum klorür, sodyum laktat."
+    "kaynak": "ilaç adı",
+    "metin": "Lafleks yüzde 0 virgül 9 izotonik sodyum klorür çözeltisi, 50 mililitre setli"
    },
    {
     "duyulan": "klorur",
     "kaynak": "etken madde",
-    "metin": "Etken madde: kalsiyum klorür, sodyum klorür, potasyum klorür, sodyum laktat."
+    "metin": "Etken madde: sodyum klorür."
    },
    {
     "duyulan": "klorur",
     "kaynak": "etken madde",
-    "metin": "Etken madde: sodyum laktat, potasyum klorür, sodyum klorür, kalsiyum klorür."
+    "metin": "Etken madde: dekstroz, sodyum klorür, potasyum klorür, sodyum laktat."
    },
    {
-    "duyulan": "klorur kalsium klorur",
+    "duyulan": "klorur",
     "kaynak": "etken madde",
-    "metin": "Etken madde: sodyum laktat, potasyum klorür, sodyum klorür, kalsiyum klorür."
-   },
-   {
-    "duyulan": "klorur kalsium klorur",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: sodyum laktat, potasyum klorür, sodyum klorür, kalsiyum klorür."
+    "metin": "Etken madde: dekstroz, sodyum klorür, potasyum klorür, sodyum laktat."
    }
   ],
-  "toksoidi": [
+  "pe": [
    {
-    "duyulan": "toksuidi tetanus toksuidi borletella",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: difteri toksoidi, tetanoz toksoidi, bordetella pertussis antijenleri: boğmaca"
+    "duyulan": "gyan i alpede",
+    "kaynak": "ilaç adı",
+    "metin": "Dianeal pd4 yüzde 1 virgül 36 periton diyaliz çözeltisi, 5000 mililitre 5000 mililitre tek"
    },
    {
-    "duyulan": "toksuidi tetanus toksuidi borletella",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: difteri toksoidi, tetanoz toksoidi, bordetella pertussis antijenleri: boğmaca"
-   },
-   {
-    "duyulan": "bomaca toksuidi",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: difteri toksoidi, tetanoz toksoidi, bordetella pertussis antijenleri: boğmaca"
-   }
-  ],
-  "penisilin": [
-   {
-    "duyulan": "pensilinge",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: prokain penisilin g/potasyum penisilin g."
-   },
-   {
-    "duyulan": "pensilinge",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: prokain penisilin g/potasyum penisilin g."
-   }
-  ],
-  "ge": [
-   {
-    "duyulan": "pensilinge",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: prokain penisilin g/potasyum penisilin g."
-   },
-   {
-    "duyulan": "pensilinge",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: prokain penisilin g/potasyum penisilin g."
-   }
-  ],
-  "fort": [
-   {
-    "duyulan": "forter",
-    "kaynak": "ilaç adı",
-    "metin": "İbu-fort her 5 mililitrede 200 miligram, süspansiyon, 30 mililitre"
-   },
-   {
-    "duyulan": "butamkotfort",
-    "kaynak": "ilaç adı",
-    "metin": "Butamcod fort her 5 mililitrede 15 miligram, şurup, 200 mililitre"
-   }
-  ],
-  "her": [
-   {
-    "duyulan": "forter",
-    "kaynak": "ilaç adı",
-    "metin": "İbu-fort her 5 mililitrede 200 miligram, süspansiyon, 30 mililitre"
-   },
-   {
-    "duyulan": "devasiter",
-    "kaynak": "ilaç adı",
-    "metin": "Devasid her 0 virgül 25 gramda 0 virgül 5 gram, i.m. i.v. enjeksiyonluk toz, 1 flakon"
-   }
-  ],
-  "ampul": [
-   {
-    "duyulan": "ampuz",
-    "kaynak": "ilaç adı",
-    "metin": "İmferon 2 cc ampul, 10 ampul"
-   },
-   {
-    "duyulan": "alkut",
-    "kaynak": "ilaç adı",
-    "metin": "Konakion her mililitrede 10 miligram, ampul, 5 adet"
-   }
-  ],
-  "efervesan": [
-   {
-    "duyulan": "efervesen",
-    "kaynak": "ilaç adı",
-    "metin": "Loditen 10 10 miligram efervesan tablet, 90 adet"
-   },
-   {
-    "duyulan": "efervesen",
-    "kaynak": "ilaç adı",
-    "metin": "Dialic 30 miligram 90 efervesan tablet"
-   }
-  ],
-  "çözeltisi": [
-   {
-    "duyulan": "çözeçisi",
+    "duyulan": "diyanelpede",
     "kaynak": "ilaç adı",
     "metin": "Dianeal pd4 yüzde 3 virgül 86 periton diyaliz çözeltisi, 2000 mililitre 2000 mililitre tek"
    },
    {
-    "duyulan": "tekstro suda kiçözeltisi sesiz",
+    "duyulan": "setsi te",
     "kaynak": "ilaç adı",
-    "metin": "Yüzde 5 dekstroz sudaki çözeltisi setsiz, 50 mililitre"
+    "metin": "Yüzde 5 dekstroz izotonik sodyum klorür çözeltisi, 1000 mililitre setsiz pvc torba"
    }
   ],
-  "be": [
+  "mililitre": [
    {
-    "duyulan": "ve",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: difteri toksoidi, tetanoz toksoidi, bordetella pertussis antijenleri: boğmaca"
+    "duyulan": "millilitre",
+    "kaynak": "ilaç adı",
+    "metin": "Dianeal pd4 yüzde 1 virgül 36 periton diyaliz çözeltisi, 5000 mililitre 5000 mililitre tek"
    },
    {
-    "duyulan": "ve",
+    "duyulan": "millilitre tekki",
+    "kaynak": "ilaç adı",
+    "metin": "Dianeal pd4 yüzde 1 virgül 36 periton diyaliz çözeltisi, 5000 mililitre 5000 mililitre tek"
+   },
+   {
+    "duyulan": "nilitre",
+    "kaynak": "ilaç adı",
+    "metin": "Lafleks yüzde 0 virgül 9 izotonik sodyum klorür çözeltisi, 50 mililitre setli"
+   }
+  ],
+  "cilde": [
+   {
+    "duyulan": "gilde",
+    "kaynak": "uygulama",
+    "metin": "cilde sürülen antibiyotik"
+   },
+   {
+    "duyulan": "dilde",
+    "kaynak": "uygulama",
+    "metin": "cilde sürülen anestezikler"
+   },
+   {
+    "duyulan": "gilde",
+    "kaynak": "uygulama",
+    "metin": "cilde sürülen steroid olmayan iltihap gidericiler"
+   }
+  ],
+  "yüz": [
+   {
+    "duyulan": "düz",
+    "kaynak": "ilaç adı",
+    "metin": "Devapen 400 kas içi enjeksiyonluk çözelti için toz içeren flakon, 1 adet"
+   },
+   {
+    "duyulan": "bin",
+    "kaynak": "ilaç adı",
+    "metin": "İnnocef plus 400 125 miligram saşe, 20 adet"
+   }
+  ],
+  "ampul": [
+   {
+    "duyulan": "ampur an ampur",
+    "kaynak": "ilaç adı",
+    "metin": "İmferon 2 cc ampul, 10 ampul"
+   },
+   {
+    "duyulan": "ampur an ampur",
+    "kaynak": "ilaç adı",
+    "metin": "İmferon 2 cc ampul, 10 ampul"
+   }
+  ],
+  "dianeal": [
+   {
+    "duyulan": "gyan i alpede",
+    "kaynak": "ilaç adı",
+    "metin": "Dianeal pd4 yüzde 1 virgül 36 periton diyaliz çözeltisi, 5000 mililitre 5000 mililitre tek"
+   },
+   {
+    "duyulan": "diyanelpede",
+    "kaynak": "ilaç adı",
+    "metin": "Dianeal pd4 yüzde 3 virgül 86 periton diyaliz çözeltisi, 2000 mililitre 2000 mililitre tek"
+   }
+  ],
+  "de": [
+   {
+    "duyulan": "gyan i alpede",
+    "kaynak": "ilaç adı",
+    "metin": "Dianeal pd4 yüzde 1 virgül 36 periton diyaliz çözeltisi, 5000 mililitre 5000 mililitre tek"
+   },
+   {
+    "duyulan": "diyanelpede",
+    "kaynak": "ilaç adı",
+    "metin": "Dianeal pd4 yüzde 3 virgül 86 periton diyaliz çözeltisi, 2000 mililitre 2000 mililitre tek"
+   }
+  ],
+  "içeren": [
+   {
+    "duyulan": "içiren",
+    "kaynak": "ilaç adı",
+    "metin": "Avipim 1 gram kas içi ve damar içi enjeksiyonluk toz içeren flakon, flakon, 1 adet artı 1 "
+   },
+   {
+    "duyulan": "içen",
+    "kaynak": "ilaç adı",
+    "metin": "Engerix-b erişkin her 1 mililitrede 20 mikrogram, enjeksiyon için süspansiyon içeren kulla"
+   }
+  ],
+  "her": [
+   {
+    "duyulan": "gezitaher",
+    "kaynak": "ilaç adı",
+    "metin": "Gesita her 25 mililitrede 1000 miligram, damar içi infüzyon için konsantre çözelti içeren "
+   },
+   {
+    "duyulan": "mupirüsin apojekter",
+    "kaynak": "ilaç adı",
+    "metin": "Apoject her 5 mililitrede 50 miligram, enjeksiyonluk çözelti içeren ampul, ampul, 5 adet"
+   }
+  ],
+  "kaplı": [
+   {
+    "duyulan": "kaptı",
+    "kaynak": "ilaç adı",
+    "metin": "Drosetil 3 miligram 0 virgül 03 miligram film kaplı tablet, 21 tablet"
+   },
+   {
+    "duyulan": "kaptı",
+    "kaynak": "ilaç adı",
+    "metin": "Lefosin 500 miligram 7 film kaplı tablet"
+   }
+  ],
+  "hepatit": [
+   {
+    "duyulan": "şepatit ve",
     "kaynak": "etken madde",
-    "metin": "Etken madde: vitamin b-complex, other combinations."
+    "metin": "Etken madde: saflaştırılmış hepatit b yüzey antijeni."
+   },
+   {
+    "duyulan": "hevhatit ve",
+    "kaynak": "uygulama",
+    "metin": "hepatit B, saflaştırılmış antijen"
+   }
+  ],
+  "hidrokortizon": [
+   {
+    "duyulan": "hidrokortizoma setat",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: hidrokortizon asetat ve pramoksin hidroklorür."
+   },
+   {
+    "duyulan": "hidrokortizoma setat",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: hidrokortizon asetat."
+   }
+  ],
+  "asetat": [
+   {
+    "duyulan": "hidrokortizoma setat",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: hidrokortizon asetat ve pramoksin hidroklorür."
+   },
+   {
+    "duyulan": "hidrokortizoma setat",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: hidrokortizon asetat."
    }
   ],
   "setsiz": [
    {
-    "duyulan": "tekstro suda kiçözeltisi sesiz",
+    "duyulan": "setsi te",
     "kaynak": "ilaç adı",
-    "metin": "Yüzde 5 dekstroz sudaki çözeltisi setsiz, 50 mililitre"
+    "metin": "Yüzde 5 dekstroz izotonik sodyum klorür çözeltisi, 1000 mililitre setsiz pvc torba"
    },
    {
-    "duyulan": "sessiz",
+    "duyulan": "çözü açısı seçsiz",
     "kaynak": "ilaç adı",
-    "metin": "Yüzde 5 dekstroz laktatli ringer çözeltisi setsiz, 1000 mililitre"
+    "metin": "Yüzde 5 dekstroz laktatlı ringer çözeltisi setsiz, 500 mililitre"
    }
   ],
-  "mililitrede": [
+  "ünite": [
    {
-    "duyulan": "mililitede",
+    "duyulan": "enite",
     "kaynak": "ilaç adı",
-    "metin": "Konakion her mililitrede 10 miligram, ampul, 5 adet"
+    "metin": "Deposilin 2400000 ünite enjeksiyonluk çözelti hazırlamak için toz ve çözücü"
    },
    {
-    "duyulan": "militede",
+    "duyulan": "uniti",
     "kaynak": "ilaç adı",
-    "metin": "Amidovin her 3 mililitrede 150 miligram, iv enjeksiyonluk çözelti, 6 adet"
+    "metin": "Eporon her 0 virgül 4 mililitrede 4000 ünite, kullanıma hazır 5 enjektör"
    }
   ],
-  "salımlı": [
+  "kullanımda": [
    {
-    "duyulan": "salınlı",
-    "kaynak": "ilaç adı",
-    "metin": "İnvega 6 miligram uzatılmış salımlı tablet, 56 adet"
+    "duyulan": "kullanında",
+    "kaynak": "uygulama",
+    "metin": "kullanımda olarak işaretle"
    },
    {
-    "duyulan": "salınlı",
-    "kaynak": "ilaç adı",
-    "metin": "İnomet yavaş salımlı 75 miligram mikropellet kapsül, 10 adet"
-   }
-  ],
-  "sodyum": [
-   {
-    "duyulan": "soğum",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: levotiroksin sodyum."
-   },
-   {
-    "duyulan": "sefroksin solyum lepaneks",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: sefuroksim sodyum."
+    "duyulan": "kullanın da",
+    "kaynak": "uygulama",
+    "metin": "Kutu yeniden kullanımda."
    }
   ],
   "işaretle": [
@@ -211,79 +294,74 @@
     "metin": "bitti olarak işaretle"
    }
   ],
-  "cilde": [
+  "uprast": [
    {
-    "duyulan": "gilde",
-    "kaynak": "uygulama",
-    "metin": "cilde sürülen antibiyotik"
-   },
-   {
-    "duyulan": "gilde",
-    "kaynak": "uygulama",
-    "metin": "cilde sürülen kortizonlu ilaç"
-   }
-  ],
-  "galiafarm": [
-   {
-    "duyulan": "galya farm",
+    "duyulan": "huprast",
     "kaynak": "ilaç adı",
-    "metin": "Galliapharm 0 virgül 74-1 virgül 85 gbq radyonüklid jeneratör (0 virgül 74 gbq kalibrasyon"
+    "metin": "Uprast 10 miligram tablet, 20 adet"
    }
   ],
-  "sprey": [
+  "nazal": [
    {
-    "duyulan": "spray",
+    "duyulan": "nasal",
     "kaynak": "ilaç adı",
-    "metin": "Beclomax 100 mikrogram nazal sprey,120 doz"
+    "metin": "Beclomax 100 mikrogram nazal sprey, 120 doz"
    }
   ],
-  "doz": [
+  "avigen": [
    {
-    "duyulan": "dos",
+    "duyulan": "avigendirajı",
     "kaynak": "ilaç adı",
-    "metin": "Beclomax 100 mikrogram nazal sprey,120 doz"
+    "metin": "Avigen draje 25000 ünite, 20 adet"
    }
   ],
-  "damlası": [
+  "gargara": [
    {
-    "duyulan": "damması",
+    "duyulan": "gardera",
     "kaynak": "ilaç adı",
-    "metin": "Latamed yüzde 0 virgül 005 artı yüzde 0 virgül 5 göz damlası, 1 adet"
+    "metin": "Hexinat yüzde 0 virgül 15 artı yüzde 0 virgül 12 gargara, 200 mililitre"
    }
   ],
-  "klorheksidin": [
+  "mililitrede": [
    {
-    "duyulan": "hidroklurur kloreksidin",
+    "duyulan": "mililitede",
+    "kaynak": "ilaç adı",
+    "metin": "Caldolon her mililitrede 100 miligram, damar içi infüzyonluk çözelti içeren flakon, 25 fla"
+   }
+  ],
+  "on": [
+   {
+    "duyulan": "ampur an ampur",
+    "kaynak": "ilaç adı",
+    "metin": "İmferon 2 cc ampul, 10 ampul"
+   }
+  ],
+  "tekli": [
+   {
+    "duyulan": "millilitre tekki",
+    "kaynak": "ilaç adı",
+    "metin": "Dianeal pd4 yüzde 1 virgül 36 periton diyaliz çözeltisi, 5000 mililitre 5000 mililitre tek"
+   }
+  ],
+  "glukoz": [
+   {
+    "duyulan": "kuyukoz anidos",
     "kaynak": "etken madde",
-    "metin": "Etken madde: benzidamin hidroklorür, klorheksidin glukonat."
+    "metin": "Etken madde: glukoz anhidroz, kalsiyum klorür, magnezyum klorür, sodyum klorür, sodyum lak"
    }
   ],
-  "çözelti": [
+  "amoksisilin": [
    {
-    "duyulan": "çözeltiği",
-    "kaynak": "ilaç adı",
-    "metin": "Devapen 400 i.m. enjeksiyonluk çözelti için toz içeren flakon, 1 adet"
-   }
-  ],
-  "demir": [
-   {
-    "duyulan": "demirdekstrat",
+    "duyulan": "amoksilin",
     "kaynak": "etken madde",
-    "metin": "Etken madde: demir dekstran."
+    "metin": "Etken madde: amoksisilin."
    }
   ],
-  "dekstran": [
+  "loditen": [
    {
-    "duyulan": "demirdekstrat",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: demir dekstran."
-   }
-  ],
-  "gliben": [
-   {
-    "duyulan": "bliben",
+    "duyulan": "loditan",
     "kaynak": "ilaç adı",
-    "metin": "Gliben 5 miligram tablet, 500 adet"
+    "metin": "Loditen 10 10 miligram efervesan tablet, 90 adet"
    }
   ],
   "silazapril": [
@@ -295,303 +373,359 @@
   ],
   "hidroklorür": [
    {
-    "duyulan": "hidrokluruş",
+    "duyulan": "sefepin hidroklurüş",
     "kaynak": "etken madde",
     "metin": "Etken madde: sefepim hidroklorür."
    }
   ],
-  "maravirok": [
+  "laktat": [
    {
-    "duyulan": "maravirog",
+    "duyulan": "naktat yifte",
     "kaynak": "etken madde",
-    "metin": "Etken madde: maravirok."
+    "metin": "Etken madde: glukoz anhidroz, kalsiyum klorür, magnezyum klorür, sodyum klorür, sodyum lak"
    }
   ],
-  "atomoksetin": [
+  "tadalafil": [
    {
-    "duyulan": "atomoksitin hidroklurur",
+    "duyulan": "tadalı fil ayıpza",
     "kaynak": "etken madde",
-    "metin": "Etken madde: atomoksetin hidroklorür."
+    "metin": "Etken madde: tadalafil."
    }
   ],
-  "ampisilin": [
+  "alipza": [
    {
-    "duyulan": "ampsilin",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: Ampisilin, sulbaktam."
-   }
-  ],
-  "deksiren": [
-   {
-    "duyulan": "beksiren",
+    "duyulan": "tadalı fil ayıpza",
     "kaynak": "ilaç adı",
-    "metin": "Dexiren 25 miligram film kaplı tablet, 20 adet"
-   }
-  ],
-  "akarboz": [
-   {
-    "duyulan": "akarbos ınosef",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: akarboz."
-   }
-  ],
-  "inosef": [
-   {
-    "duyulan": "akarbos ınosef",
-    "kaynak": "ilaç adı",
-    "metin": "İnnocef plus 400 125 miligram saşe, 20 adet"
-   }
-  ],
-  "yüz": [
-   {
-    "duyulan": "bin",
-    "kaynak": "ilaç adı",
-    "metin": "İnnocef plus 400 125 miligram saşe, 20 adet"
-   }
-  ],
-  "sefiksim": [
-   {
-    "duyulan": "sefiksin",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: sefiksim trihidrat/potasyum klavulanat syloid."
-   }
-  ],
-  "siloid": [
-   {
-    "duyulan": "klovalanat siloit",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: sefiksim trihidrat/potasyum klavulanat syloid."
-   }
-  ],
-  "i": [
-   {
-    "duyulan": "ime engeksi yoğunluk",
-    "kaynak": "ilaç adı",
-    "metin": "Leucovorin teva her 5 mililitrede 50 miligram, iv im enjeksiyonluk çözelti içeren flakon, "
-   }
-  ],
-  "me": [
-   {
-    "duyulan": "ime engeksi yoğunluk",
-    "kaynak": "ilaç adı",
-    "metin": "Leucovorin teva her 5 mililitrede 50 miligram, iv im enjeksiyonluk çözelti içeren flakon, "
+    "metin": "Alipza 4 miligram film kaplı tablet, 90 adet"
    }
   ],
   "enjeksiyonluk": [
    {
-    "duyulan": "ime engeksi yoğunluk",
+    "duyulan": "engeksiyonluk",
     "kaynak": "ilaç adı",
-    "metin": "Leucovorin teva her 5 mililitrede 50 miligram, iv im enjeksiyonluk çözelti içeren flakon, "
+    "metin": "Devasid her 0 virgül 25 gramda 0 virgül 5 gram, kas içi ve damar içi enjeksiyonluk toz, 1 "
    }
   ],
-  "pomad": [
+  "deksketoprofen": [
    {
-    "duyulan": "pomat",
+    "duyulan": "deksketopofen tometamol dermores",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: deksketoprofen trometamol."
+   }
+  ],
+  "trometamol": [
+   {
+    "duyulan": "deksketopofen tometamol dermores",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: deksketoprofen trometamol."
+   }
+  ],
+  "dermo": [
+   {
+    "duyulan": "deksketopofen tometamol dermores",
+    "kaynak": "ilaç adı",
+    "metin": "Dermo-rest yüzde 28 tırnak çözeltisi, 5 mililitre"
+   }
+  ],
+  "rest": [
+   {
+    "duyulan": "deksketopofen tometamol dermores",
+    "kaynak": "ilaç adı",
+    "metin": "Dermo-rest yüzde 28 tırnak çözeltisi, 5 mililitre"
+   }
+  ],
+  "tiokonazol": [
+   {
+    "duyulan": "tiyokonazov glukubay",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: tiokonazol."
+   }
+  ],
+  "glukobay": [
+   {
+    "duyulan": "tiyokonazov glukubay",
+    "kaynak": "ilaç adı",
+    "metin": "Glucobay 50 miligram tablet, 60 adet"
+   }
+  ],
+  "için": [
+   {
+    "duyulan": "içi",
+    "kaynak": "ilaç adı",
+    "metin": "Gesita her 25 mililitrede 1000 miligram, damar içi infüzyon için konsantre çözelti içeren "
+   }
+  ],
+  "bakoderm": [
+   {
+    "duyulan": "bakodermi",
     "kaynak": "ilaç adı",
     "metin": "Bacoderm yüzde 2 15 gram pomad"
    }
   ],
-  "şurup": [
+  "mupirosin": [
    {
-    "duyulan": "çurup",
-    "kaynak": "ilaç adı",
-    "metin": "Butirol her 5 mililitrede 7 virgül 5 miligram, şurup, 100 mililitre"
+    "duyulan": "mupirüsin apojekter",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: mupirocin."
    }
   ],
-  "kaplı": [
+  "apojekt": [
    {
-    "duyulan": "kaptı",
+    "duyulan": "mupirüsin apojekter",
+    "kaynak": "ilaç adı",
+    "metin": "Apoject her 5 mililitrede 50 miligram, enjeksiyonluk çözelti içeren ampul, ampul, 5 adet"
+   }
+  ],
+  "lipsum": [
+   {
+    "duyulan": "dipsum",
     "kaynak": "ilaç adı",
     "metin": "Lipsum 80 miligram 90 film kaplı tablet"
    }
   ],
-  "kold": [
-   {
-    "duyulan": "gribokolt",
-    "kaynak": "ilaç adı",
-    "metin": "Gribo cold 200 miligram 30 miligram tablet, 10 adet"
-   }
-  ],
-  "butil": [
-   {
-    "duyulan": "hyosinibutil",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: hiyosin n-butil-bromür, parasetamol."
-   }
-  ],
-  "hidrokortizon": [
-   {
-    "duyulan": "hidrokortizol ansetat",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: hidrokortizon asetat ve pramoksin hidroklorür."
-   }
-  ],
-  "asetat": [
-   {
-    "duyulan": "hidrokortizol ansetat",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: hidrokortizon asetat ve pramoksin hidroklorür."
-   }
-  ],
   "dihidrat": [
    {
-    "duyulan": "klorur diydrat",
+    "duyulan": "klorur deydirat eritza",
     "kaynak": "etken madde",
     "metin": "Etken madde: dekstroz/ sodyum laktat/sodyum klorür/potasyum klorür/kalsiyum klorür dihidra"
    }
   ],
-  "eritsa": [
+  "olanzapin": [
    {
-    "duyulan": "eritzayüzde",
+    "duyulan": "olan zapim",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: olanzapin."
+   }
+  ],
+  "sprey": [
+   {
+    "duyulan": "spey",
     "kaynak": "ilaç adı",
-    "metin": "Eritsa yüzde 2 jel,30 gram"
+    "metin": "Paklor yüzde 0 virgül 15 artı yüzde 0 virgül 12 oral sprey, çözelti"
+   }
+  ],
+  "diglukonat": [
+   {
+    "duyulan": "didlukonat",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: benzidamin hidroklorür, klorheksidin diglukonat."
+   }
+  ],
+  "efervesan": [
+   {
+    "duyulan": "efervesen",
+    "kaynak": "ilaç adı",
+    "metin": "Efermag 365 miligram efervesan tablet, 30 adet"
+   }
+  ],
+  "hipokort": [
+   {
+    "duyulan": "hipokortizde",
+    "kaynak": "ilaç adı",
+    "metin": "Hipokort yüzde 0 virgül 5 krem 30 gram"
    }
   ],
   "yüzde": [
    {
-    "duyulan": "eritzayüzde",
+    "duyulan": "hipokortizde",
     "kaynak": "ilaç adı",
-    "metin": "Eritsa yüzde 2 jel,30 gram"
+    "metin": "Hipokort yüzde 0 virgül 5 krem 30 gram"
    }
   ],
-  "sefaklor": [
+  "indotard": [
    {
-    "duyulan": "sefak hormonohidrat",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: sefaklor monohidrat."
-   }
-  ],
-  "monohidrat": [
-   {
-    "duyulan": "sefak hormonohidrat",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: sefaklor monohidrat."
-   }
-  ],
-  "adalimumab": [
-   {
-    "duyulan": "adalimumak",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: adalimumab."
-   }
-  ],
-  "butamkod": [
-   {
-    "duyulan": "butamkotfort",
+    "duyulan": "indotark",
     "kaynak": "ilaç adı",
-    "metin": "Butamcod fort her 5 mililitrede 15 miligram, şurup, 200 mililitre"
-   }
-  ],
-  "saşe": [
-   {
-    "duyulan": "saşı",
-    "kaynak": "ilaç adı",
-    "metin": "Levmont 2 virgül 5 4 miligram toz içeren saşe, 90 adet"
-   }
-  ],
-  "entakapon": [
-   {
-    "duyulan": "entekapon",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: levodopa, karbidopa monohidrat, entakapon."
-   }
-  ],
-  "trinitrat": [
-   {
-    "duyulan": "viserotinitat ena",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: gliserol trinitrat."
-   }
-  ],
-  "levemaks": [
-   {
-    "duyulan": "leremaks",
-    "kaynak": "ilaç adı",
-    "metin": "Levemax 500 miligram film tablet, 200 adet"
-   }
-  ],
-  "ünite": [
-   {
-    "duyulan": "enite",
-    "kaynak": "ilaç adı",
-    "metin": "Deposilin 2400000 ünite enjeksiyonluk çözelti hazırlamak için toz ve çözücü"
-   }
-  ],
-  "sefuroksim": [
-   {
-    "duyulan": "sefroksin solyum lepaneks",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: sefuroksim sodyum."
-   }
-  ],
-  "amlodipin": [
-   {
-    "duyulan": "amlubipin",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: amlodipine."
-   }
-  ],
-  "klindamisin": [
-   {
-    "duyulan": "plindamisin diyarlık",
-    "kaynak": "etken madde",
-    "metin": "Etken madde: klindamisin."
-   }
-  ],
-  "signenebilir": [
-   {
-    "duyulan": "siglenebilir",
-    "kaynak": "ilaç adı",
-    "metin": "Lodavin 200 miligram 30 cignenebilir cozunebilir tablet"
+    "metin": "İndotard 75 miligram yavaş salımlı mikropellet kapsül, 10 adet"
    }
   ],
   "miligram": [
    {
-    "duyulan": "milidram",
+    "duyulan": "me de ve",
     "kaynak": "ilaç adı",
-    "metin": "Amidovin her 3 mililitrede 150 miligram, iv enjeksiyonluk çözelti, 6 adet"
+    "metin": "İndotard 75 miligram yavaş salımlı mikropellet kapsül, 10 adet"
    }
   ],
-  "kanfleks": [
+  "mikropellet": [
    {
-    "duyulan": "kantleks",
+    "duyulan": "mikrobellet",
     "kaynak": "ilaç adı",
-    "metin": "Kanfleks yüzde 5 dekstroz sudaki çözeltisi, 150 mililitre(setsiz)"
+    "metin": "İndotard 75 miligram yavaş salımlı mikropellet kapsül, 10 adet"
    }
   ],
-  "eritropoietin": [
+  "hidroklorotiyazid": [
    {
-    "duyulan": "eritropoyetin belvus",
+    "duyulan": "hidroklorik yazit",
     "kaynak": "etken madde",
-    "metin": "Etken madde: erythropoietin."
+    "metin": "Etken madde: valsartan/hidroklorotiyazid."
+   }
+  ],
+  "indometazin": [
+   {
+    "duyulan": "endometazin",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: indometazin."
    }
   ],
   "galvus": [
    {
-    "duyulan": "eritropoyetin belvus",
+    "duyulan": "basartan balvus",
     "kaynak": "ilaç adı",
-    "metin": "Galvus 50 miligram tablet, 56 adet"
+    "metin": "Galvus 50 miligram tablet, 180 adet"
    }
   ],
-  "vildagliptin": [
+  "krem": [
    {
-    "duyulan": "vildabliptin inapro",
+    "duyulan": "gram",
+    "kaynak": "ilaç adı",
+    "metin": "Lmx 4 krem yüzde 4 virgül 5 gr"
+   }
+  ],
+  "hemihidrat": [
+   {
+    "duyulan": "lefosin hemidrat",
     "kaynak": "etken madde",
-    "metin": "Etken madde: vildagliptin."
+    "metin": "Etken madde: levofloksasin hemihidrat."
+   }
+  ],
+  "levokapon": [
+   {
+    "duyulan": "levokopan",
+    "kaynak": "ilaç adı",
+    "metin": "Levokapon 100 25 200 miligram film kaplı tablet, 100 adet"
+   }
+  ],
+  "levemaks": [
+   {
+    "duyulan": "leramaks",
+    "kaynak": "ilaç adı",
+    "metin": "Levemax 500 miligram film tablet, 200 adet"
+   }
+  ],
+  "enterik": [
+   {
+    "duyulan": "enteri",
+    "kaynak": "ilaç adı",
+    "metin": "Befull 250 250 1 miligram enterik kaplı tablet, 30 adet"
+   }
+  ],
+  "sefuroksim": [
+   {
+    "duyulan": "sefuroksin solyum",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: sefuroksim sodyum."
+   }
+  ],
+  "sodyum": [
+   {
+    "duyulan": "sefuroksin solyum",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: sefuroksim sodyum."
+   }
+  ],
+  "besilat": [
+   {
+    "duyulan": "besilak",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: amlodipin besilat ve rosuvastatin kalsiyum."
+   }
+  ],
+  "beneday": [
+   {
+    "duyulan": "tadalı fil benedi",
+    "kaynak": "ilaç adı",
+    "metin": "Beneday enterik kaplı tablet, 30 adet"
+   }
+  ],
+  "esitalopram": [
+   {
+    "duyulan": "estalopram",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: escitalopram."
+   }
+  ],
+  "lodavin": [
+   {
+    "duyulan": "godavin",
+    "kaynak": "ilaç adı",
+    "metin": "Lodavin 200 miligram 30 çiğnenebilir çözünebilir tablet"
+   }
+  ],
+  "çözeltisi": [
+   {
+    "duyulan": "çözü açısı seçsiz",
+    "kaynak": "ilaç adı",
+    "metin": "Yüzde 5 dekstroz laktatlı ringer çözeltisi setsiz, 500 mililitre"
+   }
+  ],
+  "laktatlı": [
+   {
+    "duyulan": "tekstrozla aktatlı renger",
+    "kaynak": "ilaç adı",
+    "metin": "Yüzde 5 dekstroz laktatlı ringer çözeltisi setsiz, 1000 mililitre"
+   }
+  ],
+  "ringer": [
+   {
+    "duyulan": "tekstrozla aktatlı renger",
+    "kaynak": "ilaç adı",
+    "metin": "Yüzde 5 dekstroz laktatlı ringer çözeltisi setsiz, 1000 mililitre"
+   }
+  ],
+  "dekstroz": [
+   {
+    "duyulan": "dkstroz",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: dekstroz monohidrat."
    }
   ],
   "naproksen": [
    {
-    "duyulan": "maproksel",
+    "duyulan": "makroksen",
     "kaynak": "etken madde",
     "metin": "Etken madde: naproksen."
+   }
+  ],
+  "enjektör": [
+   {
+    "duyulan": "engektör",
+    "kaynak": "ilaç adı",
+    "metin": "Hexaxim 0 virgül 5 mililitre kas içi enjeksiyonluk süspansiyon içeren kullanıma hazır enje"
+   }
+  ],
+  "setli": [
+   {
+    "duyulan": "asetli",
+    "kaynak": "ilaç adı",
+    "metin": "Yüzde 5 dekstroz ringer laktat çözeltisi 500 mililitre setli şişe"
+   }
+  ],
+  "iyot": [
+   {
+    "duyulan": "polivinipiridon ıot",
+    "kaynak": "etken madde",
+    "metin": "Etken madde: polivinilpirolidon, iyot %10."
+   }
+  ],
+  "okut": [
+   {
+    "duyulan": "okup",
+    "kaynak": "uygulama",
+    "metin": "İki dakikadır kod görmedim. Pil bitmesin diye kamerayı kapattım. Yeniden okutmak için \"Kut"
+   }
+  ],
+  "yedek": [
+   {
+    "duyulan": "yelek",
+    "kaynak": "uygulama",
+    "metin": "Ayarlar. Yukarıdan aşağıya: kim okusun, görmeden kullanım, ses ve konuşma hızı, yazı boyut"
    }
   ],
   "sesli": [
    {
     "duyulan": "sesle",
     "kaynak": "uygulama",
-    "metin": " En üstte 7 günlük rapor ve Sesli oku düğmeleri, altında İlaç ara ve ekle düğmesi. Her ila"
+    "metin": "Nasıl kullanılır. En üstteki düğme bu sayfanın tamamını sesli okur."
    }
   ],
   "simgeye": [
@@ -601,81 +735,144 @@
     "metin": "Adres çubuğunun solundaki simgeye (kilit ya da ayar simgesi) dokun."
    }
   ],
-  "simgesi": [
+  "sonucu": [
    {
-    "duyulan": "simyesi",
+    "duyulan": "sonuca",
     "kaynak": "uygulama",
-    "metin": "Adres çubuğunun solundaki simgeye (kilit ya da ayar simgesi) dokun."
+    "metin": "Sesli komutlar açık. Sonucu okuduktan sonra seni dinlerim. Aldım, tekrar, yeni, bitti, açt"
    }
   ],
-  "sonra": [
+  "kalp": [
    {
-    "duyulan": "son ve",
-    "kaynak": "uygulama",
-    "metin": "Kamera izni verilmedi. Tarayıcı ayarlarından bu siteye kamera izni ver, sonra tekrar dene."
-   }
-  ],
-  "telefonun": [
-   {
-    "duyulan": "telefonum",
-    "kaynak": "uygulama",
-    "metin": "kapalı (telefonun sesi seçili)"
-   }
-  ],
-  "hazir": [
-   {
-    "duyulan": "hazır",
-    "kaynak": "uygulama",
-    "metin": ", hazir: 'hazır', hata: "
-   }
-  ],
-  "silinsin": [
-   {
-    "duyulan": "sinsinli",
-    "kaynak": "uygulama",
-    "metin": "Yüklü ilaç listesi silinsin mi? Dolabın etkilenmez."
-   }
-  ],
-  "işal": [
-   {
-    "duyulan": "dişal",
-    "kaynak": "uygulama",
-    "metin": "ishal ve bağırsak ilacı"
-   }
-  ],
-  "blokeri": [
-   {
-    "duyulan": "bloker",
+    "duyulan": "kalk",
     "kaynak": "uygulama",
     "metin": "kalp ve tansiyon ilacı, kalsiyum kanal blokeri"
    }
   ],
-  "asidini": [
+  "antiseptik": [
    {
-    "duyulan": "asilini natrıleştiren",
+    "duyulan": "antisettik",
     "kaynak": "uygulama",
-    "metin": "mide asidini nötrleştiren ilaç"
+    "metin": "antiseptik, mikrop öldürücü"
    }
   ],
-  "çevir": [
+  "idrar": [
    {
-    "duyulan": "çelir",
+    "duyulan": "icar",
     "kaynak": "uygulama",
-    "metin": "Kod görünmüyor. Kutuyu yavaşça çevir, başka bir yüzünü dene."
+    "metin": "idrar yolu ve prostat ilacı"
    }
   ],
-  "ilaçses": [
+  "sakinleştirici": [
    {
-    "duyulan": "ilaç ise sdı",
+    "duyulan": "sakineştirici",
     "kaynak": "uygulama",
-    "metin": "Bu dosya parolalı bir İlaçSes yedeği değil."
+    "metin": "sakinleştirici ve psikiyatri ilacı"
    }
   ],
-  "yedeği": [
+  "zehirlenme": [
    {
-    "duyulan": "ilaç ise sdı",
+    "duyulan": "zehirlene",
     "kaynak": "uygulama",
-    "metin": "Bu dosya parolalı bir İlaçSes yedeği değil."
+    "metin": "zehirlenme ve özel tedavi ilacı"
+   }
+  ],
+  "reflü": [
+   {
+    "duyulan": "refri",
+    "kaynak": "uygulama",
+    "metin": "mide asidi, ülser ve reflü ilacı"
+   }
+  ],
+  "hapı": [
+   {
+    "duyulan": "hapriyada",
+    "kaynak": "uygulama",
+    "metin": "doğum kontrol hapı ya da hormonu"
+   }
+  ],
+  "ya": [
+   {
+    "duyulan": "hapriyada",
+    "kaynak": "uygulama",
+    "metin": "doğum kontrol hapı ya da hormonu"
+   }
+  ],
+  "da": [
+   {
+    "duyulan": "hapriyada",
+    "kaynak": "uygulama",
+    "metin": "doğum kontrol hapı ya da hormonu"
+   }
+  ],
+  "doz": [
+   {
+    "duyulan": "dost",
+    "kaynak": "uygulama",
+    "metin": " (tarihi geçmiş / çift doz), "
+   }
+  ],
+  "dolabım": [
+   {
+    "duyulan": "dolabı mekanından",
+    "kaynak": "uygulama",
+    "metin": "Bugün için doz saati girilmiş ilacın yok. Dolabım ekranından ilaçlarına doz saati ekleyebi"
+   }
+  ],
+  "ekranından": [
+   {
+    "duyulan": "dolabı mekanından",
+    "kaynak": "uygulama",
+    "metin": "Bugün için doz saati girilmiş ilacın yok. Dolabım ekranından ilaçlarına doz saati ekleyebi"
+   }
+  ],
+  "eğersen": [
+   {
+    "duyulan": "egersen",
+    "kaynak": "uygulama",
+    "metin": "Kutunun üstünde parlama var. Kutuyu biraz eğersen yansıma kaybolur."
+   }
+  ],
+  "yelda": [
+   {
+    "duyulan": "—",
+    "kaynak": "uygulama",
+    "metin": "da Yelda Gelişmiş, Edge"
+   }
+  ],
+  "kombinasyonları": [
+   {
+    "duyulan": "kombinasyonlığı",
+    "kaynak": "uygulama",
+    "metin": "diğer besin kombinasyonları"
+   }
+  ],
+  "üç": [
+   {
+    "duyulan": "güç",
+    "kaynak": "uygulama",
+    "metin": "üç değerlikli demir, ağızdan"
+   }
+  ],
+  "demir": [
+   {
+    "duyulan": "denir",
+    "kaynak": "uygulama",
+    "metin": "üç değerlikli demir, ağızdan"
+   }
+  ],
+  "be": [
+   {
+    "duyulan": "hevhatit ve",
+    "kaynak": "uygulama",
+    "metin": "hepatit B, saflaştırılmış antijen"
+   }
+  ],
+  "gönüllü": [
+   {
+    "duyulan": "günüllü",
+    "kaynak": "kelime",
+    "metin": "Gönüllü."
    }
   ],
   "yapmıyorum": [
@@ -685,13 +882,6 @@
     "metin": "Yapmıyorum."
    }
   ],
-  "görme": [
-   {
-    "duyulan": "gövme",
-    "kaynak": "kelime",
-    "metin": "Görme."
-   }
-  ],
   "allahım": [
    {
     "duyulan": "allahın",
@@ -699,39 +889,67 @@
     "metin": "Allahım."
    }
   ],
-  "kızsın": [
+  "gittiği": [
    {
-    "duyulan": "insanı kızın",
+    "duyulan": "gittir",
     "kaynak": "kelime",
-    "metin": "Kızsın."
+    "metin": "Gittiği."
    }
   ],
-  "öğrendi": [
+  "kalması": [
    {
-    "duyulan": "börendi",
+    "duyulan": "karnası değinmiş",
     "kaynak": "kelime",
-    "metin": "Öğrendi."
+    "metin": "Kalması."
+   }
+  ],
+  "değilmiş": [
+   {
+    "duyulan": "karnası değinmiş",
+    "kaynak": "kelime",
+    "metin": "Değilmiş."
+   }
+  ],
+  "taşı": [
+   {
+    "duyulan": "taşır yaşadığı",
+    "kaynak": "kelime",
+    "metin": "Taşı."
+   }
+  ],
+  "yaşadı": [
+   {
+    "duyulan": "taşır yaşadığı",
+    "kaynak": "kelime",
+    "metin": "Yaşadı."
    }
   ],
   "yaparız": [
    {
-    "duyulan": "yabarız",
+    "duyulan": "yabarız kırık vığına gande anamız",
     "kaynak": "kelime",
     "metin": "Yaparız."
    }
   ],
-  "kısa": [
+  "önde": [
    {
-    "duyulan": "besar demek ihtiyacınız",
+    "duyulan": "yabarız kırık vığına gande anamız",
     "kaynak": "kelime",
-    "metin": "Kısa."
+    "metin": "Önde."
    }
   ],
-  "dönmek": [
+  "almamız": [
    {
-    "duyulan": "besar demek ihtiyacınız",
+    "duyulan": "yabarız kırık vığına gande anamız",
     "kaynak": "kelime",
-    "metin": "Dönmek."
+    "metin": "Almamız."
+   }
+  ],
+  "kısa": [
+   {
+    "duyulan": "bısar",
+    "kaynak": "kelime",
+    "metin": "Kısa."
    }
   ],
   "yaradı": [
@@ -740,114 +958,43 @@
     "kaynak": "kelime",
     "metin": "Yaradı."
    }
+  ],
+  "fiyatı": [
+   {
+    "duyulan": "siyatı",
+    "kaynak": "kelime",
+    "metin": "Fiyatı."
+   }
   ]
  },
  "ikisinde_de_yanlis": {
-  "klorür": [
-   {
-    "duyulan": "germanıum klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur diydrat",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "kvorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorul",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorüş",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorüş",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorüş",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "klorur",
-    "kaynak": "etken madde"
-   }
-  ],
   "hidroklorür": [
    {
-    "duyulan": "hidroklurur kloreksidin",
+    "duyulan": "hidroklurur",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "hidrokluruş",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "atomoksitin hidroklur humuninme",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "genstabin hidroklorur",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "hidrokluru hemidrat drossetil",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "pseudofedrin hidroklorur",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "hidroklor",
     "kaynak": "etken madde"
    },
    {
@@ -855,227 +1002,95 @@
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "atomoksitin hidroklurur",
+    "duyulan": "hidrokloruş glipeon",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "gemstabin hidroklorüş",
+    "duyulan": "feksofenadine hidroklur",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "hidrokorur hemidrat drossetil",
+    "duyulan": "hidrokloru levotron",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "psodofedrin hidrokoruş",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "hidroklur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "hidroklorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "hidroklorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "hidrokloruş",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "hidroklorüş",
+    "duyulan": "hidrokluruş",
     "kaynak": "etken madde"
    }
   ],
-  "i": [
+  "klorür": [
    {
-    "duyulan": "inmeği",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "inmeği",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "inmeyi",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "inmeyi",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "imeği",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "imeği",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "imeyi",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "imeyi",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "imme",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "me": [
-   {
-    "duyulan": "inmeği",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "inmeyi",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "imeği",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "imeyi",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "imme",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "dekstroz": [
-   {
-    "duyulan": "tekstro suda kiçözeltisi sesiz",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "tekstroz izoton",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "tekstroz laktatlı ve inger",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "tekstrozlak tatlı vinger",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "tekstroz binger",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "laktatli": [
-   {
-    "duyulan": "lactatli",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "laktatlı",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "tekstroz laktatlı ve inger",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "tekstrozlak tatlı vinger",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "tetanoz": [
-   {
-    "duyulan": "toksuidi tetanus toksuidi borletella",
+    "duyulan": "klorüş",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "tetanus",
+    "duyulan": "klorüş",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "tetanos",
+    "duyulan": "klorüş",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "tetanos",
+    "duyulan": "kloru",
+    "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "dekstrosolyum laktatsolyum klorur",
     "kaynak": "etken madde"
-   }
-  ],
-  "ünite": [
+   },
    {
-    "duyulan": "initi",
+    "duyulan": "klorur",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "klorur deydirat eritza",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "klorur",
     "kaynak": "ilaç adı"
    },
    {
-    "duyulan": "enite",
+    "duyulan": "klorur",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "klorur",
     "kaynak": "ilaç adı"
    },
    {
-    "duyulan": "uniti",
-    "kaynak": "ilaç adı"
+    "duyulan": "klorur",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "kloril",
+    "kaynak": "etken madde"
    }
   ],
   "etken": [
    {
-    "duyulan": "hetken",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "hetken",
+    "duyulan": "ekken",
     "kaynak": "etken madde"
    },
    {
     "duyulan": "etkan",
     "kaynak": "etken madde"
-   }
-  ],
-  "levofloksasin": [
+   },
    {
-    "duyulan": "levo fokshazin dapn",
+    "duyulan": "hetken",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "levofoksasin",
+    "duyulan": "eklen",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "levofoksasin",
-    "kaynak": "etken madde"
-   }
-  ],
-  "saşe": [
-   {
-    "duyulan": "saşı",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "saçı",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "saşı",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "be": [
-   {
-    "duyulan": "ve polisakarit poliribosilibitol",
+    "duyulan": "hetken",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "ve",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "ve",
+    "duyulan": "hetken",
     "kaynak": "etken madde"
    }
   ],
@@ -1091,59 +1106,117 @@
    {
     "duyulan": "efervesen",
     "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "efervesen",
+    "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "efervesen",
+    "kaynak": "ilaç adı"
+   }
+  ],
+  "saşe": [
+   {
+    "duyulan": "saşı",
+    "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "saçı",
+    "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "saşı",
+    "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "saşı",
+    "kaynak": "ilaç adı"
+   }
+  ],
+  "dekstroz": [
+   {
+    "duyulan": "dekstrosolyum laktatsolyum klorur",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "tekstroz",
+    "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "tekstrozla aktatlı renger",
+    "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "dekstrosudaki",
+    "kaynak": "ilaç adı"
+   }
+  ],
+  "levofloksasin": [
+   {
+    "duyulan": "levo foksasin de he pe ne",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "lefosin hemidrat",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "levofoksasin",
+    "kaynak": "etken madde"
+   }
+  ],
+  "psikoleptik": [
+   {
+    "duyulan": "psikolojik",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "psikoyeptik",
+    "kaynak": "uygulama"
+   },
+   {
+    "duyulan": "psikoyeptik",
+    "kaynak": "uygulama"
    }
   ],
   "pioglitazon": [
    {
-    "duyulan": "pyoblitazom kaldeoste",
+    "duyulan": "pioblitazone",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "pyoblitazom",
+    "duyulan": "pyogitazon",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "problitazom",
-    "kaynak": "etken madde"
-   }
-  ],
-  "ringer": [
-   {
-    "duyulan": "tekstroz laktatlı ve inger",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "tekstrozlak tatlı vinger",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "tekstroz binger",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "ibuprofen": [
-   {
-    "duyulan": "ıbuprofen",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "ıbuprofen",
+    "duyulan": "proglitazone",
     "kaynak": "etken madde"
    }
   ],
-  "dianeal": [
+  "ünite": [
    {
-    "duyulan": "bibenklamit diyanel",
+    "duyulan": "initi",
     "kaynak": "ilaç adı"
    },
    {
-    "duyulan": "diyane alpede",
+    "duyulan": "enite",
+    "kaynak": "ilaç adı"
+   }
+  ],
+  "enjeksiyonluk": [
+   {
+    "duyulan": "enceksiyonluk",
+    "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "engeksiyonluk",
     "kaynak": "ilaç adı"
    }
   ],
   "anhidroz": [
    {
-    "duyulan": "anidroz",
+    "duyulan": "kuyukoz anidos",
     "kaynak": "etken madde"
    },
    {
@@ -1151,124 +1224,54 @@
     "kaynak": "etken madde"
    }
   ],
-  "de": [
+  "lifta": [
    {
-    "duyulan": "diyane alpede",
+    "duyulan": "naktat yifte",
     "kaynak": "ilaç adı"
    },
    {
-    "duyulan": "pyoblitazom kaldeoste",
+    "duyulan": "yifte",
     "kaynak": "ilaç adı"
    }
   ],
-  "tadalafil": [
+  "me": [
    {
-    "duyulan": "tadalı fil",
-    "kaynak": "etken madde"
+    "duyulan": "maravirog diakazit mere",
+    "kaynak": "ilaç adı"
    },
    {
-    "duyulan": "tadalı fil",
-    "kaynak": "etken madde"
-   }
-  ],
-  "laktat": [
-   {
-    "duyulan": "lactat hittizin",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "lactate baticon",
-    "kaynak": "etken madde"
+    "duyulan": "atomoksitin hidroklur humuninme",
+    "kaynak": "ilaç adı"
    }
   ],
   "dihidroklorür": [
    {
-    "duyulan": "dihidroklurur",
+    "duyulan": "dihidroklorir",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "levocetizin de joktorur",
+    "duyulan": "levosetezin dihidroklorur",
     "kaynak": "etken madde"
    }
   ],
   "klavulanat": [
    {
-    "duyulan": "klovalanat siloit",
+    "duyulan": "klovalanat",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "kılavulanat",
+    "duyulan": "kılavlanat",
     "kaynak": "etken madde"
    }
   ],
-  "boğmaca": [
+  "heksaksim": [
    {
-    "duyulan": "bomaca toksuidi",
-    "kaynak": "etken madde"
+    "duyulan": "peksaksin",
+    "kaynak": "ilaç adı"
    },
    {
-    "duyulan": "bomaca",
-    "kaynak": "etken madde"
-   }
-  ],
-  "haemagglutinin": [
-   {
-    "duyulan": "haymabültenin",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "haymobilitenin",
-    "kaynak": "etken madde"
-   }
-  ],
-  "saukett": [
-   {
-    "duyulan": "sauket",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "soketi",
-    "kaynak": "etken madde"
-   }
-  ],
-  "haemofilus": [
-   {
-    "duyulan": "haymofilus",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "haymofilus inflanza",
-    "kaynak": "etken madde"
-   }
-  ],
-  "polisakkarid": [
-   {
-    "duyulan": "ve polisakarit poliribosilibitol",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "polisakkarit poliribosilibitoy",
-    "kaynak": "etken madde"
-   }
-  ],
-  "poliribosilribitol": [
-   {
-    "duyulan": "ve polisakarit poliribosilibitol",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "polisakkarit poliribosilibitoy",
-    "kaynak": "etken madde"
-   }
-  ],
-  "konjuge": [
-   {
-    "duyulan": "konjüge",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "konjüge",
-    "kaynak": "etken madde"
+    "duyulan": "heksaksin",
+    "kaynak": "ilaç adı"
    }
   ],
   "amoksisilin": [
@@ -1277,7 +1280,7 @@
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "amoksilin klovulanik",
+    "duyulan": "amoksilin klobulanik",
     "kaynak": "etken madde"
    }
   ],
@@ -1287,175 +1290,105 @@
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "amoksilin klovulanik",
+    "duyulan": "amoksilin klobulanik",
     "kaynak": "etken madde"
    }
   ],
-  "antijeni": [
+  "be": [
    {
-    "duyulan": "antreni",
+    "duyulan": "ve",
+    "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "şepatit ve",
+    "kaynak": "etken madde"
+   }
+  ],
+  "enjeksiyon": [
+   {
+    "duyulan": "engeksiyon",
+    "kaynak": "ilaç adı"
+   },
+   {
+    "duyulan": "engeksiyon",
+    "kaynak": "ilaç adı"
+   }
+  ],
+  "sodyum": [
+   {
+    "duyulan": "dekstrosolyum laktatsolyum klorur",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "antreni",
+    "duyulan": "dekstrosolyum laktatsolyum klorur",
+    "kaynak": "etken madde"
+   }
+  ],
+  "laktat": [
+   {
+    "duyulan": "dekstrosolyum laktatsolyum klorur",
+    "kaynak": "etken madde"
+   },
+   {
+    "duyulan": "naktat",
     "kaynak": "etken madde"
    }
   ],
   "glipiom": [
    {
-    "duyulan": "glipriom",
+    "duyulan": "hidrokloruş glipeon",
     "kaynak": "ilaç adı"
    },
    {
-    "duyulan": "gliprom",
+    "duyulan": "glipion",
     "kaynak": "ilaç adı"
    }
   ],
-  "krem": [
+  "vildagliptin": [
    {
-    "duyulan": "gram",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "kremi",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "valsartan": [
-   {
-    "duyulan": "basartan hidrokluroteazit",
+    "duyulan": "vildabliptin",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "basartan",
+    "duyulan": "vildabliptin",
     "kaynak": "etken madde"
-   }
-  ],
-  "hidroklorotiyazid": [
-   {
-    "duyulan": "basartan hidrokluroteazit",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "hidroklorotiyazit",
-    "kaynak": "etken madde"
-   }
-  ],
-  "diafri": [
-   {
-    "duyulan": "diyafiz",
-    "kaynak": "ilaç adı"
-   },
-   {
-    "duyulan": "diyafri",
-    "kaynak": "ilaç adı"
    }
   ],
   "repaglinid": [
    {
-    "duyulan": "rehabinit",
+    "duyulan": "piafablinit",
     "kaynak": "etken madde"
    },
    {
-    "duyulan": "rehabilinit limeksit",
+    "duyulan": "yemeksit",
     "kaynak": "etken madde"
    }
   ],
-  "kalsiyum": [
+  "immünoglobulini": [
    {
-    "duyulan": "klorur kalsium klorur",
-    "kaynak": "etken madde"
-   },
-   {
-    "duyulan": "kalsiyon",
-    "kaynak": "uygulama"
-   }
-  ],
-  "sesli": [
-   {
-    "duyulan": "sesle",
+    "duyulan": "immunoglobulini",
     "kaynak": "uygulama"
    },
    {
-    "duyulan": "sesle",
+    "duyulan": "immunoglobulini",
     "kaynak": "uygulama"
-   }
-  ],
-  "barkod": [
-   {
-    "duyulan": "barcode",
-    "kaynak": "uygulama"
-   },
-   {
-    "duyulan": "barcode",
-    "kaynak": "uygulama"
-   }
-  ],
-  "kullanımda": [
-   {
-    "duyulan": "kullanında",
-    "kaynak": "uygulama"
-   },
-   {
-    "duyulan": "kullanıldı",
-    "kaynak": "uygulama"
-   }
-  ],
-  "hazırım": [
-   {
-    "duyulan": "hazırın",
-    "kaynak": "uygulama"
-   },
-   {
-    "duyulan": "hazırın",
-    "kaynak": "uygulama"
-   }
-  ],
-  "radyonüklid": [
-   {
-    "duyulan": "radyonikli",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "germanyum": [
-   {
-    "duyulan": "germanıum klorur",
-    "kaynak": "etken madde"
-   }
-  ],
-  "karbetosin": [
-   {
-    "duyulan": "carbetosin",
-    "kaynak": "etken madde"
    }
   ],
   "dipropriyonat": [
    {
-    "duyulan": "dipropionat dipre",
+    "duyulan": "dipropionat dipe",
     "kaynak": "etken madde"
    }
   ],
   "lipre": [
    {
-    "duyulan": "dipropionat dipre",
+    "duyulan": "dipropionat dipe",
     "kaynak": "ilaç adı"
-   }
-  ],
-  "pregabalin": [
-   {
-    "duyulan": "pregobalin",
-    "kaynak": "etken madde"
    }
   ],
   "draje": [
    {
-    "duyulan": "diraja",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "latamed": [
-   {
-    "duyulan": "latamet",
+    "duyulan": "avigendirajı",
     "kaynak": "ilaç adı"
    }
   ],
@@ -1467,13 +1400,19 @@
   ],
   "duobak": [
    {
-    "duyulan": "döbak",
+    "duyulan": "dobak",
     "kaynak": "ilaç adı"
    }
   ],
   "ampisilin": [
    {
-    "duyulan": "ampislin",
+    "duyulan": "ampislilin subaktam",
+    "kaynak": "etken madde"
+   }
+  ],
+  "sulbaktam": [
+   {
+    "duyulan": "ampislilin subaktam",
     "kaynak": "etken madde"
    }
   ],
@@ -1481,12 +1420,6 @@
    {
     "duyulan": "anidrat",
     "kaynak": "etken madde"
-   }
-  ],
-  "gargara": [
-   {
-    "duyulan": "garbara",
-    "kaynak": "ilaç adı"
    }
   ],
   "lievo": [
@@ -1497,13 +1430,7 @@
   ],
   "devapen": [
    {
-    "duyulan": "levo fokshazin dapn",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "infüzyonluk": [
-   {
-    "duyulan": "infüzonluk",
+    "duyulan": "levo foksasin de he pe ne",
     "kaynak": "ilaç adı"
    }
   ],
@@ -1515,271 +1442,205 @@
   ],
   "glibenklamid": [
    {
-    "duyulan": "bibenklamit diyanel",
+    "duyulan": "glibenlamid",
     "kaynak": "etken madde"
    }
   ],
   "largopen": [
    {
-    "duyulan": "larbopen",
+    "duyulan": "larbupen",
     "kaynak": "ilaç adı"
    }
   ],
-  "inhibas": [
+  "amlodipin": [
    {
-    "duyulan": "inhibaz",
-    "kaynak": "ilaç adı"
+    "duyulan": "amnodikin",
+    "kaynak": "etken madde"
    }
   ],
   "avipim": [
    {
-    "duyulan": "alpim",
+    "duyulan": "alipin",
     "kaynak": "ilaç adı"
    }
   ],
-  "pe": [
+  "sefepim": [
    {
-    "duyulan": "diyane alpede",
-    "kaynak": "ilaç adı"
+    "duyulan": "sefepin hidroklurüş",
+    "kaynak": "etken madde"
    }
   ],
   "selsentri": [
    {
-    "duyulan": "selcenti",
+    "duyulan": "sesenti",
     "kaynak": "ilaç adı"
+   }
+  ],
+  "maravirok": [
+   {
+    "duyulan": "maravirog diakazit mere",
+    "kaynak": "etken madde"
    }
   ],
   "diaklazid": [
    {
-    "duyulan": "diaklazit",
+    "duyulan": "maravirog diakazit mere",
+    "kaynak": "ilaç adı"
+   }
+  ],
+  "re": [
+   {
+    "duyulan": "maravirog diakazit mere",
     "kaynak": "ilaç adı"
    }
   ],
   "gliklazid": [
    {
-    "duyulan": "biglazit",
+    "duyulan": "bilgiler zid",
     "kaynak": "etken madde"
    }
   ],
   "hitrizin": [
    {
-    "duyulan": "lactat hittizin",
+    "duyulan": "hitizin",
     "kaynak": "ilaç adı"
    }
   ],
-  "mililitrede": [
+  "atomoksetin": [
    {
-    "duyulan": "millitede",
+    "duyulan": "atomoksitin hidroklur humuninme",
+    "kaynak": "etken madde"
+   }
+  ],
+  "humulin": [
+   {
+    "duyulan": "atomoksitin hidroklur humuninme",
     "kaynak": "ilaç adı"
    }
   ],
-  "insülin": [
+  "insülini": [
    {
-    "duyulan": "insilin homad",
+    "duyulan": "insilini",
     "kaynak": "etken madde"
    }
   ],
-  "human": [
+  "inosef": [
    {
-    "duyulan": "insilin homad",
-    "kaynak": "etken madde"
-   }
-  ],
-  "devasid": [
-   {
-    "duyulan": "devasiter",
+    "duyulan": "ınocef",
     "kaynak": "ilaç adı"
-   }
-  ],
-  "flakon": [
-   {
-    "duyulan": "flakom",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "deksketoprofen": [
-   {
-    "duyulan": "deksketopofen",
-    "kaynak": "etken madde"
-   }
-  ],
-  "tiokonazol": [
-   {
-    "duyulan": "tiyokonazol",
-    "kaynak": "etken madde"
    }
   ],
   "gesita": [
    {
-    "duyulan": "gezite",
+    "duyulan": "gezitaher",
     "kaynak": "ilaç adı"
    }
   ],
   "gemsitabin": [
    {
-    "duyulan": "gemstabin hidroklorüş",
-    "kaynak": "etken madde"
-   }
-  ],
-  "heksaksim": [
-   {
-    "duyulan": "heksaksin",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "bordetella": [
-   {
-    "duyulan": "toksuidi tetanus toksuidi borletella",
+    "duyulan": "genstabin hidroklorur",
     "kaynak": "etken madde"
    }
   ],
   "leukovorin": [
    {
-    "duyulan": "lekovorinteva",
+    "duyulan": "leukovarintava",
     "kaynak": "ilaç adı"
    }
   ],
   "teva": [
    {
-    "duyulan": "lekovorinteva",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "bakoderm": [
-   {
-    "duyulan": "bakadermi",
+    "duyulan": "leukovarintava",
     "kaynak": "ilaç adı"
    }
   ],
   "hemihidrat": [
    {
-    "duyulan": "hidrokorur hemidrat drossetil",
+    "duyulan": "hidrokluru hemidrat drossetil",
     "kaynak": "etken madde"
    }
   ],
   "drosetil": [
    {
-    "duyulan": "hidrokorur hemidrat drossetil",
+    "duyulan": "hidrokluru hemidrat drossetil",
     "kaynak": "ilaç adı"
-   }
-  ],
-  "kaplı": [
-   {
-    "duyulan": "kaptı",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "drospirenon": [
-   {
-    "duyulan": "drossprinon",
-    "kaynak": "etken madde"
    }
   ],
   "estradiol": [
    {
-    "duyulan": "estadiol",
+    "duyulan": "estadiol astein",
     "kaynak": "etken madde"
    }
   ],
   "asfein": [
    {
-    "duyulan": "aseın",
+    "duyulan": "estadiol astein",
     "kaynak": "ilaç adı"
    }
   ],
   "gripaljin": [
    {
-    "duyulan": "grıp hacin",
+    "duyulan": "grip acin",
     "kaynak": "ilaç adı"
    }
   ],
-  "ekskl": [
+  "ibuprofen": [
    {
-    "duyulan": "eksk",
+    "duyulan": "ıbuprofen",
     "kaynak": "etken madde"
-   }
-  ],
-  "sudaki": [
-   {
-    "duyulan": "tekstro suda kiçözeltisi sesiz",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "alfasid": [
-   {
-    "duyulan": "alfasit",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "lipsum": [
-   {
-    "duyulan": "yipsum",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "atorvastatin": [
-   {
-    "duyulan": "atoroastatin",
-    "kaynak": "etken madde"
-   }
-  ],
-  "gribo": [
-   {
-    "duyulan": "gribokolt",
-    "kaynak": "ilaç adı"
    }
   ],
   "psödoefedrin": [
    {
-    "duyulan": "psodofedrin hidrokoruş",
+    "duyulan": "pseudofedrin hidroklorur",
     "kaynak": "etken madde"
    }
   ],
   "flukonazol": [
    {
-    "duyulan": "fukonazol buz kopan plaz",
+    "duyulan": "fukonazol buz kopan",
     "kaynak": "etken madde"
    }
   ],
   "buskopan": [
    {
-    "duyulan": "fukonazol buz kopan plaz",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "plas": [
-   {
-    "duyulan": "fukonazol buz kopan plaz",
+    "duyulan": "fukonazol buz kopan",
     "kaynak": "ilaç adı"
    }
   ],
   "hiyosin": [
    {
-    "duyulan": "hyosinibutil",
+    "duyulan": "hiyosinle",
     "kaynak": "etken madde"
    }
   ],
   "ne": [
    {
-    "duyulan": "hyosinibutil",
+    "duyulan": "hiyosinle",
     "kaynak": "etken madde"
    }
   ],
-  "saflaştirilmiş": [
+  "bromür": [
    {
-    "duyulan": "saflaştırılmış",
+    "duyulan": "buğmuş",
     "kaynak": "etken madde"
+   }
+  ],
+  "enjektör": [
+   {
+    "duyulan": "engektör",
+    "kaynak": "ilaç adı"
+   }
+  ],
+  "eritsa": [
+   {
+    "duyulan": "klorur deydirat eritza",
+    "kaynak": "ilaç adı"
    }
   ],
   "depreksinat": [
    {
-    "duyulan": "depeksinat",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "sprey": [
-   {
-    "duyulan": "spey",
+    "duyulan": "defeksinat",
     "kaynak": "ilaç adı"
    }
   ],
@@ -1789,21 +1650,15 @@
     "kaynak": "ilaç adı"
    }
   ],
-  "kaldeos": [
+  "krem": [
    {
-    "duyulan": "pyoblitazom kaldeoste",
+    "duyulan": "gram",
     "kaynak": "ilaç adı"
    }
   ],
-  "hipokort": [
+  "kaplı": [
    {
-    "duyulan": "hipokortizde",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "yüzde": [
-   {
-    "duyulan": "hipokortizde",
+    "duyulan": "kaptı",
     "kaynak": "ilaç adı"
    }
   ],
@@ -1813,57 +1668,51 @@
     "kaynak": "etken madde"
    }
   ],
-  "invega": [
+  "feksofenadin": [
    {
-    "duyulan": "invege",
-    "kaynak": "ilaç adı"
+    "duyulan": "feksofenadine hidroklur",
+    "kaynak": "etken madde"
    }
   ],
   "paliperidon": [
    {
-    "duyulan": "palipiridol inomek",
+    "duyulan": "piberidon inomek",
     "kaynak": "etken madde"
    }
   ],
   "inomet": [
    {
-    "duyulan": "palipiridol inomek",
+    "duyulan": "piberidon inomek",
     "kaynak": "ilaç adı"
    }
   ],
   "klindamisin": [
    {
-    "duyulan": "klindan nisin",
+    "duyulan": "klindanisin",
     "kaynak": "etken madde"
    }
   ],
-  "vildagliptin": [
+  "valsartan": [
    {
-    "duyulan": "vildabliptin",
+    "duyulan": "basartan balvus",
     "kaynak": "etken madde"
    }
   ],
-  "oter": [
+  "algınlığı": [
    {
-    "duyulan": "otarkolt",
+    "duyulan": "algınlı",
     "kaynak": "etken madde"
    }
   ],
-  "kold": [
+  "butamkod": [
    {
-    "duyulan": "otarkolt",
-    "kaynak": "etken madde"
+    "duyulan": "butam kopfort",
+    "kaynak": "ilaç adı"
    }
   ],
-  "lidokain": [
+  "fort": [
    {
-    "duyulan": "ilidokain",
-    "kaynak": "etken madde"
-   }
-  ],
-  "levmont": [
-   {
-    "duyulan": "leomont",
+    "duyulan": "butam kopfort",
     "kaynak": "ilaç adı"
    }
   ],
@@ -1875,26 +1724,20 @@
   ],
   "levosetrizin": [
    {
-    "duyulan": "levocetizin de joktorur",
+    "duyulan": "levosetezin dihidroklorur",
     "kaynak": "etken madde"
    }
   ],
   "dihidroksialuminyum": [
    {
-    "duyulan": "dihidroksialminiyum aminositat",
+    "duyulan": "de hidroksi alminyum aminosetat",
     "kaynak": "etken madde"
    }
   ],
   "aminoasetat": [
    {
-    "duyulan": "dihidroksialminiyum aminositat",
+    "duyulan": "de hidroksi alminyum aminosetat",
     "kaynak": "etken madde"
-   }
-  ],
-  "levokapon": [
-   {
-    "duyulan": "leokapon",
-    "kaynak": "ilaç adı"
    }
   ],
   "levodopa": [
@@ -1903,147 +1746,153 @@
     "kaynak": "etken madde"
    }
   ],
+  "entakapon": [
+   {
+    "duyulan": "aytakapon kinokanesten",
+    "kaynak": "etken madde"
+   }
+  ],
+  "gino": [
+   {
+    "duyulan": "aytakapon kinokanesten",
+    "kaynak": "ilaç adı"
+   }
+  ],
   "kanesten": [
    {
-    "duyulan": "canestan",
+    "duyulan": "aytakapon kinokanesten",
     "kaynak": "ilaç adı"
    }
   ],
   "klotrimazol": [
    {
-    "duyulan": "flotrimazol",
+    "duyulan": "flotimazol",
     "kaynak": "etken madde"
-   }
-  ],
-  "izotonlk": [
-   {
-    "duyulan": "tekstroz izoton",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "laudeks": [
-   {
-    "duyulan": "lavdeks",
-    "kaynak": "ilaç adı"
    }
   ],
   "klorürçözeltisi": [
    {
-    "duyulan": "kloru çözü aksi",
+    "duyulan": "klor üç üzergesi",
     "kaynak": "ilaç adı"
    }
   ],
   "gliserol": [
    {
-    "duyulan": "viserotinitat ena",
+    "duyulan": "bilserol",
     "kaynak": "etken madde"
    }
   ],
   "erina": [
    {
-    "duyulan": "viserotinitat ena",
+    "duyulan": "rna",
     "kaynak": "ilaç adı"
-   }
-  ],
-  "eritromisin": [
-   {
-    "duyulan": "eritomisin",
-    "kaynak": "etken madde"
    }
   ],
   "levetirasetam": [
    {
-    "duyulan": "levitresetam kandekar",
+    "duyulan": "levitresetam",
     "kaynak": "etken madde"
    }
   ],
-  "kandekard": [
+  "hidroklorotiyazid": [
    {
-    "duyulan": "levitresetam kandekar",
+    "duyulan": "hidrokloroteazit",
+    "kaynak": "etken madde"
+   }
+  ],
+  "diafri": [
+   {
+    "duyulan": "diyafiz",
     "kaynak": "ilaç adı"
    }
   ],
   "levotiron": [
    {
-    "duyulan": "leotron",
+    "duyulan": "hidrokloru levotron",
     "kaynak": "ilaç adı"
+   }
+  ],
+  "levotiroksin": [
+   {
+    "duyulan": "levotroksin",
+    "kaynak": "etken madde"
    }
   ],
   "benzilpenisilin": [
    {
-    "duyulan": "benzilkenisli beful",
+    "duyulan": "benziyken silin",
     "kaynak": "etken madde"
    }
   ],
   "befull": [
    {
-    "duyulan": "benzilkenisli beful",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "furoksimed": [
-   {
-    "duyulan": "sefroksimet",
+    "duyulan": "befol",
     "kaynak": "ilaç adı"
    }
   ],
   "leponeks": [
    {
-    "duyulan": "sefroksin solyum lepaneks",
+    "duyulan": "lepaneks",
     "kaynak": "ilaç adı"
+   }
+  ],
+  "asetilsalisilik": [
+   {
+    "duyulan": "asetisalisilik",
+    "kaynak": "etken madde"
    }
   ],
   "limeksid": [
    {
-    "duyulan": "rehabilinit limeksit",
+    "duyulan": "yemeksit",
     "kaynak": "ilaç adı"
    }
   ],
   "linezolid": [
    {
-    "duyulan": "yinezolit",
+    "duyulan": "linizoliti",
     "kaynak": "etken madde"
    }
   ],
-  "süksinat": [
+  "solifenasin": [
    {
-    "duyulan": "süpsinat klindavar",
+    "duyulan": "solifenacin",
     "kaynak": "etken madde"
-   }
-  ],
-  "klindaver": [
-   {
-    "duyulan": "süpsinat klindavar",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "dialik": [
-   {
-    "duyulan": "plindamisin diyarlık",
-    "kaynak": "ilaç adı"
    }
   ],
   "budesonid": [
    {
-    "duyulan": "budisonit",
+    "duyulan": "budesanit",
     "kaynak": "etken madde"
    }
   ],
   "loditen": [
    {
-    "duyulan": "loditane",
+    "duyulan": "loditan",
     "kaynak": "ilaç adı"
    }
   ],
-  "rosuvastatin": [
+  "tadalafil": [
    {
-    "duyulan": "rosovastatin",
+    "duyulan": "tadalı fil benedi",
     "kaynak": "etken madde"
    }
   ],
-  "beneday": [
+  "deksa": [
    {
-    "duyulan": "benedai",
+    "duyulan": "beksa sinese",
+    "kaynak": "ilaç adı"
+   }
+  ],
+  "sine": [
+   {
+    "duyulan": "beksa sinese",
+    "kaynak": "ilaç adı"
+   }
+  ],
+  "se": [
+   {
+    "duyulan": "beksa sinese",
     "kaynak": "ilaç adı"
    }
   ],
@@ -2053,88 +1902,76 @@
     "kaynak": "etken madde"
    }
   ],
-  "sefprozil": [
+  "mililitrede": [
    {
-    "duyulan": "sevpozil",
-    "kaynak": "etken madde"
-   }
-  ],
-  "kantab": [
-   {
-    "duyulan": "kan tap",
+    "duyulan": "mililitede",
     "kaynak": "ilaç adı"
    }
   ],
-  "kandesartan": [
+  "elusef": [
    {
-    "duyulan": "kan desertansileksetil",
+    "duyulan": "eyusef",
+    "kaynak": "ilaç adı"
+   }
+  ],
+  "sefdinir": [
+   {
+    "duyulan": "sevdinir",
     "kaynak": "etken madde"
    }
   ],
-  "sileksetil": [
+  "lizik": [
    {
-    "duyulan": "kan desertansileksetil",
-    "kaynak": "etken madde"
+    "duyulan": "yizlik",
+    "kaynak": "ilaç adı"
    }
   ],
   "furosemid": [
    {
-    "duyulan": "furosenit",
+    "duyulan": "früsenit",
     "kaynak": "etken madde"
    }
   ],
-  "inaprol": [
+  "eritropoietin": [
    {
-    "duyulan": "vildabliptin inapro",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "ginodel": [
-   {
-    "duyulan": "kinadel",
-    "kaynak": "ilaç adı"
-   }
-  ],
-  "trihidrat": [
-   {
-    "duyulan": "tilihidrat",
+    "duyulan": "eritropoetin",
     "kaynak": "etken madde"
-   }
-  ],
-  "influenzae": [
-   {
-    "duyulan": "haymofilus inflanza",
-    "kaynak": "etken madde"
-   }
-  ],
-  "batikon": [
-   {
-    "duyulan": "lactate baticon",
-    "kaynak": "ilaç adı"
    }
   ],
   "polivinilpirolidon": [
    {
-    "duyulan": "polivinipirolidon iok",
+    "duyulan": "polivinipiridon ıot",
     "kaynak": "etken madde"
    }
   ],
-  "iyot": [
+  "sudaki": [
    {
-    "duyulan": "polivinipirolidon iok",
-    "kaynak": "etken madde"
+    "duyulan": "dekstrosudaki",
+    "kaynak": "ilaç adı"
    }
   ],
   "hbvakspro": [
    {
-    "duyulan": "voks pro pediatrik",
+    "duyulan": "vokspro",
     "kaynak": "ilaç adı"
    }
   ],
-  "pediyatrik": [
+  "antijeni": [
    {
-    "duyulan": "voks pro pediatrik",
-    "kaynak": "ilaç adı"
+    "duyulan": "antreni",
+    "kaynak": "etken madde"
+   }
+  ],
+  "simgesi": [
+   {
+    "duyulan": "simyesi",
+    "kaynak": "uygulama"
+   }
+  ],
+  "çubuğundaki": [
+   {
+    "duyulan": "çubundaki",
+    "kaynak": "uygulama"
    }
   ],
   "simgesine": [
@@ -2145,128 +1982,134 @@
   ],
   "https": [
    {
-    "duyulan": "te pe se",
+    "duyulan": "hatips",
     "kaynak": "uygulama"
    }
   ],
-  "almıştın": [
+  "hazir": [
    {
-    "duyulan": "almıştım",
+    "duyulan": "hazır",
     "kaynak": "uygulama"
    }
   ],
-  "tekstkontent": [
+  "yedeğe": [
    {
-    "duyulan": "test content kendi sesi var",
+    "duyulan": "yede",
     "kaynak": "uygulama"
    }
   ],
-  "kendisesivar": [
+  "önleyici": [
    {
-    "duyulan": "test content kendi sesi var",
+    "duyulan": "örneği",
     "kaynak": "uygulama"
    }
   ],
-  "mi": [
+  "bloker": [
    {
-    "duyulan": "sinsinli",
+    "duyulan": "blu ker",
     "kaynak": "uygulama"
    }
   ],
-  "bağırsak": [
+  "hormonal": [
    {
-    "duyulan": "borsak",
+    "duyulan": "hormona",
     "kaynak": "uygulama"
    }
   ],
-  "nötrleştiren": [
+  "tanı": [
    {
-    "duyulan": "asilini natrıleştiren",
+    "duyulan": "tanrı",
     "kaynak": "uygulama"
    }
   ],
   "ülser": [
    {
-    "duyulan": "gülser",
-    "kaynak": "uygulama"
-   }
-  ],
-  "dijital": [
-   {
-    "duyulan": "dil tav",
+    "duyulan": "hülser",
     "kaynak": "uygulama"
    }
   ],
   "ritmi": [
    {
-    "duyulan": "bitmi",
+    "duyulan": "bitme",
+    "kaynak": "uygulama"
+   }
+  ],
+  "uyarıcı": [
+   {
+    "duyulan": "güyürücü",
     "kaynak": "uygulama"
    }
   ],
   "koah": [
    {
-    "duyulan": "kova",
-    "kaynak": "uygulama"
-   }
-  ],
-  "barkodda": [
-   {
-    "duyulan": "barkoda",
+    "duyulan": "koğa",
     "kaynak": "uygulama"
    }
   ],
   "reçeteni": [
    {
-    "duyulan": "beçeteni",
-    "kaynak": "uygulama"
-   }
-  ],
-  "ilaçses": [
-   {
-    "duyulan": "ilaç sesiyle",
-    "kaynak": "uygulama"
-   }
-  ],
-  "ile": [
-   {
-    "duyulan": "ilaç sesiyle",
-    "kaynak": "uygulama"
-   }
-  ],
-  "artı": [
-   {
-    "duyulan": "artıcı",
-    "kaynak": "uygulama"
-   }
-  ],
-  "ce": [
-   {
-    "duyulan": "artıcı",
-    "kaynak": "uygulama"
-   }
-  ],
-  "da": [
-   {
-    "duyulan": "dayı elde",
-    "kaynak": "uygulama"
-   }
-  ],
-  "yelda": [
-   {
-    "duyulan": "dayı elde",
+    "duyulan": "peçeteni",
     "kaynak": "uygulama"
    }
   ],
   "ec": [
    {
-    "duyulan": "ecl",
+    "duyulan": "vecil",
     "kaynak": "uygulama"
    }
   ],
-  "ıçecek": [
+  "hemofiltrasyon": [
    {
-    "duyulan": "kaçacak",
-    "kaynak": "kelime"
+    "duyulan": "hemofiltasyon",
+    "kaynak": "uygulama"
+   }
+  ],
+  "siğil": [
+   {
+    "duyulan": "sil",
+    "kaynak": "uygulama"
+   }
+  ],
+  "meningokok": [
+   {
+    "duyulan": "menibokok",
+    "kaynak": "uygulama"
+   }
+  ],
+  "ce": [
+   {
+    "duyulan": "delye",
+    "kaynak": "uygulama"
+   }
+  ],
+  "ye": [
+   {
+    "duyulan": "delye",
+    "kaynak": "uygulama"
+   }
+  ],
+  "konjuge": [
+   {
+    "duyulan": "konjüge",
+    "kaynak": "uygulama"
+   }
+  ],
+  "antijen": [
+   {
+    "duyulan": "antigen",
+    "kaynak": "uygulama"
+   }
+  ],
+  "iyotlu": [
+   {
+    "duyulan": "yotlu",
+    "kaynak": "uygulama"
+   }
+  ],
+  "takviyeleri": [
+   {
+    "duyulan": "takliyeleri",
+    "kaynak": "uygulama"
    }
   ],
   "önünden": [
@@ -2275,33 +2118,21 @@
     "kaynak": "kelime"
    }
   ],
-  "sıkı": [
+  "güce": [
    {
-    "duyulan": "sıkır",
+    "duyulan": "yüce",
     "kaynak": "kelime"
    }
   ],
   "getirmiş": [
    {
-    "duyulan": "bitirmiş",
+    "duyulan": "yitirmiş",
     "kaynak": "kelime"
    }
   ],
   "erkeği": [
    {
-    "duyulan": "erdiği",
-    "kaynak": "kelime"
-   }
-  ],
-  "çıksın": [
-   {
-    "duyulan": "—",
-    "kaynak": "kelime"
-   }
-  ],
-  "haklı": [
-   {
-    "duyulan": "aklı",
+    "duyulan": "erdi",
     "kaynak": "kelime"
    }
   ],
@@ -2317,21 +2148,9 @@
     "kaynak": "kelime"
    }
   ],
-  "öldürmedim": [
-   {
-    "duyulan": "öldürmedin aradın",
-    "kaynak": "kelime"
-   }
-  ],
   "aradığın": [
    {
-    "duyulan": "öldürmedin aradın",
-    "kaynak": "kelime"
-   }
-  ],
-  "gördüğün": [
-   {
-    "duyulan": "gördün",
+    "duyulan": "aradın",
     "kaynak": "kelime"
    }
   ],
@@ -2343,85 +2162,31 @@
   ],
   "değeri": [
    {
-    "duyulan": "diri",
+    "duyulan": "dili",
     "kaynak": "kelime"
    }
   ],
-  "ınanıyor": [
+  "kızsın": [
    {
-    "duyulan": "kınanıyor",
+    "duyulan": "kızın",
     "kaynak": "kelime"
    }
   ],
-  "ıstediğini": [
+  "ülkenin": [
    {
-    "duyulan": "bestediğini",
+    "duyulan": "ölkenin",
     "kaynak": "kelime"
    }
   ],
-  "gittiği": [
+  "kırıklığına": [
    {
-    "duyulan": "yittir",
+    "duyulan": "yabarız kırık vığına gande anamız",
     "kaynak": "kelime"
    }
   ],
-  "ınsanı": [
+  "içmeye": [
    {
-    "duyulan": "insanı kızın",
-    "kaynak": "kelime"
-   }
-  ],
-  "ışlerini": [
-   {
-    "duyulan": "dışlerini",
-    "kaynak": "kelime"
-   }
-  ],
-  "ığrenç": [
-   {
-    "duyulan": "örenç",
-    "kaynak": "kelime"
-   }
-  ],
-  "kalması": [
-   {
-    "duyulan": "karnası",
-    "kaynak": "kelime"
-   }
-  ],
-  "doğruyu": [
-   {
-    "duyulan": "dörü",
-    "kaynak": "kelime"
-   }
-  ],
-  "ları": [
-   {
-    "duyulan": "lari",
-    "kaynak": "kelime"
-   }
-  ],
-  "önde": [
-   {
-    "duyulan": "gende",
-    "kaynak": "kelime"
-   }
-  ],
-  "ıhtiyacınız": [
-   {
-    "duyulan": "besar demek ihtiyacınız",
-    "kaynak": "kelime"
-   }
-  ],
-  "ıçmeye": [
-   {
-    "duyulan": "öçmeyi",
-    "kaynak": "kelime"
-   }
-  ],
-  "fiyatı": [
-   {
-    "duyulan": "tiyatr",
+    "duyulan": "içmeyi",
     "kaynak": "kelime"
    }
   ]

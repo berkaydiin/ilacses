@@ -21,7 +21,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 AD = sys.argv[sys.argv.index('--derlem') + 1] if '--derlem' in sys.argv else 'genel'
-TMP = Path('/tmp/tarama' + ('' if AD == 'genel' else '-' + AD)); TMP.mkdir(exist_ok=True)
+TMP = Path(os.environ.get('TARAMA_TMP') or '/tmp/tarama' + ('' if AD == 'genel' else '-' + AD)); TMP.mkdir(exist_ok=True)
 RAPOR = ROOT / ('docs/olcumler/telaffuz-tarama.json' if AD == 'genel' else f'docs/olcumler/telaffuz-tarama-{AD}.json')
 ASR = Path('/tmp/asr/sherpa-onnx-whisper-turbo')
 SURE = float(sys.argv[sys.argv.index('--sure') + 1]) if '--sure' in sys.argv else 480
@@ -54,7 +54,7 @@ if not DERLEM.exists() and AD == 'sayilar':
               '50000 ünite', '1 virgül 5 mililitre', '160 miligram 12,5 miligram', '30 adet', '28 film kaplı tablet', '100 mililitre şurup']:
         c.append(f'İlaç {d}.')
     for _ in range(8):
-        c.append(f'Bugün {random.randint(2, 6)} dozun var, {random.randint(1, 2)} tanesi kaldı. Bu ilacı {random.randint(2, 55)} dakika önce aldın.')
+        c.append(f'Bugün {random.randint(2, 6)} doz var, {random.randint(1, 2)} tanesi kaldı. Bu ilacı {random.randint(2, 55)} dakika önce aldın.')
     c += ['Bu ilacı 3 saat önce aldın.', '23.111 ilaç yüklendi.', 'Bu kutu 7 Ocak tarihine kadar kullanılabilir.', '1 yıl 1 ay var.', '11 ay var.', '2 gün var.']
     DERLEM.write_text(json.dumps([['sayı', t] for t in c], ensure_ascii=False), encoding='utf-8')
 if not DERLEM.exists():
@@ -78,11 +78,12 @@ for (const f of readdirSync('js')) {
   for (const m of readFileSync('js/' + f, 'utf8').matchAll(/(['`])((?:(?!\1)[^\\\n$]){12,180})\1/g)) {
     const t = m[2];
     if (!/[çğıöşüÇĞİÖŞÜ]/.test(t) || (t.match(/ /g) || []).length < 2 || /[<>{}=;|]|\/\/|\.js|\$\{/.test(t) || seen.has(t)) continue;
+    if (/[a-zçğıöşü][A-ZÇĞİÖŞÜ]|https?:|\w\(|textContent/.test(t)) continue;      // kod parçası, ekranda görünen metin değil
     seen.add(t); out.push(['uygulama', t]);
   }
 }
 console.log(JSON.stringify(out));""")
-    items += [['kelime', w.capitalize() + '.'] for w in kelimeler]
+    items += [['kelime', ('İ' if w[0] == 'i' else w[0].upper()) + w[1:] + '.'] for w in kelimeler]   # Python'un capitalize'ı i'yi I yapar
     DERLEM.write_text(json.dumps(items, ensure_ascii=False), encoding='utf-8')
 items = json.loads(DERLEM.read_text(encoding='utf-8'))
 
@@ -137,8 +138,9 @@ PAKET = TMP / 'paketler.json'
 if not PAKET.exists():
     paketler, cur, dur = [], [], 0.0
     for i, o in enumerate(fon):
-        d = sum(len(f) for _, f in o['parcalar']) * 0.085 + 1.0            # kabaca süre tahmini
-        if cur and dur + d > 22: paketler.append(cur); cur, dur = [], 0.0
+        # Süre tahmini bol tutulur: klip 30 saniyeyi geçerse tanıyıcı sonunu atar ve o kelimeler yanlış sayılırdı
+        d = sum(len(f) * 0.1 + (0.5 if re.search(r'[.!?]$', p_) else 0.25) for p_, f in o['parcalar']) + 0.5
+        if cur and dur + d > 21: paketler.append(cur); cur, dur = [], 0.0
         cur.append(i); dur += d
     if cur: paketler.append(cur)
     PAKET.write_text(json.dumps(paketler))
@@ -154,8 +156,9 @@ if '--rapor' not in sys.argv:
         if time.time() - T_BASLA > SURE: print('süre doldu; tekrar çalıştırınca devam eder'); break
         res = {'items': pk}
         for kaynak in ('parcalar', 'espeak'):
+            if kaynak == 'espeak' and os.environ.get('TARAMA_ESPEAKSIZ'): res[kaynak] = res['parcalar']; continue   # yalnız bizim fonemler
             a = np.concatenate([item_ses(i, kaynak) for i in pk])
-            if len(a) > SR * 29.5: a = a[:int(SR * 29.5)]
+            if len(a) > SR * 29.5: res['uzun'] = True; a = a[:int(SR * 29.5)]      # raporda sayılmaz
             s = rec.create_stream(); s.accept_waveform(SR, a.astype(np.float32)); rec.decode_stream(s)
             res[kaynak] = s.result.text
         out.write_text(json.dumps(res, ensure_ascii=False), encoding='utf-8')
@@ -165,17 +168,28 @@ if '--rapor' not in sys.argv:
     if done < len(paketler): sys.exit(0)
 
 # 4. Rapor
-# Tanıyıcı kısaltma ve İngilizce yazım kullanabiliyor ("5 mg", "sodium"): karşılaştırmadan önce okunuşa çevrilir
-ASR_YAZIM = {'mg': 'miligram', 'ml': 'mililitre', 'mcg': 'mikrogram', 'µg': 'mikrogram', 'iu': 'ünite', 'sodium': 'sodyum',
-             'potassium': 'potasyum', 'calcium': 'kalsiyum', 'magnesium': 'magnezyum'}
+# Tanıyıcı İngilizce yazım kullanabiliyor ("sodium", "barcode"); karşılaştırmadan önce Türkçe yazıma çevrilir.
+# Rakamlar ve birimler ("500mg") uygulamanın okunuş kurallarıyla yazıya döner.
+ASR_YAZIM = {'sodium': 'sodyum', 'potassium': 'potasyum', 'calcium': 'kalsiyum', 'magnesium': 'magnezyum', 'spray': 'sprey', 'barcode': 'barkod', 'paracetamol': 'parasetamol'}
 def kel(t):
     t = lower(t).replace('â', 'a').replace('î', 'i').replace('û', 'u')
     return [ASR_YAZIM.get(w, w) for w in re.findall(r"[a-zçğıöşü]+", t)]
+def katla(w):
+    """Aynı sesin iki yazımı hata sayılmaz: k yerine c (lactat), ks yerine x (dextroz), i ile ünlü arasındaki y
+    (diyaliz = dializ), kz = ks (hekzahidrat), sonda sertleşen d/b/z (diaklazid = diaklazit)."""
+    w = re.sub(r'c(?=[aouıkltrs]|$)', 'k', w).replace('x', 'ks').replace('kz', 'ks')
+    w = re.sub(r'iy(?=[aeıioöuü])', 'i', w)
+    return re.sub(r'd$', 't', re.sub(r'b$', 'p', re.sub(r'z$', 's', w)))
+def lev(a, b):
+    p = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        q = [i]
+        for j, y in enumerate(b, 1): q.append(min(p[j] + 1, q[-1] + 1, p[j - 1] + (x != y)))
+        p = q
+    return p[-1]
 sonuclar = [json.loads(p.read_text(encoding='utf-8')) for p in sorted(TMP.glob('paket-*.json'))]
-hyps = [re.sub(r'(?i)\b(mg|ml|mcg|iu)\b', lambda m: ASR_YAZIM[m.group(1).lower()], r[k]) for r in sonuclar for k in ('parcalar', 'espeak')]
-# Tanıyıcının yazdığı rakamları da okunuşa çevir (karşılaştırma yazıyla)
-hyps_o = node(f"""import {{ okunus }} from './js/ses/okunus.js'; console.log(JSON.stringify({json.dumps(hyps, ensure_ascii=False)}.map(t => okunus(t))));""")
-toplam = {'parcalar': [0, 0], 'espeak': [0, 0]}
+hyps_o = node(f"""import {{ okunus }} from './js/ses/okunus.js'; console.log(JSON.stringify({json.dumps([r[k] for r in sonuclar for k in ('parcalar', 'espeak')], ensure_ascii=False)}.map(t => okunus(t))));""")
+say = {}                                        # (kaynak, kategori) -> [yanlış kelime, kelime, yanlış harf, harf]
 suphe, ikisi = {}, {}
 kesik = 0
 for r_i, r in enumerate(sonuclar):
@@ -183,32 +197,44 @@ for r_i, r in enumerate(sonuclar):
     for i in r['items']:
         ws = kel(fon[i]['okunus']); ref_w += ws; ref_item += [i] * len(ws)
     # Tanıyıcı uzun klipte yazmayı erken bırakabiliyor (belirteç sınırı); o paketler sayılmaz
-    if min(len(kel(hyps_o[2 * r_i])), len(kel(hyps_o[2 * r_i + 1]))) < 0.75 * len(ref_w): kesik += 1; continue
+    if r.get('uzun') or min(len(kel(hyps_o[2 * r_i])), len(kel(hyps_o[2 * r_i + 1]))) < 0.75 * len(ref_w): kesik += 1; continue
     yanlis = {}
+    rf = [katla(w) for w in ref_w]
     for kaynak, h in (('parcalar', hyps_o[2 * r_i]), ('espeak', hyps_o[2 * r_i + 1])):
-        hw = kel(h); sm = difflib.SequenceMatcher(a=ref_w, b=hw, autojunk=False); bad = set()
-        for op, a0, a1, b0, b1 in sm.get_opcodes():
+        hw = kel(h); hf = [katla(w) for w in hw]; bad = {}
+        for op, a0, a1, b0, b1 in difflib.SequenceMatcher(a=rf, b=hf, autojunk=False).get_opcodes():
             if op in ('replace', 'delete'):
-                if op == 'replace' and ''.join(ref_w[a0:a1]) == ''.join(hw[b0:b1]): continue   # "kare kod" = "karekod"
-                for k in range(a0, a1): bad.add((k, ' '.join(hw[b0:b1]) if op == 'replace' else '—'))
-        toplam[kaynak][0] += len({k for k, _ in bad}); toplam[kaynak][1] += len(ref_w)
-        yanlis[kaynak] = {k: h_ for k, h_ in bad}
+                if op == 'replace' and ''.join(rf[a0:a1]) == ''.join(hf[b0:b1]): continue   # "kare kod" = "karekod"
+                e = lev(''.join(rf[a0:a1]), ''.join(hf[b0:b1])) if op == 'replace' else sum(len(x) for x in rf[a0:a1])
+                for k in range(a0, a1): bad[k] = (' '.join(hw[b0:b1]) if op == 'replace' else '—', e / (a1 - a0))
+        for k, w in enumerate(ref_w):
+            for c in (items[ref_item[k]][0], 'toplam'):
+                t = say.setdefault((kaynak, c), [0, 0, 0, 0]); t[1] += 1; t[3] += len(w)
+                if k in bad: t[0] += 1; t[2] += bad[k][1]
+        yanlis[kaynak] = {k: h_ for k, (h_, _) in bad.items()}
     for k, w in enumerate(ref_w):
         it = items[ref_item[k]]
         if k in yanlis['parcalar'] and k not in yanlis['espeak']:
             suphe.setdefault(w, []).append({'duyulan': yanlis['parcalar'][k], 'kaynak': it[0], 'metin': it[1][:90]})
         elif k in yanlis['parcalar']:
             ikisi.setdefault(w, []).append({'duyulan': yanlis['parcalar'][k], 'kaynak': it[0]})
+oran = lambda kaynak, c, j: round(say[(kaynak, c)][j] / max(1, say[(kaynak, c)][j + 1]), 4)
 rapor = {
-    'metin': sum(len(r['items']) for r in sonuclar), 'kelime': toplam['parcalar'][1], 'sayilmayan_kesik_paket': kesik,
-    'kelime_hata_orani_bizim_fonemler': round(toplam['parcalar'][0] / toplam['parcalar'][1], 4),
-    'kelime_hata_orani_espeak_fonemleri': round(toplam['espeak'][0] / toplam['espeak'][1], 4),
-    'not': 'Konuşma tanıyıcı (Whisper turbo) yeniden yazıya çevirdi; tanıyıcının kendi hataları ikisinde de vardır.',
+    'metin': sum(len(r['items']) for r in sonuclar), 'kelime': say[('parcalar', 'toplam')][1], 'sayilmayan_kesik_paket': kesik,
+    'kelime_hata_orani_bizim_fonemler': oran('parcalar', 'toplam', 0),
+    'kelime_hata_orani_espeak_fonemleri': oran('espeak', 'toplam', 0),
+    'harf_hata_orani_bizim_fonemler': oran('parcalar', 'toplam', 2),
+    'harf_hata_orani_espeak_fonemleri': oran('espeak', 'toplam', 2),
+    'kategoriler': {c: {'kelime': say[('parcalar', c)][1], 'kelime_hata_bizim': oran('parcalar', c, 0), 'kelime_hata_espeak': oran('espeak', c, 0),
+                        'harf_hata_bizim': oran('parcalar', c, 2), 'harf_hata_espeak': oran('espeak', c, 2)}
+                    for c in sorted({c for _, c in say}) if c != 'toplam'},
+    'not': 'Konuşma tanıyıcı (Whisper turbo) yeniden yazıya çevirdi; tanıyıcının kendi hataları ikisinde de vardır. '
+           'Harf hatası: yanlış duyulan kelimelerde kaç harfin değiştiği (bütün harflere oranı).',
     'yalniz_bizde_yanlis': dict(sorted(suphe.items(), key=lambda x: -len(x[1]))),
     'ikisinde_de_yanlis': {w: v for w, v in sorted(ikisi.items(), key=lambda x: -len(x[1]))},
 }
 RAPOR.write_text(json.dumps(rapor, ensure_ascii=False, indent=1), encoding='utf-8')
-print(json.dumps({k: v for k, v in rapor.items() if not isinstance(v, dict)}, ensure_ascii=False, indent=1))
+print(json.dumps({k: v for k, v in rapor.items() if k not in ('yalniz_bizde_yanlis', 'ikisinde_de_yanlis')}, ensure_ascii=False, indent=1))
 print('\n# yalnız bizim fonemlerle yanlış duyulan kelimeler (kelime: duyulan)')
 for w, v in list(rapor['yalniz_bizde_yanlis'].items())[:80]: print(f"{w:22} {len(v)}x  {', '.join(sorted({x['duyulan'] for x in v}))[:70]}")
 print('\n# ikisinde de yanlış (ilk 50)')

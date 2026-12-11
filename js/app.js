@@ -13,9 +13,9 @@ import { parseGs1, toGtin14, isValidGtin } from './gs1.js';
 import * as db from './db.js';
 import { parseExpiryText, decideOcr } from './skt.js';
 import { readText, ocrSupported, ocrReady, quadBox } from './ocr.js';
-import { displayName, speakableName, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
+import { displayName, speakableName, ingredientTr, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.10.3';
+export const VERSION = '1.10.4';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true, atcWarning: false };
@@ -629,7 +629,7 @@ async function runSearch() {
     const inCab = cabinet.get(p.gtin);
     a.append(
       Object.assign(document.createElement('span'), { className: 'res__name', textContent: displayName(p.name) }),
-      Object.assign(document.createElement('span'), { className: 'res__sub', textContent: [p.ingredient && `Etken madde: ${p.ingredient}`, inCab && 'Dolabında var'].filter(Boolean).join(' · ') }),
+      Object.assign(document.createElement('span'), { className: 'res__sub', textContent: [p.ingredient && `Etken madde: ${ingredientTr(p.ingredient)}`, inCab && 'Dolabında var'].filter(Boolean).join(' · ') }),
     );
     li.append(a);
     return li;
@@ -808,7 +808,7 @@ async function renderEdit(gtin) {
   const fromScan = lastScan?.parsed.gtin === gtin ? lastScan : null;
   const product = fromScan?.product || await db.lookup(gtin);
   editing = { gtin, parsed: fromScan?.parsed || null, ingredient: product?.ingredient || med?.ingredient || '', atc: product?.atc || med?.atc || '' };
-  $('#f-ing').textContent = editing.ingredient ? `Etken madde: ${editing.ingredient}` : '';
+  $('#f-ing').textContent = editing.ingredient ? `Etken madde: ${ingredientTr(editing.ingredient)}` : '';
   $('#f-ing').hidden = !editing.ingredient;
   $('#edit-h').textContent = med ? 'İlacı düzenle' : 'İlacı dolaba ekle';
   document.title = `${$('#edit-h').textContent} · İlaçSes`;

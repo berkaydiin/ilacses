@@ -72,6 +72,33 @@ for (const w of kucukler) {
   }
   if (best !== w) yazim[w] = best;
 }
+// Ünlü uyumu: sıklık listesinde olmayan Türkçe ekli kelimelerde kalın ünlüden sonra gelen I, ı'dır
+// ("UZATILMIŞ" -> uzatılmış, "LAKTATLI" -> laktatlı, "saflaştirilmiş" -> saflaştırılmış). İlaç adları (aspirin,
+// metformin) uyuma uymaz; kural yalnız Türkçe eklerle biten kelimelere ve bilinen köklere uygulanır.
+// Yalnız sondaki ek zincirine bakılır: i olmayan son ünlü kalınsa ondan sonraki i'ler ı olur. Kök içindeki i'ye
+// dokunulmaz ("aktifleştirilmiş" aynı kalır; "zayıf" gibi kökler aşağıdaki listede).
+const uyumlu = (w) => { let son = -1; for (let i = 0; i < w.length; i++) if ('aıoueöü'.includes(w[i])) son = i; return son >= 0 && 'aıou'.includes(w[son]) ? w.slice(0, son) + w.slice(son).replace(/i/g, 'ı') : w; };
+const KOK = [[/^da[gğ]il(?=abil)/, 'dağıl'], [/^kizamik/, 'kızamık'], [/ya[gğ]i$/, 'yağı'], [/^salim$/, 'salım'], [/^basiş$/, 'basış'], [/^zayif/, 'zayıf']];
+const UYUM_DISI = new Set(['byannli']);                                   // marka adı
+function uyumDuzelt(w) {
+  if (UYUM_DISI.has(w)) return w;
+  if (/m[iı]ş$/.test(w)) { let v = w; for (const [re, y] of KOK) v = v.replace(re, y); return uyumlu(v); }   // -mış, -ılmış, -tırılmış
+  if (w.length >= 7 && /[aıou][^aeıioöuü]+l[iı]$/.test(w)) return uyumlu(w);          // -lı
+  let v = w; for (const [re, y] of KOK) v = v.replace(re, y);
+  return /^kızamık/.test(v) ? v.replace(/çik$/, 'çık') : v;
+}
+let uyumSay = 0;
+for (const W of buyukler) {
+  if (yazim[W] || /[İı]/.test(W)) continue;
+  const w = W.replace(/I/g, 'i').toLocaleLowerCase('tr-TR'), v = uyumDuzelt(w);
+  if (v !== w) { yazim[W] = v; uyumSay++; }
+}
+for (const w of kucukler) {
+  const v = uyumDuzelt(yazim[w] || w);
+  if (v !== (yazim[w] || w)) { yazim[w] = v; uyumSay++; }
+}
+// Sıklık listesinin yanılttığı kelimeler: ilaç dilinde başka anlama gelir ("gotu kola" bitkisi, "alanin" amino asidi)
+for (const w of ['alanin', 'alin', 'gotu', 'susu', 'itis', 'KACIN']) delete yazim[w];   // Kacin bir marka (amikasin)
 // Sıklık listesinde bulunmayan, ama ilaç adlarında çok geçen Türkçe kelimeler (elle; büyük harfle yazılış -> doğrusu)
 Object.assign(yazim, {
   COZELTI: 'çözelti', COZELTISI: 'çözeltisi', SUSPANSIYON: 'süspansiyon', INFUZYON: 'infüzyon', INFUZYONLUK: 'infüzyonluk',
@@ -79,10 +106,13 @@ Object.assign(yazim, {
   HAZIRLAMADA: 'hazırlamada', SISE: 'şişe', DAGILAN: 'dağılan', UZATILMIS: 'uzatılmış', OVUL: 'ovül', EMULSIYON: 'emülsiyon',
   ENJEKTOR: 'enjektör', KULLANIMLIK: 'kullanımlık', DAMLASI: 'damlası', SURUP: 'şurup', KAPSUL: 'kapsül', ICEREN: 'içeren',
   ICIN: 'için', CIGNEME: 'çiğneme', COCUK: 'çocuk', COCUKLAR: 'çocuklar', BUYUK: 'büyük', KUCUK: 'küçük', TUP: 'tüp',
+  CIGNENEBILIR: 'çiğnenebilir', COZUNEBILIR: 'çözünebilir', COZUNUR: 'çözünür', DILALTI: 'dilaltı', SALINIMLI: 'salınımlı',
+  KARTUS: 'kartuş', SUBKUTAN: 'subkütan', INTRAVENOZ: 'intravenöz', CILASI: 'cilası', CENTIKLI: 'çentikli', PERFUZYON: 'perfüzyon',
+  SALI: 'salı', BILESENLI: 'bileşenli', KAPSUL: 'kapsül', IZOTONLK: 'izotonik', INFIZYONLUK: 'infüzyonluk', KAPLITABLET: 'kaplı tablet', SUSPANSIYONU: 'süspansiyonu', INFUZYONU: 'infüzyonu',
 });
 writeFileSync(new URL('js/tr-yazim.js', ROOT), `// tools/ses_sozluk.mjs üretir: TİTCK'nin büyük harfli adlarında Türkçe harfi kaybolmuş kelimelerin doğru yazımı\n`
   + `export const TR_YAZIM = ${JSON.stringify(Object.fromEntries(Object.entries(yazim).sort(([a], [b]) => a.localeCompare(b, 'tr'))))};\n`);
-console.log(`büyük harfli kelime: ${buyukler.size}, Türkçe harfle düzeltilen: ${Object.keys(yazim).length}`);
+console.log(`büyük harfli kelime: ${buyukler.size}, Türkçe harfle düzeltilen: ${Object.keys(yazim).length} (ünlü uyumuyla: ${uyumSay})`);
 
 // tr.js yeni yazım tablosunu kullansın diye ancak şimdi yüklenir
 const { speakableName, speakableIngredient } = await import('../js/tr.js');
@@ -99,9 +129,11 @@ const kayit = [];
 const ELLE = { cozelti: 'çözelti', cozeltisi: 'çözeltisi', cozeltili: 'çözeltili', cozunur: 'çözünür', cozunen: 'çözünen',
   uzatilmis: 'uzatılmış', uzatilmış: 'uzatılmış', dagilan: 'dağılan', agizda: 'ağızda', salimli: 'salımlı', inhalasyonluk: 'inhalasyonluk',
   icin: 'için', sulandirilmis: 'sulandırılmış', kati: 'katı', gozde: 'gözde', bogaz: 'boğaz', cocuk: 'çocuk', cocuklar: 'çocuklar',
-  icecek: 'içecek', icermeyen: 'içermeyen', sekersiz: 'şekersiz', surup: 'şurup', supozituar: 'supozituvar' };
+  icecek: 'içecek', icermeyen: 'içermeyen', sekersiz: 'şekersiz', surup: 'şurup', supozituar: 'supozituvar',
+  iceren: 'içeren', siringa: 'şırınga', kapsul: 'kapsül' };
 // İngilizce sonla biten ama Türkçe olan kelimeler
-const TURKCE = new Set(['rafine', 'forte', 'mililitre', 'litre', 'liyofilize', 'tablete', 'ampule', 'ince', 'tane', 'aerosol', 'epoetin']);
+const TURKCE = new Set(['rafine', 'forte', 'mililitre', 'litre', 'liyofilize', 'tablete', 'ampule', 'ince', 'tane', 'aerosol', 'epoetin',
+  'cilde', 'gidericiler', 'kesiciler', 'konjuge']);
 const YABANCI_SON = /(ine|one|ide|ate|ole|ose|yne|ene|nce|tte|ase)$/;
 for (const [w, n] of sayi) {
   if (w.length <= 3 || !/[aeıioöuü]/.test(w)) continue;      // kısaltmalar (sc, pvc, mbq) harf harf okunur
@@ -116,6 +148,8 @@ for (const [w, n] of sayi) {
   const y = yabanciOku(w);
   if (y !== w) { sozluk[w] = y; tur.yabanci++; kayit.push([n, w, y, 'yabancı']); }
 }
+// Elle yazılanlar listede geçmese de sözlükte kalır: kullanıcı takma adı Türkçe harfsiz yazabilir ("icin", "surup")
+for (const [k, v] of Object.entries(ELLE)) if (!sozluk[k]) sozluk[k] = v;
 const sirali = Object.fromEntries(Object.entries(sozluk).sort(([a], [b]) => a.localeCompare(b)));
 writeFileSync(new URL('data/ses-sozluk.json', ROOT), JSON.stringify(sirali));
 console.log(`kelime: ${sayi.size}, sözlüğe giren: ${Object.keys(sozluk).length}`, tur);
