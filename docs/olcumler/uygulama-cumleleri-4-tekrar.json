@@ -1,0 +1,91 @@
+{
+ "once": {
+  "konuşulan": {
+   "kelime": 4032,
+   "yanlis": 85,
+   "oran": 0.0211
+  },
+  "TOPLAM": {
+   "kelime": 8448,
+   "yanlis": 279,
+   "oran": 0.033
+  },
+  "uygulama": {
+   "kelime": 4416,
+   "yanlis": 194,
+   "oran": 0.0439
+  },
+  "en_cok": {
+   "hidroklorür": 13,
+   "bloker": 9,
+   "immünoglobulini": 8,
+   "kalsiyum": 6,
+   "cilde": 5,
+   "da": 5,
+   "ve": 5,
+   "senin": 4,
+   "ilaçlarından": 4,
+   "biri": 4,
+   "olmayabilir": 4,
+   "takvime": 4,
+   "ibuprofen": 4,
+   "sesli": 4,
+   "https": 4,
+   "adreste": 4,
+   "işaretle": 4,
+   "tanı": 4,
+   "nötrleştiren": 4,
+   "ritmi": 4,
+   "koah": 4,
+   "yelda": 4,
+   "ec": 4,
+   "hemofiltrasyon": 4,
+   "siğil": 4
+  }
+ },
+ "sonra": {
+  "konuşulan": {
+   "kelime": 3995,
+   "yanlis": 82,
+   "oran": 0.0205
+  },
+  "TOPLAM": {
+   "kelime": 8342,
+   "yanlis": 199,
+   "oran": 0.0239
+  },
+  "uygulama": {
+   "kelime": 4347,
+   "yanlis": 117,
+   "oran": 0.0269
+  },
+  "en_cok": {
+   "hidroklorür": 13,
+   "bloker": 9,
+   "immünoglobulini": 8,
+   "sesli": 5,
+   "kalsiyum": 5,
+   "senin": 4,
+   "ilaçlarından": 4,
+   "biri": 4,
+   "olmayabilir": 4,
+   "ibuprofen": 4,
+   "kullanımda": 4,
+   "koruyucu": 4,
+   "koah": 4,
+   "da": 4,
+   "yelda": 4,
+   "ec": 4,
+   "hemofiltrasyon": 4,
+   "siğil": 4,
+   "iyotlu": 4,
+   "psikoleptik": 4,
+   "takvimine": 3,
+   "eczacına": 3,
+   "işaretle": 3,
+   "kromtol": 3,
+   "ritmi": 3
+  }
+ },
+ "not": "Uygulamanın söylediği 62 cümle ve arayüzdeki 199 metin dört kez seslendirildi (Whisper large-v3-turbo, bu bilgisayarda). once: 1.10.4, sonra: 1.10.5 (yeniden yazılan cümlelerle)."
+}

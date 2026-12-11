@@ -8,7 +8,7 @@ sentetik görüntüler. Gerçek telefonda ve gerçek kutuyla yapılmış ölçü
 
 | Test | Sonuç | Tarih |
 |---|---|---|
-| Birim testleri (`node --test test/unit.test.mjs`) | 85 geçti, 0 kaldı | bu raporla birlikte |
+| Birim testleri (`node --test test/unit.test.mjs`) | 86 geçti, 0 kaldı | bu raporla birlikte |
 | Uçtan uca (`test/e2e.py`, gerçek Chrome) | 179/179 kontrol geçti | 2026-12-11 |
 | Sentetik kutu sahneleri: bulucu / çözücü | 12/12 buldu, 12/12 okudu, kodsuz 1 sahnede yanlış alarm 0 | 2026-12-10 |
 | Erişilebilirlik denetimi (WCAG 2.1 AA, `test/a11y_audit.py`) | 92/92 ekran-ayar birleşimi temiz | 2026-12-11 |
@@ -32,8 +32,8 @@ Uçtan uca: kamera sırayla karanlık, parlamalı ve bulanık kutu gösterdi (6'
 |---|---|
 | karanlık (sesli kip) | 1,8 sn |
 | parlama (sesli kip) | 7,0 sn |
-| bulanıklık (sesli kip) | 12,8 sn |
-| karanlık (ekran okuyucu kipi) | 1,9 sn |
+| bulanıklık (sesli kip) | 13,1 sn |
+| karanlık (ekran okuyucu kipi) | 1,8 sn |
 | parlama (ekran okuyucu kipi) | 7,0 sn |
 | bulanıklık (ekran okuyucu kipi) | 13,1 sn |
 
@@ -68,7 +68,7 @@ Bu bilgisayarda Node ile (Intel(R) Xeon(R) Processor @ 2.80GHz, Node v22.23.5), 
 | karekod-uyusmaz | 284, 281, 266 | 2027-05-31 | high | uyari |
 | karekod-bulanik-yazi | 476, 606, 554 | yok | - | sessiz |
 
-Tarayıcıda (uçtan uca, başsız Chrome): fotoğraf seçildikten sonra yazıdaki tarihin söylenmesine kadar geçen süre, Tesseract'ın o oturumdaki ilk yüklenmesi dahil: sesli kip 1,4 sn; ekran okuyucu kipi 1,6 sn.
+Tarayıcıda (uçtan uca, başsız Chrome): fotoğraf seçildikten sonra yazıdaki tarihin söylenmesine kadar geçen süre, Tesseract'ın o oturumdaki ilk yüklenmesi dahil: sesli kip 1,7 sn; ekran okuyucu kipi 1,6 sn.
 
 ## Uygulamanın kendi sesi
 

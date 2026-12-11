@@ -432,7 +432,7 @@ export function evaluateScan(parsed, product, cabinet, now = new Date(), { atcWa
       facts.push({ label: 'Son kullanma', value: `${when} (${spanText(left)} var)`, tone: 'ok' });
     }
   } else if (parsed.kind === 'barcode') {
-    expirySentence = 'Bu çizgili barkodda son kullanma tarihi yok. Kutunun kare kodunu okutursan tarihi de söylerim.';
+    expirySentence = 'Bu çizgili barkod son kullanma tarihini içermiyor. Kutunun kare kodunu okutursan tarihi de söylerim.';
     facts.push({ label: 'Son kullanma', value: 'Bu barkodda yok', tone: 'warning' });
   }
 
@@ -564,8 +564,8 @@ export function evaluateScan(parsed, product, cabinet, now = new Date(), { atcWa
       if (stock.daysLeft !== null && stock.daysLeft <= 7) {
         flags.runningLow = true;
         stockSentence = stock.daysLeft === 0
-          ? 'Kayıtlara göre bu ilaç bitmek üzere. Reçeteni yenilemeyi unutma.'
-          : `Kayıtlara göre bu ilaç yaklaşık ${stock.daysLeft} gün sonra bitecek. Reçeteni yenilemeyi unutma.`;
+          ? 'Kayıtlara göre bu ilaç bitmek üzere. Yeni reçete almayı unutma.'
+          : `Kayıtlara göre bu ilaç yaklaşık ${stock.daysLeft} gün sonra bitecek. Yeni reçete almayı unutma.`;
       }
     }
   }

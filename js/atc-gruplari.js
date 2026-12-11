@@ -21,7 +21,7 @@ export const ATC_LEVEL2 = {
   C05: 'damar koruyucu, varis ve hemoroid ilacı', C07: 'kalp ve tansiyon ilacı, beta bloker',
   C08: 'kalp ve tansiyon ilacı, kalsiyum kanal blokeri', C09: 'tansiyon ilacı', C10: 'kolesterol ilacı',
   D01: 'cilt mantar ilacı', D02: 'cilt yumuşatıcı ve koruyucu', D03: 'yara iyileştirici', D04: 'kaşıntı giderici',
-  D05: 'sedef hastalığı ilacı', D06: 'cilde sürülen antibiyotik', D07: 'cilde sürülen kortizonlu ilaç',
+  D05: 'sedef hastalığı ilacı', D06: 'deriye sürülen antibiyotik', D07: 'deriye sürülen kortizonlu ilaç',
   D08: 'antiseptik, mikrop öldürücü', D09: 'ilaçlı yara örtüsü', D10: 'sivilce ilacı', D11: 'cilt ilacı',
   G01: 'kadın hastalıkları için mikrop ve mantar ilacı', G02: 'kadın hastalıkları ilacı',
   G03: 'hormon ilacı, cinsiyet hormonları', G04: 'idrar yolu ve prostat ilacı',
@@ -38,13 +38,13 @@ export const ATC_LEVEL2 = {
   R06: 'alerji ilacı', R07: 'solunum ilacı',
   S01: 'göz ilacı', S02: 'kulak ilacı', S03: 'göz ve kulak ilacı',
   V01: 'alerji testi ve aşısı', V03: 'zehirlenme ve özel tedavi ilacı', V04: 'tanı testi', V06: 'besin ürünü',
-  V07: 'tedavi dışı yardımcı ürün', V08: 'görüntüleme için kontrast madde', V09: 'tanı için radyoaktif ilaç',
+  V07: 'tedavi dışı yardımcı ürün', V08: 'görüntüleme için kontrast madde', V09: 'teşhis için radyoaktif ilaç',
   V10: 'tedavi için radyoaktif ilaç',
 };
 
 // 2. düzey çok genişse ya da insanlar ilacı başka adla tanıyorsa 3. düzey
 export const ATC_LEVEL3 = {
-  A02A: 'mide asidini nötrleştiren ilaç', A02B: 'mide asidi, ülser ve reflü ilacı',
+  A02A: 'mide asidini gideren ilaç', A02B: 'mide asidi, ülser ve reflü ilacı',
   A10A: 'insülin', A10B: 'şeker düşürücü ilaç',
   B01A: 'kan sulandırıcı',
   C01A: 'kalp ilacı, dijital', C01B: 'kalp ritmi ilacı', C01D: 'göğüs ağrısı için damar genişletici',

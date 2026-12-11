@@ -15,7 +15,7 @@ import { parseExpiryText, decideOcr } from './skt.js';
 import { readText, ocrSupported, ocrReady, quadBox } from './ocr.js';
 import { displayName, speakableName, ingredientTr, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.10.4';
+export const VERSION = '1.10.5';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true, atcWarning: false };
@@ -314,7 +314,7 @@ function homeStatus(now = new Date()) {
   }
   for (const { med, st } of cabinet.runningLow(now)) {
     const name = med.nickname || displayName(med.name);
-    out.push({ level: 'warning', text: `Bitmek üzere: ${name} (yaklaşık ${st.daysLeft} gün)`, speak: `${med.nickname || speakableName(med.name)} yaklaşık ${st.daysLeft} gün sonra bitecek. Reçeteni yenilemeyi unutma.` });
+    out.push({ level: 'warning', text: `Bitmek üzere: ${name} (yaklaşık ${st.daysLeft} gün)`, speak: `${med.nickname || speakableName(med.name)} yaklaşık ${st.daysLeft} gün sonra bitecek. Yeni reçete almayı unutma.` });
   }
   for (const e of cabinet.expiringBoxes(now)) {
     const name = e.med.nickname || displayName(e.med.name);
@@ -372,12 +372,12 @@ function camHelpSteps(err) {
     'Bu sayfaya dön ve "Tekrar dene"ye bas.',
   ];
   if (/Android/.test(ua)) return [
-    'Adres çubuğunun solundaki simgeye (kilit ya da ayar simgesi) dokun.',
+    'Adres çubuğunun solundaki kilit ya da ayar işaretine dokun.',
     '"İzinler" ya da "Site ayarları"na gir, "Kamera"yı aç.',
     'Bu sayfaya dön ve "Tekrar dene"ye bas.',
   ];
   return [
-    'Adres çubuğundaki kilit simgesine tıkla.',
+    'Adres çubuğundaki kilit işaretine tıkla.',
     'Kamera iznini "İzin ver" yap.',
     '"Tekrar dene"ye bas.',
   ];
@@ -401,7 +401,7 @@ function cameraError(err) {
     case 'NotAllowedError': case 'SecurityError': return 'Kamera izni verilmedi. Tarayıcı ayarlarından bu siteye kamera izni ver, sonra tekrar dene.';
     case 'NotFoundError': case 'OverconstrainedError': return 'Kamera bulunamadı. İstersen "Fotoğraftan oku" ile kutunun fotoğrafını seçebilirsin.';
     case 'NotReadableError': return 'Kamera başka bir uygulama tarafından kullanılıyor. O uygulamayı kapatıp tekrar dene.';
-    case 'InsecureContext': return 'Kamera yalnızca güvenli (https) adreste çalışır.';
+    case 'InsecureContext': return 'Kamera yalnızca güvenli bağlantıda çalışır.';
     default: return 'Kamera açılamadı. Sayfayı yenileyip tekrar dene.';
   }
 }
@@ -730,8 +730,8 @@ function openReminder(med) {
   const saatler = med.times.map((t) => `${slotName(t)} ${t}`);
   // Saatten sonra ek gelmesin ("10:21'de" sesli okumada bozuluyor): saatler cümlenin sonunda, iki noktadan sonra
   $('#rd-text').textContent = saatler.length === 1
-    ? `${name} için takvimine her gün çalan bir alarm eklenecek: ${saatler[0]}. Uygulama kapalıyken de çalar.`
-    : `${name} için takvimine her gün çalan ${saatler.length} alarm eklenecek: ${saatler.slice(0, -1).join(', ')} ve ${saatler[saatler.length - 1]}. Uygulama kapalıyken de çalar.`;
+    ? `${name} için takvimine her gün çalan bir alarm eklenecek: ${saatler[0]}. Uygulama kapalı olsa da çalar.`
+    : `${name} için takvimine her gün çalan ${saatler.length} alarm eklenecek: ${saatler.slice(0, -1).join(', ')} ve ${saatler[saatler.length - 1]}. Uygulama kapalı olsa da çalar.`;
   const box = $('#rd-google');
   box.replaceChildren(...googleCalendarLinks(med).map((l) => {
     const a = Object.assign(document.createElement('a'), { className: 'btn btn--secondary', href: l.url, target: '_blank', rel: 'noopener', textContent: `Google Takvim'e ekle: ${l.slot} ${l.time}` });
@@ -740,7 +740,7 @@ function openReminder(med) {
   const d = $('#remind-dialog');
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   // Başlık "Takvime hatırlatıcı ekleme" sesli okununca "ekleme!" (yapma) gibi duyuluyordu
-  speaker.say(`Takvime hatırlatıcı ekliyorsun. ${$('#rd-text').textContent}`, 'high');
+  speaker.say(`Takvim hatırlatıcısı ekliyorsun. ${$('#rd-text').textContent}`, 'high');
 }
 $('#btn-rd-ics').addEventListener('click', async () => {
   if (!remindMed) return;
@@ -846,7 +846,7 @@ $('#edit-form').addEventListener('submit', (e) => {
   if (editing.parsed) cabinet.addBox(editing.gtin, editing.parsed);
   location.hash = '#/dolap';
   if (med.times.length) {
-    speaker.say(`${med.nickname || speakableName(med.name)} dolabına kaydedildi. Doz saatlerini takvimine alarm olarak eklemek ister misin?`, 'high');
+    speaker.say(`${med.nickname || speakableName(med.name)} dolabına kaydedildi. İlaç saatlerini takvimine alarm olarak eklemek ister misin?`, 'high');
     // Kullanıcı bu arada başka ekrana geçtiyse pencere yanlış ekranın üstünde açılmasın
     setTimeout(() => { if (currentView === 'cabinet') openReminder(med); }, 400);
   } else {

@@ -657,7 +657,7 @@ with sync_playwright() as p:
         t0 = time.time()
         a = photo('barkod-skt', r'yazıda son kullanma tarihi Nisan 2028')
         check(f'OCR: karekod yokken yazıdaki tarih söylenir ({label})', a, f'{time.time() - t0:.1f} sn (ilk yükleme dahil)')
-        b = photo('karekod-uyusmaz', r'Dikkat\. Kutunun üstündeki yazıda son kullanma tarihi Mayıs 2027 .*karekodda ise (30 )?Nisan 2028')
+        b = photo('karekod-uyusmaz', r'Dikkat\. Kutunun üstündeki yazıda son kullanma tarihi Mayıs 2027 .*kare kod ise (30 )?Nisan 2028 diyor')
         check(f'OCR: karekodla çelişen yazıda uyarı ({label})', b)
         check(f'OCR: uyuşmazlık sonuç ekranında da yazılı ({label})', 'karekodla uyuşmuyor' in op.inner_text('#result-facts'))
         n0 = len(heard())

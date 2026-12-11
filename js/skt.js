@@ -139,7 +139,7 @@ export function decideOcr(ai17, ocr, now = new Date()) {
     if (sameExpiry(ai17, ocr.date)) return { action: 'sessiz', reason: 'karekodla aynı', fact: { label: 'Yazıdaki tarih', value: `${when} (karekodla aynı)` } };
     return {
       action: 'uyari',
-      text: `Dikkat. Kutunun üstündeki yazıda son kullanma tarihi ${when} görünüyor, karekodda ise ${expiryText(ai17)}. Karekoddaki tarihi esas alıyorum. Emin olmak için eczacına sor.`,
+      text: `Dikkat. Kutunun üstündeki yazıda son kullanma tarihi ${when} görünüyor, kare kod ise ${expiryText(ai17)} diyor. Kare kodun tarihini esas alıyorum. Emin olmak için eczacına sor.`,
       fact: { label: 'Yazıdaki tarih', value: `${when} (karekodla uyuşmuyor)`, tone: 'warning' },
     };
   }

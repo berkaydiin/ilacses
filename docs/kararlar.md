@@ -547,3 +547,32 @@ yanlıştı. 23.111 ilacın 5.635'inde adın okunuşu, 610'unda etken maddenin o
 - Okunuş denetimine (`tools/okunus_denetim.mjs`) iki kontrol eklendi: ünlü uyumu ve çevrilmemiş İngilizce.
 
 **9.20 Uygulama sürümü 1.10.4.**
+
+**9.21 Kalan hataların tek tek sınanması ve cümlelerin yeniden yazılması (11 Aralık 2026).** 1.10.4'ten sonra kalan
+hataların hangisi rastlantı, hangisi her seferinde oluyor diye baktım: uygulamanın söylediği 62 cümleyi ve arayüzdeki
+199 metni dörder kez seslendirdim. Dört denemenin dördünde yanlış yazılan kelimeler çıktı. Sesin kuralı değişince
+düzelmeyenlerde cümleyi değiştirdim; her değişikliği önce eski ve yeni cümleyi 15'er kez söyleterek sınadım:
+
+| Eski | Doğru | Yeni | Doğru |
+|---|---|---|---|
+| mide asidini nötrleştiren ilaç | 0/15 | mide asidini gideren ilaç | 14/15 |
+| kilit simgesine tıkla | 0/15 | kilit işaretine tıkla | 15/15 |
+| diğer mineral takviyeleri | 2/15 | diğer mineral destekleri | 15/15 |
+| Reçeteni yenilemeyi unutma | 5/15 | Yeni reçete almayı unutma | 15/15 |
+| Takvime hatırlatıcı ekliyorsun | 3/15 | Takvim hatırlatıcısı ekliyorsun | 10/15 |
+| tanı için radyoaktif ilaç | 9/15 | teşhis için radyoaktif ilaç | 15/15 |
+| cilde sürülen antibiyotik | 12/15 | deriye sürülen antibiyotik | 15/15 |
+| kalp ritmi ilacı | 10/15 | kalp ritim bozukluğu ilacı | 2/15 (alınmadı) |
+
+Aynı yolla: "Uygulama kapalıyken de çalar" → "kapalı olsa da çalar", "Doz saatlerini" → "İlaç saatlerini" (cümle başındaki
+"doz" 20'de 5 doğru), "barkodda … yok" → "barkod … içermiyor", "karekodda ise" → "kare kod ise … diyor". İkiz n ayrı
+söyleniyor ("Annem": 20'de 5'ten 16'ya). Cümle başına duraklama işareti koymak işe yaramadı (80'de 55'ten 44'e), alınmadı.
+"beta blokör" yazımı "bloker"den kötü çıktı (20'de 2'ye karşı 5).
+
+Dört tekrarın toplamı (`docs/olcumler/uygulama-cumleleri-4-tekrar.json`): arayüz metinlerinde yanlış yazılan kelime
+%4,4'ten %2,7'ye, hepsinde %3,3'ten %2,4'e indi. Uygulamanın konuştuğu cümlelerde oran aynı kaldı (%2,1); orada kalan
+hataların çoğu üç kelimede: "hidroklorür", "bloker", "ibuprofen". Bunlar ses modelinin sınırı. Başka bir Türkçe ses
+modeli denenmedi: modellerin bulunduğu adrese bu ortamdan erişim yok.
+
+**9.22 Uygulama sürümü 1.10.5.**
+

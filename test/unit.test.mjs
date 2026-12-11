@@ -214,7 +214,7 @@ test('stok tahmini ve reçete hatırlatması', () => {
   assert.equal(st.remaining, 8); assert.equal(st.daysLeft, 4);
   const ev = evaluateScan(p, null, c, new Date(added + 13 * 3600000));
   assert.ok(ev.flags.runningLow);
-  assert.match(ev.speech, /yaklaşık 4 gün sonra bitecek\. Reçeteni yenilemeyi unutma\./);
+  assert.match(ev.speech, /yaklaşık 4 gün sonra bitecek\. Yeni reçete almayı unutma\./);
   assert.equal(c.runningLow().length, 1);
 });
 
@@ -582,7 +582,7 @@ test('karekod ana kaynak: aynıysa sessiz, farklıysa uyarı, karekodsuzsa bildi
   assert.equal(decideOcr(ai, hi('SKT 04/2028')).action, 'sessiz');
   const u = decideOcr(ai, hi('SKT 05/2027'));
   assert.equal(u.action, 'uyari');
-  assert.match(u.text, /Mayıs 2027/); assert.match(u.text, /karekodda ise Nisan 2028/); assert.match(u.text, /esas alıyorum/);
+  assert.match(u.text, /Mayıs 2027/); assert.match(u.text, /kare kod ise Nisan 2028 diyor/); assert.match(u.text, /esas alıyorum/);
   const b = decideOcr(null, hi('SKT 04/2028'), new Date(2026, 11, 2));
   assert.equal(b.action, 'bildir'); assert.match(b.text, /Nisan 2028/);
   assert.match(decideOcr(null, hi('SKT 04/2025'), new Date(2026, 11, 2)).text, /süresi .* önce dolmuş/);
@@ -1021,4 +1021,9 @@ test('fonem: duraktan önceki m ve n iki kez yazılır; cümle içindekilere dok
   assert.match(f('Bu senin ilacın, dikkat.'), /ˈɯnn,/);
   assert.doesNotMatch(f('Bu senin ilacın, dikkat.'), /sænˈɪnn|sænnˈɪn/);
   assert.match(f('yüz miligram'), /mm$/);
+});
+
+test('fonem: ikiz n ayrı söylenir (annem), tek n değişmez', () => {
+  assert.equal(kelimeFonem('annem').join(''), 'an nˈæm');
+  assert.doesNotMatch(kelimeFonem('benim').join(''), / /);
 });

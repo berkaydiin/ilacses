@@ -82,6 +82,8 @@ export function kelimeFonem(word, vurgu = true, vurguHecesi = null) {
       // İkiz patlamalı ünsüz uzatılır: madde -> madːɛ. İkiz k iki kez yazılır: "Dikkat." uzatma işaretiyle cümle içinde
       // 30 denemede 26, iki k ile 30 doğru duyuldu (docs/kararlar.md 9.18).
       if (c === prev && c === 'k') { out.push('k'); continue; }
+      // İkiz n ayrı söylenir: "Annem" tek parça yazılınca cümle içinde 20 denemede 5, ayrı yazılınca 16 doğru duyuldu.
+      if (c === prev && c === 'n') { out.push(' ', 'n'); continue; }
       if (c === prev && 'bcçdgkpt'.includes(c)) { out.push('ː'); continue; }
       out.push(...unsuzSes(c, w, pos, prev, next, out));
     }
