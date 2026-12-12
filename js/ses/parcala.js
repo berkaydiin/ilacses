@@ -1,6 +1,6 @@
 // Uygulamanın kendi sesi: metni okunuşa çevirip üretilecek parçalara böler.
 import { okunus } from './okunus.js';
-import { cumleler } from './fonem.js';
+import { cumleler, AYAR } from './fonem.js';
 
 /**
  * Metni parçalar: önce cümleler, sonra virgül, iki nokta ve noktalı virgülden yan cümleler. Her parça ayrı
@@ -17,7 +17,20 @@ export function parcala(metin) {
       if (son !== undefined && !/\s/.test(son) && !/[.!?]$/.test(son)) birlesik[birlesik.length - 1] = `${son} ${y}`;
       else birlesik.push(y);
     }
+    // Cümlenin sonunda tek başına kalan kelime ("... zamanı, yirmi.") bir öncekine eklenir: tek kelimelik
+    // "yirmi" 15 denemede 1 kez doğru duyuldu (kararlar 9.24)
+    if (birlesik.length > 1 && !/\s/.test(birlesik[birlesik.length - 1])) {
+      const son = birlesik.pop();
+      birlesik[birlesik.length - 1] += ` ${son}`;
+    }
     out.push(...birlesik);
+  }
+  // Tek kelimelik cümle ("Dikkat.") ardından gelen parçayla birlikte üretilir (yalnız bunu isteyen seste, AYAR.tekCumle)
+  if (AYAR.tekCumle) {
+    for (let i = 0; i < out.length - 1; i++) {
+      if (/\s/.test(out[i]) || !/[.!]$/.test(out[i])) continue;      // tek kelimelik soru ("Tamam mı?" değil, "Kime?") ayrı kalır
+      out.splice(i, 2, `${out[i].slice(0, -1)}, ${out[i + 1]}`);
+    }
   }
   return out;
 }

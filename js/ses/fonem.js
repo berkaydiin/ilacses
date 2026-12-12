@@ -16,6 +16,25 @@ const ILK_HECE = new Set(['değil', 'henüz', 'nisan', 'ekim', 'şimdi', 'sonra'
   'ankara', 'türkiye', 'avrupa', 'lütfen', 'evet', 'hayır', 'sekiz', 'otuz', 'dokuz', 'seksen', 'doksan', 'neden', 'ama',
   'nerede', 'niçin', 'çünkü', 'mesela', 'tabii', 'aşağı', 'yukarı', 'önce', 'artık', 'hiç', 'öyle', 'böyle', 'şöyle']);
 
+// Ses modeline bağlı kurallar. Her biri uygulamadaki sesle (Piper tr_TR-dfki-medium, Aralık 2026 sürümü), cümle
+// içinde ölçülerek seçildi (docs/kararlar.md 9.18 ve 11. bölüm); başka bir sese geçilirse yeniden ölçülmeleri gerekir.
+// ESKI_SES: 1.10.x'teki ilk sürümün ayarları; iki sesi aynı metinle karşılaştıran ölçümler için duruyor.
+export const AYAR = {
+  sonGenizli: 'son',        // parça sonundaki m/n iki kez yazılır ('son': yalnız parçanın en sonunda, true: her duraktan önce)
+  ikizK: false,             // true: "dikkat" iki k ile yazılır; false: uzatma işaretiyle (dikːat)
+  ikizN: true,              // "annem": iki n ayrı söylenir
+  ddAyir: true,             // "barkodda": ek ayrı söylenir
+  ulVurgu: true,            // vurgusuz "ül + ünsüz" hecesine ikincil vurgu (sülfat, emülsiyon)
+  tekCumle: true,           // tek kelimelik cümle ("Dikkat.") sonraki parçayla birlikte üretilir
+  genizE: 'æ',              // kapalı hecede l, m, n önündeki e
+  urCift: true,             // "klorür", "florür": son hecedeki ü iki kez yazılır
+  inceL: ['ilaç', 'ilac'],  // bu köklerde l ince söylenir
+  // Kural dışı kalan kelimeler: hazır fonem yazımı. Her biri 15'er denemeyle seçildi (kararlar 11.3).
+  ozel: { tarih: 'tˈaɾɪh', titreşim: 'titreʃˈɪm', alarm: 'ˈaɫarm', kime: 'kimˈɛ', okusun: 'ɔkusˈʊn', etken: 'ɛtkˈɛn' },
+};
+export const ESKI_SES = { sonGenizli: true, ikizK: true, ikizN: true, ddAyir: true, ulVurgu: true, tekCumle: false, genizE: 'æ', urCift: false, inceL: [], ozel: {} };
+export function ayarla(o) { Object.assign(AYAR, o); }
+
 /** Kelimeyi hecelere böler. Ünlüler arası tek ünsüz sonraki heceye, iki ünsüz ayrılır, üçünde ilk ikisi kalır. */
 function heceler(w) {
   const v = []; for (let i = 0; i < w.length; i++) if (isV(w[i])) v.push(i);
@@ -34,9 +53,10 @@ function heceler(w) {
 export function kelimeFonem(word, vurgu = true, vurguHecesi = null) {
   const w = word.toLocaleLowerCase('tr-TR').normalize('NFC').replace(/[^a-zçğıöşüâîûqwx]/g, '').replace(/x/g, 'ks');
   if (!w) return [];
+  if (vurgu && vurguHecesi == null && AYAR.ozel[w]) return [...AYAR.ozel[w]];
   // Bulunma eki d ile biten kelimeye gelince (barkodda, karekodda) çift d tek d gibi duyuluyordu ("barkoda").
   // Ek ayrı söylenince cümle içinde 60 denemede 22 doğru (önce 30'da 0). "madde" gibi kök içi çift d'ye dokunulmaz.
-  const dd = vurgu && vurguHecesi == null && w.match(/^(.{4,}d)d([ae])$/);
+  const dd = AYAR.ddAyir && vurgu && vurguHecesi == null && w.match(/^(.{4,}d)d([ae])$/);
   if (dd) return [...kelimeFonem(dd[1], false), ' ', 'd', 'ˈ', dd[2] === 'a' ? 'a' : 'ɛ'];
   const sy = heceler(w);
   // Vurgulu hece: varsayılan son hece
@@ -81,18 +101,21 @@ export function kelimeFonem(word, vurgu = true, vurguHecesi = null) {
       }
       // İkiz patlamalı ünsüz uzatılır: madde -> madːɛ. İkiz k iki kez yazılır: "Dikkat." uzatma işaretiyle cümle içinde
       // 30 denemede 26, iki k ile 30 doğru duyuldu (docs/kararlar.md 9.18).
-      if (c === prev && c === 'k') { out.push('k'); continue; }
+      if (AYAR.ikizK && c === prev && c === 'k') { out.push('k'); continue; }
       // İkiz n ayrı söylenir: "Annem" tek parça yazılınca cümle içinde 20 denemede 5, ayrı yazılınca 16 doğru duyuldu.
-      if (c === prev && c === 'n') { out.push(' ', 'n'); continue; }
+      if (AYAR.ikizN && c === prev && c === 'n') { out.push(' ', 'n'); continue; }
       if (c === prev && 'bcçdgkpt'.includes(c)) { out.push('ː'); continue; }
       out.push(...unsuzSes(c, w, pos, prev, next, out));
     }
   });
   // Vurgusuz "ül + ünsüz" hecesi yutuluyordu (emülsiyon -> "emisyon", sülfat -> "süfat"). O heceye ikincil vurgu
   // verince cümle içinde 60 denemede doğru duyulma 40'tan 56'ya çıktı (docs/kararlar.md 9.18).
-  for (let i = 0; i < out.length - 2; i++) {
+  for (let i = 0; AYAR.ulVurgu && i < out.length - 2; i++) {
     if (out[i] === 'ø' && out[i - 1] !== 'ˈ' && out[i + 1] === 'l' && out[i + 2] && !UNLU_SES.has(out[i + 2]) && out[i + 2] !== 'ˈ') { out.splice(i, 0, 'ˌ'); i++; }
   }
+  // "klorür" ve "hidroklorür" hep "klorur" duyuluyordu (20 denemede 0). Son hecedeki ü iki kez yazılınca
+  // klorür 20'de 16, hidroklorür 20'de 10-11 doğru duyuldu; uzatma işareti ve üç ü daha kötüydü (kararlar 11.3).
+  if (AYAR.urCift && /(klor|flor)ür$/.test(w) && out[out.length - 1] === 'r' && out[out.length - 2] === 'ø') out.splice(out.length - 1, 0, 'ø');
   return ğBirlestir(out);
 }
 
@@ -116,7 +139,7 @@ function unluSes(c, closed, final, coda) {
     case 'ı': return 'ɯ';
     // Kapalı hecede l, m, n önünde açık e (æ). l önünde ɛ denendi: tek kelimelik denemede iyi göründü ama cümle içinde
     // "çözelti" 30'da 30'dan 22'ye düştü (docs/kararlar.md 9.18); æ kaldı.
-    case 'e': return closed && /^[lmn]/.test(coda) ? 'æ' : (closed || final) ? 'ɛ' : 'e';
+    case 'e': return closed && /^[lmn]/.test(coda) ? AYAR.genizE : (closed || final) ? 'ɛ' : 'e';
     case 'i': case 'î': return (closed || final) ? 'ɪ' : 'i';
     case 'u': case 'û': return (closed || final) ? 'ʊ' : 'u';
     case 'o': return (closed || final) ? 'ɔ' : 'o';
@@ -154,6 +177,7 @@ function unsuzSes(c, w, pos, prev, next, out) {
       // Sonraki ünlü art ise kalın, e/ö/ü ise ince; i'den önce önceki ünlüye bakılır (kilo ɫ, bulin ɫ, kalem l)
       const nv = isV(next) ? next : '';
       const pv = [...w.slice(0, pos)].reverse().find(isV) || '';
+      if (AYAR.inceL.some((k) => w.startsWith(k) && pos < k.length)) return ['l'];      // ilaç: l ince söylenir
       if (nv && KALIN.has(nv)) return ['ɫ'];
       if (nv && /[eöüâ]/.test(nv)) return ['l'];
       if (nv) return [KALIN.has(pv) ? 'ɫ' : 'l'];
@@ -184,13 +208,15 @@ function unsuzSes(c, w, pos, prev, next, out) {
  */
 // Duraktan önceki m ve n zayıf çıkıyor, birbirine karışıyordu ("sildim" -> sildin, "ilacım" -> ilacın). Durak öncesinde
 // iki kez yazılınca cümle içinde 132 denemede doğru duyulma 99'dan 118'e çıktı; uzatma işareti (ː) daha kötüydü (62).
-function sonGenizli(out) { const s = out[out.length - 1]; if (s === 'm' || s === 'n') out.push(s); }
+function sonGenizli(out) { const s = out[out.length - 1]; if (AYAR.sonGenizli && (s === 'm' || s === 'n')) out.push(s); }
 
 export function cumleFonem(text) {
   const out = [];
   const tokens = String(text).match(/[a-zA-ZçğıöşüâîûÇĞİÖŞÜÂÎÛ]+|[,.!?:;]/g) || [];
   tokens.forEach((t, i) => {
-    if (/^[,.!?:;]$/.test(t)) { sonGenizli(out); out.push(t); return; }
+    // İki nokta ve noktalı virgül sesin eğitim verisinde hiç yok; model orada rastgele bir ses çıkarıyor
+    // ("yirmi: alınmadı" -> "yirmik alınmadı"). İkisi de virgül gibi okunur (kararlar 9.24).
+    if (/^[,.!?:;]$/.test(t)) { if (AYAR.sonGenizli !== 'son' || i === tokens.length - 1) sonGenizli(out); out.push(t === ':' || t === ';' ? ',' : t); return; }
     if (out.length && out[out.length - 1] !== ' ') out.push(' ');
     out.push(...kelimeFonem(t));
   });

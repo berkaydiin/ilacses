@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 AD = sys.argv[sys.argv.index('--derlem') + 1] if '--derlem' in sys.argv else 'genel'
 TMP = Path(os.environ.get('TARAMA_TMP') or '/tmp/tarama' + ('' if AD == 'genel' else '-' + AD)); TMP.mkdir(exist_ok=True)
 RAPOR = ROOT / ('docs/olcumler/telaffuz-tarama.json' if AD == 'genel' else f'docs/olcumler/telaffuz-tarama-{AD}.json')
+if os.environ.get('TARAMA_TMP'): RAPOR = TMP / 'rapor.json'      # deneme koşuları depodaki raporu ezmesin
 ASR = Path('/tmp/asr/sherpa-onnx-whisper-turbo')
 SURE = float(sys.argv[sys.argv.index('--sure') + 1]) if '--sure' in sys.argv else 480
 T_BASLA = time.time()
@@ -48,14 +49,14 @@ if not DERLEM.exists() and AD == 'sayilar':
     for _ in range(10):
         c.append(f'Dikkat. Bu kutunun son kullanma tarihi geçmiş. Tarih {random.randint(1, 28)} {random.choice(AY)} {random.randint(2024, 2026)}, {random.randint(2, 300)} gün önce doldu.')
     for hm in ['08:00', '08:30', '09:15', '12:00', '12:45', '13:05', '18:30', '20:00', '20:04', '21:45', '22:10', '23:59', '00:30', '07:07']:
-        c.append(f'{random.choice(["Sabah", "Öğle", "Akşam", "Gece"])} dozu zamanı, {hm}. Henüz almadın.')
+        c.append(f'{random.choice(["Sabah", "Öğle", "Akşam", "Gece"])} dozu zamanı, saat {hm}. Henüz almadın.')
     for d in ['0,5 miligram', '2,5 miligram', '12,5 mikrogram', '0,25 mikrogram', '1000 miligram', '850 miligram', '37,5 miligram',
               'her 5 mililitrede 250 miligram', 'her mililitrede 100 ünite', 'yüzde 0,9 sodyum klorür', 'yüzde 5 dekstroz',
               '50000 ünite', '1 virgül 5 mililitre', '160 miligram 12,5 miligram', '30 adet', '28 film kaplı tablet', '100 mililitre şurup']:
         c.append(f'İlaç {d}.')
     for _ in range(8):
         c.append(f'Bugün {random.randint(2, 6)} doz var, {random.randint(1, 2)} tanesi kaldı. Bu ilacı {random.randint(2, 55)} dakika önce aldın.')
-    c += ['Bu ilacı 3 saat önce aldın.', '23.111 ilaç yüklendi.', 'Bu kutu 7 Ocak tarihine kadar kullanılabilir.', '1 yıl 1 ay var.', '11 ay var.', '2 gün var.']
+    c += ['Bu ilacı 3 saat önce aldın.', 'İlaç listesi yüklendi: 23.111 ilaç.', 'Bu kutu 7 Ocak tarihine kadar kullanılabilir.', '1 yıl 1 ay var.', '11 ay var.', '2 gün var.']
     DERLEM.write_text(json.dumps([['sayı', t] for t in c], ensure_ascii=False), encoding='utf-8')
 if not DERLEM.exists():
     random.seed(11)
@@ -96,6 +97,7 @@ import {{ readFileSync }} from 'node:fs';
 import {{ okunus, sozlukYukle }} from './js/ses/okunus.js'; import {{ cumleFonem }} from './js/ses/fonem.js';
 import {{ parcala }} from './js/ses/parcala.js';
 sozlukYukle(JSON.parse(readFileSync('data/ses-sozluk.json')));
+const F = await import('./js/ses/fonem.js'); if (process.env.SES_AYAR) F.ayarla(JSON.parse(process.env.SES_AYAR));   // başka ses için kural denemesi
 console.log(JSON.stringify({inp}.map(t => ({{ okunus: okunus(t), parcalar: parcala(t).map(p => [p, cumleFonem(p).join('')]) }}))));""")
     from piper.phonemize_espeak import EspeakPhonemizer
     esp = EspeakPhonemizer()
@@ -107,11 +109,16 @@ fon = json.loads(FON.read_text(encoding='utf-8'))
 # 2. Ses modeli (uygulamadaki sıkıştırılmış model, uygulamadaki hız)
 import onnxruntime as ort
 MODEL = TMP / 'tr.onnx'
-if not MODEL.exists(): MODEL.write_bytes(gzip.decompress((ROOT / 'vendor/ses/tr-dfki-int8.onnx.gz').read_bytes()))
-cfg = json.loads((ROOT / 'vendor/ses/tr-dfki.json').read_text(encoding='utf-8'))
+if not MODEL.exists(): MODEL.write_bytes(gzip.decompress((ROOT / 'vendor/ses/tr-dfki2-int8.onnx.gz').read_bytes()))
+# Başka bir sesi aynı metinlerle denemek için: TARAMA_MODEL=dosya.onnx, TARAMA_OLCEK="gürültü,uzunluk,gürültü_w"
+if os.environ.get('TARAMA_MODEL'): MODEL = Path(os.environ['TARAMA_MODEL'])
+cfg = json.loads((ROOT / 'vendor/ses/tr-dfki2.json').read_text(encoding='utf-8'))
 MAP, SR, INF = cfg['phoneme_id_map'], cfg['audio']['sample_rate'], cfg['inference']
 so = ort.SessionOptions(); so.intra_op_num_threads = 2
 S = ort.InferenceSession(str(MODEL), so, providers=['CPUExecutionProvider'])
+
+
+OLCEK = [float(x) for x in os.environ['TARAMA_OLCEK'].split(',')] if os.environ.get('TARAMA_OLCEK') else [INF['noise_scale'], INF['length_scale'] * 0.9, INF['noise_w']]   # 0.9: js/ses/isci.js'teki YAVAS
 
 
 def synth(f, seed):
@@ -122,7 +129,7 @@ def synth(f, seed):
     ids += MAP['$']
     x = np.array([ids], dtype=np.int64)
     a = S.run(None, {'input': x, 'input_lengths': np.array([x.shape[1]], dtype=np.int64),
-                     'scales': np.array([INF['noise_scale'], INF['length_scale'] * 1.1, INF['noise_w']], dtype=np.float32)})[0].squeeze()
+                     'scales': np.array(OLCEK, dtype=np.float32)})[0].squeeze()
     return a / max(1e-6, np.abs(a).max()) * 0.9
 
 
@@ -140,7 +147,7 @@ if not PAKET.exists():
     for i, o in enumerate(fon):
         # Süre tahmini bol tutulur: klip 30 saniyeyi geçerse tanıyıcı sonunu atar ve o kelimeler yanlış sayılırdı
         d = sum(len(f) * 0.1 + (0.5 if re.search(r'[.!?]$', p_) else 0.25) for p_, f in o['parcalar']) + 0.5
-        if cur and dur + d > 21: paketler.append(cur); cur, dur = [], 0.0
+        if cur and dur + d > float(os.environ.get('TARAMA_PAKET_SN') or 21): paketler.append(cur); cur, dur = [], 0.0
         cur.append(i); dur += d
     if cur: paketler.append(cur)
     PAKET.write_text(json.dumps(paketler))
@@ -191,13 +198,16 @@ sonuclar = [json.loads(p.read_text(encoding='utf-8')) for p in sorted(TMP.glob('
 hyps_o = node(f"""import {{ okunus }} from './js/ses/okunus.js'; console.log(JSON.stringify({json.dumps([r[k] for r in sonuclar for k in ('parcalar', 'espeak')], ensure_ascii=False)}.map(t => okunus(t))));""")
 say = {}                                        # (kaynak, kategori) -> [yanlış kelime, kelime, yanlış harf, harf]
 suphe, ikisi = {}, {}
-kesik = 0
+kesik = 0; kesikler = []
+# İki koşuyu aynı paketlerde karşılaştırmak için: TARAMA_HARIC="3,7" o paketleri bu raporda da saymaz
+HARIC = {int(x) for x in (os.environ.get('TARAMA_HARIC') or '').split(',') if x.strip()}
 for r_i, r in enumerate(sonuclar):
     ref_w, ref_item = [], []
     for i in r['items']:
         ws = kel(fon[i]['okunus']); ref_w += ws; ref_item += [i] * len(ws)
     # Tanıyıcı uzun klipte yazmayı erken bırakabiliyor (belirteç sınırı); o paketler sayılmaz
-    if r.get('uzun') or min(len(kel(hyps_o[2 * r_i])), len(kel(hyps_o[2 * r_i + 1]))) < 0.75 * len(ref_w): kesik += 1; continue
+    if r.get('uzun') or min(len(kel(hyps_o[2 * r_i])), len(kel(hyps_o[2 * r_i + 1]))) < 0.75 * len(ref_w): kesik += 1; kesikler.append(r_i); continue
+    if r_i in HARIC: continue
     yanlis = {}
     rf = [katla(w) for w in ref_w]
     for kaynak, h in (('parcalar', hyps_o[2 * r_i]), ('espeak', hyps_o[2 * r_i + 1])):
@@ -220,7 +230,7 @@ for r_i, r in enumerate(sonuclar):
             ikisi.setdefault(w, []).append({'duyulan': yanlis['parcalar'][k], 'kaynak': it[0]})
 oran = lambda kaynak, c, j: round(say[(kaynak, c)][j] / max(1, say[(kaynak, c)][j + 1]), 4)
 rapor = {
-    'metin': sum(len(r['items']) for r in sonuclar), 'kelime': say[('parcalar', 'toplam')][1], 'sayilmayan_kesik_paket': kesik,
+    'metin': sum(len(r['items']) for r in sonuclar), 'kelime': say[('parcalar', 'toplam')][1], 'sayilmayan_kesik_paket': kesik, 'kesik_paketler': kesikler,
     'kelime_hata_orani_bizim_fonemler': oran('parcalar', 'toplam', 0),
     'kelime_hata_orani_espeak_fonemleri': oran('espeak', 'toplam', 0),
     'harf_hata_orani_bizim_fonemler': oran('parcalar', 'toplam', 2),

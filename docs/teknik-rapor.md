@@ -8,8 +8,8 @@ sentetik görüntüler. Gerçek telefonda ve gerçek kutuyla yapılmış ölçü
 
 | Test | Sonuç | Tarih |
 |---|---|---|
-| Birim testleri (`node --test test/unit.test.mjs`) | 86 geçti, 0 kaldı | bu raporla birlikte |
-| Uçtan uca (`test/e2e.py`, gerçek Chrome) | 179/179 kontrol geçti | 2026-12-12 |
+| Birim testleri (`node --test test/unit.test.mjs`) | 87 geçti, 0 kaldı | bu raporla birlikte |
+| Uçtan uca (`test/e2e.py`, gerçek Chrome) | 182/182 kontrol geçti | 2026-12-12 |
 | Sentetik kutu sahneleri: bulucu / çözücü | 12/12 buldu, 12/12 okudu, kodsuz 1 sahnede yanlış alarm 0 | 2026-12-10 |
 | Erişilebilirlik denetimi (WCAG 2.1 AA, `test/a11y_audit.py`) | 92/92 ekran-ayar birleşimi temiz | 2026-12-12 |
 
@@ -31,10 +31,10 @@ Uçtan uca: kamera sırayla karanlık, parlamalı ve bulanık kutu gösterdi (6'
 | Uyarı | Süre |
 |---|---|
 | karanlık (sesli kip) | 1,9 sn |
-| parlama (sesli kip) | 6,8 sn |
+| parlama (sesli kip) | 7,1 sn |
 | bulanıklık (sesli kip) | 12,9 sn |
-| karanlık (ekran okuyucu kipi) | 1,9 sn |
-| parlama (ekran okuyucu kipi) | 7,1 sn |
+| karanlık (ekran okuyucu kipi) | 2,0 sn |
+| parlama (ekran okuyucu kipi) | 7,2 sn |
 | bulanıklık (ekran okuyucu kipi) | 12,9 sn |
 
 ## Performans
@@ -68,19 +68,19 @@ Bu bilgisayarda Node ile (Intel(R) Xeon(R) Processor @ 2.80GHz, Node v22.23.5), 
 | karekod-uyusmaz | 284, 281, 266 | 2027-05-31 | high | uyari |
 | karekod-bulanik-yazi | 476, 606, 554 | yok | - | sessiz |
 
-Tarayıcıda (uçtan uca, başsız Chrome): fotoğraf seçildikten sonra yazıdaki tarihin söylenmesine kadar geçen süre, Tesseract'ın o oturumdaki ilk yüklenmesi dahil: sesli kip 1,8 sn; ekran okuyucu kipi 1,7 sn.
+Tarayıcıda (uçtan uca, başsız Chrome): fotoğraf seçildikten sonra yazıdaki tarihin söylenmesine kadar geçen süre, Tesseract'ın o oturumdaki ilk yüklenmesi dahil: sesli kip 1,8 sn; ekran okuyucu kipi 1,9 sn.
 
 ## Uygulamanın kendi sesi
 
-Bilgisayardaki tarayıcıda (telefon değil): ilk ses ortanca 414 ms, gerçek zaman çarpanı 0,278 (1 saniyelik ses 278 ms'de üretiliyor). Model önbellekten 4,1 sn'de açılıyor.
+Bilgisayardaki tarayıcıda (telefon değil): ilk ses ortanca 490 ms, gerçek zaman çarpanı 0,251 (1 saniyelik ses 251 ms'de üretiliyor). Model önbellekten 3,1 sn'de açılıyor.
 
-Anlaşılırlık: metin sese çevrilip bir konuşma tanıyıcıyla (Whisper large-v3-turbo, bu bilgisayarda) yeniden yazıya döküldü. Karşılaştırma için aynı metinler sesin eğitildiği eSpeak fonemleriyle de üretildi.
+Anlaşılırlık: metin sese çevrilip bir konuşma tanıyıcıyla (Whisper large-v3-turbo, bu bilgisayarda) yeniden yazıya döküldü. Uygulamanın sesi 1.11.0'da aynı sesin yeniden eğitilmiş sürümüne geçti; tablo iki sesi aynı metinle, aynı konuşma hızında, ikişer koşuda karşılaştırıyor (yanlış duyulan kelime oranı).
 
-| Metin kümesi | Kelime | Yanlış duyulan (bizim kurallar) | Yanlış duyulan (eSpeak) |
+| Metin kümesi | Kelime | Önceki ses | Uygulamadaki ses |
 |---|---|---|---|
-| Uygulamanın söylediği cümleler | 948 | %2,4 | %3,5 |
-| Sayı, tarih, saat, doz | 720 | %0,6 | %1,1 |
-| İlaç adları, etken maddeler, sık kelimeler | 3.364 | %10,8 | %14,3 |
+| Sayı, tarih, saat, doz | 736 | %1,36 ve %1,36 | %0,68 ve %0,54 |
+| Uygulamanın söylediği cümleler | 957 | %2,09 ve %2,40 | %1,04 ve %1,46 |
+| İlaç adı, etken madde, arayüz metni (638 metnin üçte biri) | 1.111 | %10,53 ve %10,35 | %8,73 ve %8,37 |
 
 ## Güvenlik
 

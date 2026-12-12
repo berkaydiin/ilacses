@@ -16,7 +16,7 @@ import { QUALITY } from './quality-config.js';
 
 export const QUALITY_TEXT = {
   karanlik: 'Görüntü karanlık. Işığı açarsan ya da kutuyu ışığa yaklaştırırsan daha kolay okurum.',
-  parlama: 'Kutunun üstünde parlama var. Kutuyu biraz eğersen yansıma kaybolur.',
+  parlama: 'Kutunun üstünde parlama var. Kutuyu biraz yatırırsan yansıma kaybolur.',
   bulanik: 'Görüntü bulanık. Telefonu kıpırdatmadan, kutudan biraz uzakta tut.',
 };
 

@@ -38,7 +38,7 @@ export class KendiSes {
       this.isci.onmessage = (e) => {
         const m = e.data;
         if (m.tip === 'ilerleme') { this.oran = m.oran; this.ondurum?.('iniyor', this); }
-        else if (m.tip === 'hazir') { this.olcum.yukleme = m.sure; this.#durum('hazir', { oran: 1 }); resolve(true); }
+        else if (m.tip === 'hazir') { this.olcum.yukleme = m.sure; this.#durum('hazir', { oran: 1, oncekiModel: !!m.onceki }); resolve(true); }
         else if (m.tip === 'hata' && m.asama === 'yukle') { this.#durum('hata', { hataMesaji: m.mesaj }); resolve(false); }
         else this.#mesaj(m);
       };

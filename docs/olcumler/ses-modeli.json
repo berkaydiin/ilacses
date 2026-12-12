@@ -1,12 +1,12 @@
 {
- "model_asil_bayt": 63201294,
- "model_int8_bayt": 16630942,
+ "model_asil_bayt": 63221984,
+ "model_int8_bayt": 16651632,
  "cumle": 18,
- "mcd_int8_ile_asil_db_ortalama": 2.79,
- "mcd_int8_ile_asil_db_en_kotu": 3.74,
- "mcd_asil_iki_tohum_db_ortalama": 9.93,
- "rtf_asil_tek_is_parcacigi": 0.087,
- "rtf_int8_tek_is_parcacigi": 0.087,
+ "mcd_int8_ile_asil_db_ortalama": 1.99,
+ "mcd_int8_ile_asil_db_en_kotu": 2.53,
+ "mcd_asil_iki_tohum_db_ortalama": 7.15,
+ "rtf_asil_tek_is_parcacigi": 0.092,
+ "rtf_int8_tek_is_parcacigi": 0.094,
  "not": "MCD: düşük daha yakın. RTF: 1 sn ses için harcanan saniye; ölçüm bu geliştirme bilgisayarında (Python onnxruntime), telefonda değil.",
- "model_int8_gzip_bayt": 14358903
+ "model_int8_gzip_bayt": 14424727
 }

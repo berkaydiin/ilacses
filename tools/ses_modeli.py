@@ -1,5 +1,5 @@
 """Uygulamanın kendi sesi için modeli hazırlar ve ölçer.
-1. Piper tr_TR-dfki-medium modelinin ağırlıklarını 8 bit tam sayıya (int8, kanal başına ölçek) sıkıştırır:
+1. Piper tr_TR-dfki-medium modelinin (11 Aralık 2026'da yeniden eğitilen sürüm) ağırlıklarını 8 bit tam sayıya (int8, kanal başına ölçek) sıkıştırır:
    63 MB -> ~17 MB. Hesap yine 32 bit kayan noktada yapılır (DequantizeLinear yüklemede bir kez çözülür),
    bu yüzden hız ve ses asıl modele çok yakın kalır. (onnxruntime'ın dinamik int8'i denendi: hem daha
    yavaş hem ses asıl modelden belirgin uzaklaştı; ölçüm docs/kararlar.md'de.)
@@ -8,7 +8,7 @@
    kendi rastgeleliğinden (iki farklı tohum) doğan farkı da ölçer.
 3. Hızı ölçer: üretim süresi / ses süresi (gerçek zaman çarpanı, RTF; bu bilgisayarda, tek iş parçacığı).
 Kullanım: python3 tools/ses_modeli.py /yol/tr_TR-dfki-medium.onnx
-Çıktı: vendor/ses/tr-dfki-int8.onnx.gz (uygulama tarayıcıda açar), vendor/ses/tr-dfki.json,
+Çıktı: vendor/ses/tr-dfki2-int8.onnx.gz (uygulama tarayıcıda açar), vendor/ses/tr-dfki2.json,
 docs/olcumler/ses-modeli.json, /tmp/ses-ornek/*.wav (asıl ve sıkıştırılmış modelle aynı cümleler)"""
 import json, os, subprocess, sys, time, wave
 from pathlib import Path
@@ -18,7 +18,8 @@ from scipy.signal import stft
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = Path(sys.argv[1]); OUT = ROOT / 'vendor/ses'; OUT.mkdir(parents=True, exist_ok=True)
-Q = Path('/tmp/tr-dfki-int8.onnx')
+AD = 'tr-dfki2'                       # dosya adı: sesin ikinci sürümü (ilki 1.10.x'te kullanıldı)
+Q = Path(f'/tmp/{AD}-int8.onnx')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from onnx_int8 import agirlik_int8
 
@@ -26,15 +27,15 @@ if not Q.exists():
     agirlik_int8(SRC, Q)
 cfg = json.loads(Path(str(SRC) + '.json').read_text(encoding='utf-8'))
 small = {k: cfg[k] for k in ('audio', 'inference', 'phoneme_id_map')}
-small['lisans'] = 'Ses: Piper tr_TR-dfki-medium (Rhasspy). Veri seti DFKI, CC BY-NC-SA 4.0. 8 bit sıkıştırma: İlaçSes.'
-(OUT / 'tr-dfki.json').write_text(json.dumps(small, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+small['lisans'] = 'Ses: Piper tr_TR-dfki-medium, 11 Aralık 2026 sürümü (Rhasspy). Veri seti DFKI, CC BY-NC-SA 4.0. 8 bit sıkıştırma: İlaçSes.'
+(OUT / f'{AD}.json').write_text(json.dumps(small, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 SR = cfg['audio']['sample_rate']; MAP = cfg['phoneme_id_map']
 
-TEXTS = ['Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet.', 'İlaç grubu: kalp ve tansiyon ilacı, beta bloker.',
+TEXTS = ['Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet.', 'İlaç grubu: kalp ve tansiyon ilacı, beta engelleyici.',
          'Etken madde: nebivolol hidroklorür.', 'Son kullanma tarihi 30 Nisan 2028. 1 yıl 5 ay var.',
          'Akşam dozu zamanı, saat 20:00. Henüz almadın.', 'Görüntü bulanık. Telefonu kıpırdatmadan, kutudan biraz uzakta tut.',
-         'Kutunun üstünde parlama var. Kutuyu biraz eğersen yansıma kaybolur.', 'Dikkat! Bu ilacın son kullanma tarihi geçmiş. Kullanma.',
-         'Kod görünmüyor. Kutuyu yavaşça çevir, başka bir yüzünü dene.', 'Kaydettim: Tansiyon ilacım, saat 20:04.']
+         'Kutunun üstünde parlama var. Kutuyu biraz yatırırsan yansıma kaybolur.', 'Dikkat! Bu ilacın son kullanma tarihi geçmiş. Kullanma.',
+         'Kodu göremiyorum. Kutuyu yavaşça çevir, başka bir yüzünü dene.', 'Kaydettim: Tansiyon ilacım, saat 20:04.']
 ph = json.loads(subprocess.run(['node', '--input-type=module', '-e', f"""
 import {{ okunus }} from '{ROOT}/js/ses/okunus.js'; import {{ cumleFonem, cumleler }} from '{ROOT}/js/ses/fonem.js';
 const t = {json.dumps(TEXTS, ensure_ascii=False)};
@@ -50,7 +51,8 @@ def sess(path):
     o = ort.SessionOptions(); o.intra_op_num_threads = 1; o.inter_op_num_threads = 1
     return ort.InferenceSession(str(path), o, providers=['CPUExecutionProvider'])
 
-def synth(s, fon, noise=(0.667, 0.8), seed=0):
+NOISE = (cfg['inference']['noise_scale'], cfg['inference']['noise_w'])
+def synth(s, fon, noise=NOISE, seed=0):
     np.random.seed(seed)
     x = np.array([ids(fon)], dtype=np.int64)
     scales = np.array([noise[0], 1.0, noise[1]], dtype=np.float32)
@@ -101,7 +103,7 @@ res = {'model_asil_bayt': os.path.getsize(SRC), 'model_int8_bayt': os.path.getsi
        'not': 'MCD: düşük daha yakın. RTF: 1 sn ses için harcanan saniye; ölçüm bu geliştirme bilgisayarında (Python onnxruntime), telefonda değil.'}
 (ROOT / 'docs/olcumler/ses-modeli.json').write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
 import gzip, shutil
-with open(Q, 'rb') as f, gzip.open(OUT / 'tr-dfki-int8.onnx.gz', 'wb', compresslevel=9) as g: shutil.copyfileobj(f, g)
-res['model_int8_gzip_bayt'] = os.path.getsize(OUT / 'tr-dfki-int8.onnx.gz')
+with open(Q, 'rb') as f, gzip.open(OUT / f'{AD}-int8.onnx.gz', 'wb', compresslevel=9) as g: shutil.copyfileobj(f, g)
+res['model_int8_gzip_bayt'] = os.path.getsize(OUT / f'{AD}-int8.onnx.gz')
 (ROOT / 'docs/olcumler/ses-modeli.json').write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
 print(json.dumps(res, ensure_ascii=False, indent=1))

@@ -1,25 +1,25 @@
 {
  "ortam": "Chromium (Playwright), WebAssembly tek iş parçacığı, geliştirme bilgisayarı; telefon değil",
  "yukleme_ilk_ms": {
-  "toplam": 4579,
-  "indirme_ve_acma": 654,
-  "oturum": 3527,
-  "isinma": 320
+  "toplam": 3639,
+  "indirme_ve_acma": 986,
+  "oturum": 2168,
+  "isinma": 406
  },
  "yukleme_onbellekten_ms": {
-  "toplam": 4089,
-  "indirme_ve_acma": 394,
-  "oturum": 3283,
-  "isinma": 363
+  "toplam": 3097,
+  "indirme_ve_acma": 353,
+  "oturum": 2314,
+  "isinma": 391
  },
  "ilk_ses_ms": {
-  "sonuç (uzun)": 409,
-  "tarihi geçmiş": 290,
-  "kod görünmüyor": 420,
-  "sola kaydır": 573,
-  "bulanık": 348,
-  "kaydettim": 530
+  "sonuç (uzun)": 429,
+  "tarihi geçmiş": 872,
+  "kod görünmüyor": 313,
+  "sola kaydır": 590,
+  "bulanık": 354,
+  "kaydettim": 552
  },
- "ilk_ses_ms_ortanca": 414.5,
- "gercek_zaman_carpani": 0.278
+ "ilk_ses_ms_ortanca": 490.5,
+ "gercek_zaman_carpani": 0.251
 }

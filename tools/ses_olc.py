@@ -14,7 +14,7 @@ URL = 'http://localhost:8765/index.html'
 CUMLELER = [
     'Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet. İlaç grubu: kalp ve tansiyon ilacı, beta bloker. Etken madde: nebivolol hidroklorür. Son kullanma tarihi 30 Nisan 2028. 1 yıl 5 ay var. Akşam dozu zamanı, saat 20:00. Henüz almadın.',
     'Dikkat! Bu ilacın son kullanma tarihi geçmiş. Kullanma.',
-    'Kod görünmüyor. Kutuyu yavaşça çevir, başka bir yüzünü dene.',
+    'Kodu göremiyorum. Kutuyu yavaşça çevir, başka bir yüzünü dene.',
     'Telefonu biraz sola kaydır.',
     'Görüntü bulanık. Telefonu kıpırdatmadan, kutudan biraz uzakta tut.',
     'Kaydettim: Tansiyon ilacım, saat 20:04.',

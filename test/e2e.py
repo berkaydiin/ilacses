@@ -7,7 +7,7 @@
 
 Kontrol edilenler:
   1. İlk açılış penceresi, ana sayfa
-  2. Kamera açılır, kod yokken "Kod görünmüyor" uyarısı
+  2. Kamera açılır, kod yokken "Kodu göremiyorum" uyarısı
   3. Kod solda ve bulanıkken yön tarifi
   4. Kod ortaya gelince okunur, ilaç adı ve tarih söylenir
   5. Dolaba ekleme, tekrar okutunca kısa ad söylenmesi, "Aldım" sonrası çift doz uyarısı
@@ -148,7 +148,7 @@ with sync_playwright() as p:
     check('kamera açılır', wait_spoken(page, r'Kamera açık', 5))
     check('fener yoksa fener düğmesi gizli', not page.is_visible('#btn-torch'))
     check('geliştirici ölçümleri normal kipte görünmez', not page.is_visible('#dev-stats'))
-    nocode = wait_spoken(page, r'Kod görünmüyor', 8)
+    nocode = wait_spoken(page, r'Kodu göremiyorum', 8)
     check('kod yokken uyarı', nocode, nocode or '')
     page.screenshot(path=SHOTS / '03-tarama.png')
     page.wait_for_selector('#view-result:not([hidden])', timeout=30000)
@@ -423,7 +423,7 @@ with sync_playwright() as p:
     })()''')
     n0 = len(spoken(page))
     page.click('#btn-scan')
-    stopped = wait_new(page, r'İki dakikadır kod görmedim', n0, 15)
+    stopped = wait_new(page, r'İki dakikadır kodu göremedim', n0, 15)
     page.wait_for_timeout(400)
     check('boşta kalan kamera kendiliğinden kapanır', stopped and not page.evaluate('ilacses.scanner.running') and page.evaluate('ilacses.view') == 'home')
     page.reload(); page.wait_for_selector('#btn-scan')
@@ -477,7 +477,7 @@ with sync_playwright() as p:
     page.reload(); page.wait_for_selector('#view-settings:not([hidden])'); page.wait_for_timeout(1500)
     check('silinen liste açılışta geri gelmez', page.evaluate('ilacses.db.count()') == 0 and page.is_visible('#btn-restore-db'))
     page.click('#btn-restore-db')
-    wait_js(page, '/ilaç yüklendi/.test(document.querySelector("#db-status").textContent)', timeout=40000)
+    wait_js(page, '/İlaç listesi yüklendi/.test(document.querySelector("#db-status").textContent)', timeout=40000)
     check('hazır liste geri yüklenir', page.evaluate('ilacses.db.count()') > 20000, page.inner_text('#db-status'))
 
     # Bütün verileri sil: geçmiş de silinir
@@ -705,6 +705,40 @@ with sync_playwright() as p:
     KSPY = """window.__kendiSesTest = true; window.__kaynak = [];
       const _st = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...a) { window.__kaynak.push(+this.buffer.duration.toFixed(2)); return _st.apply(this, a); };"""
+    # Güncelleme: telefonda önceki ses modeli duruyorsa uygulamanın kendi sesi kesilmez. O açılışta önceki model konuşur
+    # (kendi kurallarıyla), yenisi arkada iner; sonraki açılışta yenisi konuşur ve önceki dosyalar silinir.
+    # Önceki dosyalar depoda olmadığı için içerik olarak bugünkü model önceki adlarla önbelleğe konur: sınanan şey geçiş yoludur.
+    ectx = ob.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR')
+    ep0 = ectx.new_page(); ep0.goto(URL.replace('index.html', 'manifest.webmanifest'))
+    ep0.evaluate("""async () => { const c = await caches.open('ilacses-ses-1');
+      for (const [eski, yeni] of [['vendor/ses/tr-dfki-int8.onnx.gz', 'vendor/ses/tr-dfki2-int8.onnx.gz'], ['vendor/ses/tr-dfki.json', 'vendor/ses/tr-dfki2.json']])
+        await c.put(new URL(eski, location.href).href, new Response(await (await fetch(new URL(yeni, location.href))).blob())); }""")
+    ep0.close()
+    ectx.add_init_script(KSPY + FAKE_TTS + LIVE + """try { localStorage.setItem('ilacses.ayarlar.v1', JSON.stringify({ onboarded: true, onboardVersion: 2, mode: 'ses' }));
+      sessionStorage.setItem('ilacses.ipucu', '1'); } catch (e) {}""")
+    ONB = """async () => { const c = await caches.open('ilacses-ses-1'); return (await c.keys()).map(r => r.url.split('/').pop()).sort(); }"""
+    def ac_ve_soyle():
+        ep = ectx.new_page(); ep.goto(URL); wait_js(ep, 'window.ilacses && ilacses.kendi', timeout=10000)
+        ep.mouse.click(200, 300)
+        wait_js(ep, "['hazir', 'hata'].includes(ilacses.kendi.durum)", timeout=90000)
+        ep.evaluate("""() => { window.__bitti = false; ilacses.speaker.onend = () => { window.__bitti = true; }; ilacses.speaker.say('Dikkat. Bu ilaç bitiyor.', 'high'); }""")
+        try: wait_js(ep, 'window.__bitti', timeout=40000)
+        except Exception: pass
+        return ep
+    ep = ac_ve_soyle(); ek = ep.evaluate('window.__kaynak')
+    check('güncellemeden sonraki ilk açılışta telefondaki önceki ses modeli konuşur (kendi kurallarıyla: "Dikkat." ayrı parça)',
+          ep.evaluate('ilacses.kendi.durum') == 'hazir' and ep.evaluate('ilacses.kendi.oncekiModel') is True and len(ek) == 2 and not any('Dikkat' in t for t in spoken(ep)),
+          f"durum {ep.evaluate('ilacses.kendi.durum')}, önceki {ep.evaluate('ilacses.kendi.oncekiModel')}, parçalar {ek}, {ep.evaluate('ilacses.kendi.hataMesaji || String()')}")
+    try: wait_js(ep, "(%s)().then(a => { window.__onb = a; }) && (window.__onb || []).includes('tr-dfki2-int8.onnx.gz')" % ONB, timeout=30000)
+    except Exception: pass
+    check('yeni ses modeli o sırada arkada iner', 'tr-dfki2-int8.onnx.gz' in ep.evaluate(ONB) and 'tr-dfki2.json' in ep.evaluate(ONB), str(ep.evaluate(ONB)))
+    ep.close()
+    ep = ac_ve_soyle(); ek = ep.evaluate('window.__kaynak'); onb = ep.evaluate(ONB)
+    check('sonraki açılışta yeni model konuşur ("Dikkat" sonraki cümleyle tek parça) ve önceki dosyalar silinir',
+          ep.evaluate('ilacses.kendi.oncekiModel') is False and len(ek) == 1 and 'tr-dfki-int8.onnx.gz' not in onb and 'tr-dfki.json' not in onb,
+          f"önceki {ep.evaluate('ilacses.kendi.oncekiModel')}, parçalar {ek}, önbellek {onb}")
+    ectx.close()
+
     for kosul in ['normal', 'inmez']:
         kctx = ob.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR')
         if kosul == 'inmez': kctx.route('**/vendor/ses/*.gz', lambda r: r.fulfill(status=404, body='yok'))
@@ -728,7 +762,7 @@ with sync_playwright() as p:
                   f'parça süreleri {kay}, konuşurken meşgul={busy}')
             onb = kp.evaluate("""async () => { const c = await caches.open('ilacses-ses-1'); return (await c.keys()).map(r => r.url.split('/').pop()).sort(); }""")
             check('kendi sesi dosyaları ayrı önbellekte (sürüm güncellemesinde silinmez)',
-                  {'ort-wasm-simd-threaded.wasm.gz', 'tr-dfki-int8.onnx.gz', 'tr-dfki.json'} <= set(onb), str(onb))
+                  {'ort-wasm-simd-threaded.wasm.gz', 'tr-dfki2-int8.onnx.gz', 'tr-dfki2.json'} <= set(onb), str(onb))
             # Uzun cümle konuşurken "Sustur": hemen susar
             n0 = kp.evaluate('window.__kaynak.length')
             kp.evaluate("ilacses.speaker.say('Bu uzun bir deneme cümlesidir, araya girip susturacağım. Sonraki cümleler hiç duyulmamalı. Hiç biri.', 'high')")

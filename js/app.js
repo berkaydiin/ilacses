@@ -15,7 +15,7 @@ import { parseExpiryText, decideOcr } from './skt.js';
 import { readText, ocrSupported, ocrReady, quadBox } from './ocr.js';
 import { displayName, speakableName, ingredientTr, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.10.6';
+export const VERSION = '1.11.0';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true, atcWarning: false };
@@ -54,7 +54,7 @@ const scanner = new Scanner({
   onState: () => {},
   onIdle: () => {
     scanner.stop();
-    speaker.say('İki dakikadır kod görmedim. Pil bitmesin diye kamerayı kapattım. Yeniden okutmak için "Kutuyu okut" düğmesine bas.', 'high');
+    speaker.say('İki dakikadır kodu göremedim. Pil bitmesin diye kamerayı kapattım. Yeniden okutmak için "Kutuyu okut" düğmesine bas.', 'high');
     location.hash = '#/';
   },
 });
@@ -1055,7 +1055,7 @@ $('#btn-restore-db').addEventListener('click', async () => {
   st.textContent = 'Liste yükleniyor';
   await db.clearProducts();
   const n = await db.ensureBundled((d, t) => { st.textContent = `Liste yükleniyor: ${Math.round(100 * d / t)}%`; });
-  st.textContent = n ? `${n.toLocaleString('tr-TR')} ilaç yüklendi.` : 'Liste yüklenemedi. İnternet bağlantını kontrol et.';
+  st.textContent = n ? `İlaç listesi yüklendi: ${n.toLocaleString('tr-TR')} ilaç.` : 'Liste yüklenemedi. İnternet bağlantını kontrol et.';
   speaker.say(st.textContent, 'high');
   renderSettings();
 });

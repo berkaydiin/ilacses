@@ -443,7 +443,7 @@ export function evaluateScan(parsed, product, cabinet, now = new Date(), { atcWa
   if (nick && spoken) nameSentence = `${nick}. ${spoken}.`;
   else if (spoken) nameSentence = `${spoken}.`;
   else {
-    nameSentence = 'Bu ilacın adı listemde yok.';
+    nameSentence = 'Bu ilacın adı listede yok.';
     bump('warning');
   }
 
@@ -503,7 +503,7 @@ export function evaluateScan(parsed, product, cabinet, now = new Date(), { atcWa
         facts.push({ label: 'Doz', value: `${slot} dozu alındı (${clockText(new Date(st.taken.ts)).replace('saat ', '')})`, tone: 'ok' });
       } else {
         flags.doseDue = true;
-        doseSentence = `${slot.charAt(0).toLocaleUpperCase('tr-TR') + slot.slice(1)} dozu zamanı, ${st.slot.hhmm}. Henüz almadın. Alınca "Aldım" düğmesine bas.`;
+        doseSentence = `${slot.charAt(0).toLocaleUpperCase('tr-TR') + slot.slice(1)} dozu zamanı, saat ${st.slot.hhmm}. Henüz almadın. Alınca "Aldım" düğmesine bas.`;
         facts.push({ label: 'Doz', value: `${slot} dozu, ${st.slot.hhmm}: alınmadı`, tone: 'warning' });
       }
     } else if (st?.hasSchedule && st.next) {

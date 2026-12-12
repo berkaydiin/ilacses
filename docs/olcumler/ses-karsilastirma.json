@@ -1,0 +1,699 @@
+{
+ "tarih": "2026-12-12",
+ "yontem": "Aynı metinler (uygulamanın bugünkü metni), iki ses de uygulamaya giren 8 bit sıkıştırılmış haliyle ve aynı konuşma hızında (aynı 20 cümle 258,1 sn ve 259,6 sn) seslendirildi; Whisper large-v3-turbo yeniden yazıya çevirdi. Her ses kendi kurallarıyla (js/ses/fonem.js: ESKI_SES ve AYAR). Paketler en çok 12 sn; tanıyıcının yarıda bıraktığı paketler iki seste de sayılmadı. Ölçüm bu bilgisayarda yapıldı, telefonda ya da dinleyicilerle değil.",
+ "sesler": {
+  "onceki": "Piper tr_TR-dfki-medium ilk sürüm (1.10.x), uzunluk çarpanı 1,1",
+  "yeni": "Piper tr_TR-dfki-medium 11 Aralık 2026 sürümü, uzunluk çarpanı 0,9"
+ },
+ "kumeler": {
+  "sayilar": {
+   "ad": "Sayı, tarih, saat, doz",
+   "onceki": [
+    {
+     "kelime": 736,
+     "kelime_hata_orani": 0.0136,
+     "harf_hata_orani": 0.0059,
+     "kategoriler": {
+      "sayı": {
+       "kelime": 736,
+       "kelime_hata": 0.0136
+      }
+     },
+     "en_sik_yanlislar": {
+      "almadın": [
+       3,
+       "ağlamadın"
+      ],
+      "kullanma": [
+       1,
+       "kulama"
+      ],
+      "henüz": [
+       1,
+       "hemiz"
+      ],
+      "mililitrede": [
+       1,
+       "milli te de"
+      ],
+      "klorür": [
+       1,
+       "klorur"
+      ],
+      "dekstroz": [
+       1,
+       "tekstos"
+      ],
+      "ünite": [
+       1,
+       "initi"
+      ],
+      "mililitre": [
+       1,
+       "milliti"
+      ]
+     }
+    },
+    {
+     "kelime": 736,
+     "kelime_hata_orani": 0.0136,
+     "harf_hata_orani": 0.016,
+     "kategoriler": {
+      "sayı": {
+       "kelime": 736,
+       "kelime_hata": 0.0136
+      }
+     },
+     "en_sik_yanlislar": {
+      "almadın": [
+       2,
+       "ağlamadın"
+      ],
+      "miligram": [
+       2,
+       "milidram"
+      ],
+      "kullanma": [
+       1,
+       "kulağıma"
+      ],
+      "dikkat": [
+       1,
+       "—"
+      ],
+      "dozu": [
+       1,
+       "dozlu"
+      ],
+      "klorür": [
+       1,
+       "kırılır"
+      ],
+      "dekstroz": [
+       1,
+       "tekstroz"
+      ],
+      "ünite": [
+       1,
+       "lüniti"
+      ]
+     }
+    }
+   ],
+   "yeni": [
+    {
+     "kelime": 736,
+     "kelime_hata_orani": 0.0068,
+     "harf_hata_orani": 0.0025,
+     "kategoriler": {
+      "sayı": {
+       "kelime": 736,
+       "kelime_hata": 0.0068
+      }
+     },
+     "en_sik_yanlislar": {
+      "yedi": [
+       1,
+       "idi"
+      ],
+      "zamanı": [
+       1,
+       "zamanlı"
+      ],
+      "klorür": [
+       1,
+       "klorur"
+      ],
+      "dekstroz": [
+       1,
+       "dekstos"
+      ],
+      "önce": [
+       1,
+       "anca"
+      ]
+     }
+    },
+    {
+     "kelime": 736,
+     "kelime_hata_orani": 0.0054,
+     "harf_hata_orani": 0.0019,
+     "kategoriler": {
+      "sayı": {
+       "kelime": 736,
+       "kelime_hata": 0.0054
+      }
+     },
+     "en_sik_yanlislar": {
+      "yedi": [
+       2,
+       "idi"
+      ],
+      "zamanı": [
+       1,
+       "zamanlı"
+      ],
+      "dekstroz": [
+       1,
+       "tekstros"
+      ]
+     }
+    }
+   ]
+  },
+  "konusulanlar": {
+   "ad": "Uygulamanın söylediği cümleler",
+   "onceki": [
+    {
+     "kelime": 957,
+     "kelime_hata_orani": 0.0209,
+     "harf_hata_orani": 0.0061,
+     "kategoriler": {
+      "konuşulan": {
+       "kelime": 957,
+       "kelime_hata": 0.0209
+      }
+     },
+     "en_sik_yanlislar": {
+      "hidroklorür": [
+       3,
+       "hidroklur"
+      ],
+      "kaydettim": [
+       2,
+       "kaydettin"
+      ],
+      "yedek": [
+       1,
+       "yelek"
+      ],
+      "dokun": [
+       1,
+       "dokundu"
+      ],
+      "yaklaştırırsan": [
+       1,
+       "yaklaştırırsam"
+      ],
+      "aldım": [
+       1,
+       "aldığım"
+      ],
+      "oku": [
+       1,
+       "okuyla"
+      ],
+      "ile": [
+       1,
+       "okuyla"
+      ],
+      "dikkat": [
+       1,
+       "ditkat"
+      ],
+      "eczacına": [
+       1,
+       "elcalcına"
+      ],
+      "parolanı": [
+       1,
+       "parolarını"
+      ],
+      "takvim": [
+       1,
+       "taklim"
+      ]
+     }
+    },
+    {
+     "kelime": 957,
+     "kelime_hata_orani": 0.024,
+     "harf_hata_orani": 0.0059,
+     "kategoriler": {
+      "konuşulan": {
+       "kelime": 957,
+       "kelime_hata": 0.024
+      }
+     },
+     "en_sik_yanlislar": {
+      "hidroklorür": [
+       3,
+       "hidroklorur"
+      ],
+      "etken": [
+       2,
+       "ekten"
+      ],
+      "kaydettim": [
+       1,
+       "kaydettin"
+      ],
+      "yedi": [
+       1,
+       "idi"
+      ],
+      "eczacına": [
+       1,
+       "elzacına"
+      ],
+      "eczaneler": [
+       1,
+       "elzaneler"
+      ],
+      "oku": [
+       1,
+       "okuyla"
+      ],
+      "ile": [
+       1,
+       "okuyla"
+      ],
+      "nisan": [
+       1,
+       "insan"
+      ],
+      "kutusu": [
+       1,
+       "kutsu"
+      ],
+      "takvim": [
+       1,
+       "taklim"
+      ],
+      "takvimine": [
+       1,
+       "taklimine"
+      ]
+     }
+    }
+   ],
+   "yeni": [
+    {
+     "kelime": 957,
+     "kelime_hata_orani": 0.0104,
+     "harf_hata_orani": 0.0032,
+     "kategoriler": {
+      "konuşulan": {
+       "kelime": 957,
+       "kelime_hata": 0.0104
+      }
+     },
+     "en_sik_yanlislar": {
+      "etken": [
+       2,
+       "eken"
+      ],
+      "hidroklorür": [
+       2,
+       "hidroklur"
+      ],
+      "parasetamol": [
+       1,
+       "parasetamon"
+      ],
+      "yedi": [
+       1,
+       "idi"
+      ],
+      "annem": [
+       1,
+       "anlam"
+      ],
+      "aldım": [
+       1,
+       "aldığım"
+      ],
+      "ekranda": [
+       1,
+       "ekanda"
+      ],
+      "ibuprofen": [
+       1,
+       "ıbuprofen"
+      ]
+     }
+    },
+    {
+     "kelime": 957,
+     "kelime_hata_orani": 0.0146,
+     "harf_hata_orani": 0.0044,
+     "kategoriler": {
+      "konuşulan": {
+       "kelime": 957,
+       "kelime_hata": 0.0146
+      }
+     },
+     "en_sik_yanlislar": {
+      "kaydettim": [
+       2,
+       "kaydettiğim"
+      ],
+      "alarm": [
+       1,
+       "alam"
+      ],
+      "yedi": [
+       1,
+       "idi"
+      ],
+      "hidroklorür": [
+       1,
+       "hidroklurür"
+      ],
+      "annem": [
+       1,
+       "anlam"
+      ],
+      "aldım": [
+       1,
+       "aldığım"
+      ],
+      "ekranda": [
+       1,
+       "ekanda"
+      ],
+      "kodu": [
+       1,
+       "kudu"
+      ],
+      "parasetamol": [
+       1,
+       "paracetamon"
+      ],
+      "en": [
+       1,
+       "na"
+      ],
+      "az": [
+       1,
+       "na"
+      ],
+      "akşam": [
+       1,
+       "açığım"
+      ]
+     }
+    }
+   ]
+  },
+  "genel": {
+   "ad": "İlaç adı, etken madde, arayüz metni (638 metnin üçte biri)",
+   "onceki": [
+    {
+     "kelime": 1111,
+     "kelime_hata_orani": 0.1053,
+     "harf_hata_orani": 0.0247,
+     "kategoriler": {
+      "etken madde": {
+       "kelime": 205,
+       "kelime_hata": 0.2439
+      },
+      "ilaç adı": {
+       "kelime": 489,
+       "kelime_hata": 0.1002
+      },
+      "kelime": {
+       "kelime": 55,
+       "kelime_hata": 0.1091
+      },
+      "uygulama": {
+       "kelime": 362,
+       "kelime_hata": 0.0331
+      }
+     },
+     "en_sik_yanlislar": {
+      "klorür": [
+       12,
+       "klorüş"
+      ],
+      "etken": [
+       8,
+       "etten"
+      ],
+      "hidroklorür": [
+       6,
+       "hidroklurur"
+      ],
+      "mililitrede": [
+       4,
+       "mililitede"
+      ],
+      "dekstroz": [
+       4,
+       "tekstroz"
+      ],
+      "penisilin": [
+       2,
+       "pensilinge"
+      ],
+      "ge": [
+       2,
+       "pensilinge"
+      ],
+      "amoksisilin": [
+       2,
+       "amuksilin"
+      ],
+      "loditen": [
+       2,
+       "loditan"
+      ],
+      "efervesan": [
+       2,
+       "efervesen"
+      ],
+      "ringer": [
+       2,
+       "lak tatlı rıngler"
+      ],
+      "hemihidrat": [
+       2,
+       "hidroklurur hemidrat"
+      ]
+     }
+    },
+    {
+     "kelime": 1111,
+     "kelime_hata_orani": 0.1035,
+     "harf_hata_orani": 0.0253,
+     "kategoriler": {
+      "etken madde": {
+       "kelime": 205,
+       "kelime_hata": 0.2
+      },
+      "ilaç adı": {
+       "kelime": 489,
+       "kelime_hata": 0.1125
+      },
+      "kelime": {
+       "kelime": 55,
+       "kelime_hata": 0.1455
+      },
+      "uygulama": {
+       "kelime": 362,
+       "kelime_hata": 0.0304
+      }
+     },
+     "en_sik_yanlislar": {
+      "etken": [
+       10,
+       "etten"
+      ],
+      "klorür": [
+       9,
+       "klorus"
+      ],
+      "hidroklorür": [
+       6,
+       "hidroklorur"
+      ],
+      "dekstroz": [
+       4,
+       "tekstroz"
+      ],
+      "mililitrede": [
+       3,
+       "mililitede"
+      ],
+      "amoksisilin": [
+       2,
+       "amuksesilin"
+      ],
+      "loditen": [
+       2,
+       "loditan"
+      ],
+      "ringer": [
+       2,
+       "lak tatlı reğner çözehetsiz et"
+      ],
+      "kaplı": [
+       2,
+       "kapsı"
+      ],
+      "ünite": [
+       2,
+       "nitegranoviçeren saşı"
+      ],
+      "saşe": [
+       2,
+       "nitegranoviçeren saşı"
+      ],
+      "uprast": [
+       1,
+       "upast"
+      ]
+     }
+    }
+   ],
+   "yeni": [
+    {
+     "kelime": 1111,
+     "kelime_hata_orani": 0.0873,
+     "harf_hata_orani": 0.02,
+     "kategoriler": {
+      "etken madde": {
+       "kelime": 205,
+       "kelime_hata": 0.1659
+      },
+      "ilaç adı": {
+       "kelime": 489,
+       "kelime_hata": 0.0879
+      },
+      "kelime": {
+       "kelime": 55,
+       "kelime_hata": 0.1091
+      },
+      "uygulama": {
+       "kelime": 362,
+       "kelime_hata": 0.0387
+      }
+     },
+     "en_sik_yanlislar": {
+      "klorür": [
+       10,
+       "klorur"
+      ],
+      "etken": [
+       4,
+       "ekken"
+      ],
+      "dekstroz": [
+       4,
+       "tekstroz"
+      ],
+      "çözeltisi": [
+       2,
+       "çözelttisi"
+      ],
+      "her": [
+       2,
+       "ebu fork ter"
+      ],
+      "loditen": [
+       2,
+       "loditan"
+      ],
+      "hemihidrat": [
+       2,
+       "hemidrat"
+      ],
+      "saşe": [
+       2,
+       "saşı"
+      ],
+      "laktat": [
+       2,
+       "lactate"
+      ],
+      "dipropriyonat": [
+       1,
+       "dipropiyonat"
+      ],
+      "sulbaktam": [
+       1,
+       "sulbaktan"
+      ],
+      "ibu": [
+       1,
+       "ebu fork ter"
+      ]
+     }
+    },
+    {
+     "kelime": 1111,
+     "kelime_hata_orani": 0.0837,
+     "harf_hata_orani": 0.0179,
+     "kategoriler": {
+      "etken madde": {
+       "kelime": 205,
+       "kelime_hata": 0.1659
+      },
+      "ilaç adı": {
+       "kelime": 489,
+       "kelime_hata": 0.0777
+      },
+      "kelime": {
+       "kelime": 55,
+       "kelime_hata": 0.1091
+      },
+      "uygulama": {
+       "kelime": 362,
+       "kelime_hata": 0.0414
+      }
+     },
+     "en_sik_yanlislar": {
+      "etken": [
+       9,
+       "eken"
+      ],
+      "klorür": [
+       8,
+       "klorur"
+      ],
+      "dekstroz": [
+       3,
+       "tekstroz"
+      ],
+      "hidroklorür": [
+       2,
+       "hidroklorüş"
+      ],
+      "amoksisilin": [
+       2,
+       "amoksistin"
+      ],
+      "loditen": [
+       2,
+       "loditan"
+      ],
+      "hemihidrat": [
+       2,
+       "hemidrat"
+      ],
+      "saşe": [
+       2,
+       "saşı"
+      ],
+      "koah": [
+       2,
+       "koa"
+      ],
+      "dipropriyonat": [
+       1,
+       "dipropiyonat"
+      ],
+      "ibu": [
+       1,
+       "ebu"
+      ],
+      "glibenklamid": [
+       1,
+       "glibent lamid"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

@@ -19,7 +19,7 @@ import { cumleFonem } from '../js/ses/fonem.js';
 const ROOT = new URL('../', import.meta.url);
 const ORNEK = process.argv.includes('--ornek') ? +process.argv[process.argv.indexOf('--ornek') + 1] : 5;
 sozlukYukle(JSON.parse(readFileSync(new URL('data/ses-sozluk.json', ROOT))));
-const MAP = JSON.parse(readFileSync(new URL('vendor/ses/tr-dfki.json', ROOT))).phoneme_id_map;
+const MAP = JSON.parse(readFileSync(new URL('vendor/ses/tr-dfki2.json', ROOT))).phoneme_id_map;
 const SIK = new Map();
 for (const l of readFileSync(new URL('tools/veri/tr_50k.txt', ROOT), 'utf8').split('\n')) { const [w, n] = l.split(' '); if (w) SIK.set(w, +n); }
 const lower = (s) => s.toLocaleLowerCase('tr-TR');

@@ -109,8 +109,18 @@ def main():
             L += [f"Bilgisayardaki tarayıcıda (telefon değil): ilk ses ortanca {st['ilk_ses_ms_ortanca']:.0f} ms, gerçek zaman çarpanı "
                   f"{ondalik(st['gercek_zaman_carpani'], 3)} (1 saniyelik ses {st['gercek_zaman_carpani'] * 1000:.0f} ms'de üretiliyor). "
                   f"Model önbellekten {ondalik(st['yukleme_onbellekten_ms']['toplam'] / 1000)} sn'de açılıyor.", '']
+        kars = load('docs/olcumler/ses-karsilastirma.json')
         rows = [(ad, t) for ad, t in taramalar if t]
-        if rows:
+        if kars:
+            # 1.11.0'dan beri: sesin Aralık 2026 sürümü. Tablo iki sesi aynı metin ve aynı hızda karşılaştırır (kararlar 11. bölüm).
+            yuzde = lambda k: ' ve '.join('%' + ondalik(x['kelime_hata_orani'] * 100, 2) for x in k)
+            L += ['Anlaşılırlık: metin sese çevrilip bir konuşma tanıyıcıyla (Whisper large-v3-turbo, bu bilgisayarda) yeniden yazıya döküldü. '
+                  "Uygulamanın sesi 1.11.0'da aynı sesin yeniden eğitilmiş sürümüne geçti; tablo iki sesi aynı metinle, aynı konuşma hızında, "
+                  'ikişer koşuda karşılaştırıyor (yanlış duyulan kelime oranı).', '',
+                  '| Metin kümesi | Kelime | Önceki ses | Uygulamadaki ses |', '|---|---|---|---|']
+            L += [f"| {k['ad']} | {binlik(k['yeni'][0]['kelime'])} | {yuzde(k['onceki'])} | {yuzde(k['yeni'])} |" for k in kars['kumeler'].values()]
+            L += ['']
+        elif rows:
             L += ['Anlaşılırlık: metin sese çevrilip bir konuşma tanıyıcıyla (Whisper large-v3-turbo, bu bilgisayarda) yeniden yazıya döküldü. '
                   'Karşılaştırma için aynı metinler sesin eğitildiği eSpeak fonemleriyle de üretildi.', '',
                   '| Metin kümesi | Kelime | Yanlış duyulan (bizim kurallar) | Yanlış duyulan (eSpeak) |', '|---|---|---|---|']

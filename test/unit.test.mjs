@@ -120,7 +120,7 @@ test('dolap: doz zamanı, alındı ve çift doz uyarısı', () => {
 
   const evening = new Date(2026, 10, 29, 19, 30);
   ev = evaluateScan(parsed, null, c, evening);
-  assert.ok(ev.flags.doseDue); assert.match(ev.speech, /Akşam dozu zamanı, 20:00/);
+  assert.ok(ev.flags.doseDue); assert.match(ev.speech, /Akşam dozu zamanı, saat 20:00/);
 });
 
 test('dolap: gece yarısını geçen doz penceresi', () => {
@@ -822,16 +822,20 @@ test('fonemler: Türkçe ses kuralları', () => {
   const f = (w) => kelimeFonem(w).join('');
   assert.equal(f('tablet'), 'tablˈɛt');                 // kapalı hecede e -> ɛ, son hece vurgulu
   assert.equal(f('kalem'), 'kalˈæm');                   // l/m/n önünde e -> æ
-  assert.equal(f('ilacı'), 'iɫadʒˈɯ');                  // art ünlü yanında kalın l, c -> dʒ
+  assert.equal(f('ilacı'), 'iladʒˈɯ');                  // "ilaç" kökünde l ince (AYAR.inceL), c -> dʒ
+  assert.equal(f('kalın'), 'kaɫˈɯn');                   // art ünlü yanında kalın l
   assert.equal(f('ağrı'), 'aːɾˈɯ');                    // ğ önceki ünlüyü uzatır, ünlüler arası ɾ
   assert.equal(f('değil'), 'dˈejɪl');                   // ince ünlüden sonra ğ -> j; vurgu ilk hecede
   assert.equal(f('gece'), 'ɟedʒˈɛ');                     // ince ünlü önünde g -> ɟ
-  assert.equal(f('dikkat'), 'dikkˈat');                   // ikiz k iki kez yazılır
+  assert.equal(f('dikkat'), 'dikːˈat');                   // ikiz k uzatma işaretiyle (bu seste; ilk sürümde iki k idi)
   assert.equal(f('madde'), 'madːˈɛ');                    // öteki ikiz patlamalılar uzar
   assert.equal(f('kullanma'), 'kʊɫɫˈanma');              // -ma eki vurgusuz
   assert.equal(f('sodyum'), 'sˈɔdjʊm');                  // -yum: vurgu önceki hecede
   assert.equal(f('ve'), 'vɛ');                           // vurgusuz bağlaç
   assert.equal(cumleFonem('Kamera açık.').join(''), 'kameɾˈa atʃˈɯk.');
+  // İki nokta ve noktalı virgül modelin tanımadığı işaretler: virgül olarak gider
+  assert.ok(!cumleFonem('Doz: akşam dozu; alınmadı.').some((p) => p === ':' || p === ';'));
+  assert.equal(cumleFonem('Etken madde: parasetamol.').filter((p) => p === ',').length, 1);
 });
 
 test('fonem kimlikleri Piper biçiminde: ^ _ f _ ... $', () => {
@@ -841,7 +845,7 @@ test('fonem kimlikleri Piper biçiminde: ^ _ f _ ... $', () => {
 });
 
 test('ses modeli fonem tablosu, fonem çeviricinin ürettiği her sembolü içerir', () => {
-  const map = JSON.parse(fs.readFileSync(new URL('../vendor/ses/tr-dfki.json', import.meta.url))).phoneme_id_map;
+  const map = JSON.parse(fs.readFileSync(new URL('../vendor/ses/tr-dfki2.json', import.meta.url))).phoneme_id_map;
   const ornek = 'Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet. İlaç grubu: kalp ve tansiyon ilacı, beta engelleyici. Görüntü bulanık; ışığı aç! Değil mi? Öğle, yoğurt, rüzgâr, şeker, çocuk, gölge, jilet, xanax.';
   const eksik = [...new Set(cumleFonem(okunus(ornek)))].filter((p) => !(p in map));
   assert.deepEqual(eksik, []);
@@ -898,7 +902,7 @@ test('fonem: Türkçe vurgu ve ğ kuralları', () => {
   assert.equal(f('konuşuyor'), 'konuʃˈujɔr');          // -yor: vurgu önceki hecede
   assert.equal(f('zamanı'), 'zamanˈɯ');                 // ad, olumsuzluk eki sanılmaz
   assert.equal(f('almadın'), 'ˈaɫmadɯn');               // olumsuzluk eki vurgusuz
-  assert.equal(f('ilaçlarla'), 'iɫatʃɫˈarɫa');          // -lar-la
+  assert.equal(f('ilaçlarla'), 'ilatʃɫˈarɫa');          // -lar-la
   assert.equal(f('çubuğu'), 'tʃubˈʊː');                 // ğ'nin iki yanındaki aynı ünlü tek uzun ünlü
   assert.equal(f('ağaç'), 'ˈaːtʃ');
 });
@@ -908,6 +912,10 @@ test('kendi ses: metin cümle ve yan cümlelere bölünür (araya duraklama gire
   assert.deepEqual(parcala('Tansiyon ilacım. Cromtol 5 miligram tablet, 28 tablet.'),
     ['Tansiyon ilacım.', 'kromtol beş miligram tablet,', 'yirmi sekiz tablet.']);
   assert.deepEqual(parcala('Dikkat, bu ilacın tarihi geçmiş.'), ['Dikkat, bu ilacın tarihi geçmiş.']);
+  // Cümle sonunda tek başına kalan kelime bir önceki parçaya eklenir ("yirmi." tek başına anlaşılmıyor)
+  assert.deepEqual(parcala('Akşam dozu zamanı, 20:00. Henüz almadın.'), ['Akşam dozu zamanı, yirmi.', 'Henüz almadın.']);
+  assert.deepEqual(parcala('Akşam dozu zamanı, saat 20:00.'), ['Akşam dozu zamanı,', 'saat yirmi.']);
+  assert.deepEqual(parcala('Tamam.'), ['Tamam.']);
 });
 
 
@@ -1018,9 +1026,27 @@ test('ilaç adı: listede yanlışlıkla ı ile yazılmış yabancı markalar i 
 test('fonem: duraktan önceki m ve n iki kez yazılır; cümle içindekilere dokunulmaz', () => {
   const f = (t) => cumleFonem(t).join('');
   assert.match(f('İlaç listesini sildim.'), /sɪldˈɪmm\.$/);
-  assert.match(f('Bu senin ilacın, dikkat.'), /ˈɯnn,/);
+  // Parça içindeki virgülden önce tek kalır ("görünüm, tarama" -> "görünümü" duyuluyordu), parçanın sonunda iki kez
+  assert.match(f('Bu senin ilacın, dikkat.'), /ˈɯn,/);
+  assert.match(f('Bu ilaç senin.'), /nˈɪnn\.$/);
   assert.doesNotMatch(f('Bu senin ilacın, dikkat.'), /sænˈɪnn|sænnˈɪn/);
   assert.match(f('yüz miligram'), /mm$/);
+});
+
+test('fonem: sese özel yazımlar ve eski ses ayarı', async () => {
+  const { ayarla, AYAR, ESKI_SES } = await import('../js/ses/fonem.js');
+  const f = (t) => cumleFonem(t).join('');
+  assert.equal(f('Tarih'), 'tˈaɾɪh'); assert.equal(f('tarihi'), 'taɾihˈɪ');      // yalnız yalın "tarih" özel
+  assert.equal(f('Etken madde'), 'ɛtkˈɛn madːˈɛ'); assert.equal(f('kime'), 'kimˈɛ');
+  const { parcala } = await import('../js/ses/parcala.js');
+  assert.deepEqual(parcala('Dikkat. Bu ilaç bitiyor.'), ['Dikkat, Bu ilaç bitiyor.']);
+  assert.deepEqual(parcala('Kime? Tamam.'), ['Kime?', 'Tamam.']);
+  const simdiki = { ...AYAR };
+  try {
+    ayarla(ESKI_SES);
+    assert.equal(f('Dikkat.'), 'dikkˈat.'); assert.equal(f('Tarih'), 'taɾˈɪh'); assert.equal(f('ilacı'), 'iɫadʒˈɯ');
+    assert.deepEqual(parcala('Dikkat. Bu ilaç bitiyor.'), ['Dikkat.', 'Bu ilaç bitiyor.']);
+  } finally { ayarla(simdiki); }
 });
 
 test('fonem: ikiz n ayrı söylenir (annem), tek n değişmez', () => {

@@ -11,6 +11,7 @@ AY = {'Ocak': 'January', 'Şubat': 'February', 'Mart': 'March', 'Nisan': 'April'
 FIXED = {
     'Kamera açık.': 'Camera on.',
     'Kod görünmüyor.': "I can't see a code.",
+    'Kodu göremiyorum.': "I can't see a code.",
     'Kutuyu yavaşça çevir, başka bir yüzünü dene.': 'Turn the box slowly and try another side.',
     'Telefonu biraz sola kaydır.': 'Move the phone a little to the left.',
     'Tansiyon ilacım.': 'My blood pressure pills.',
@@ -22,7 +23,7 @@ FIXED = {
 PATTERNS = [
     (r'Son kullanma tarihi (\d+) (\w+) (\d{4})\.', lambda m: f'Expiry date {m[1]} {AY[m[2]]} {m[3]}.'),
     (r'(\d+) yıl (\d+) ay var\.', lambda m: f"{m[1]} year{'s' if m[1] != '1' else ''} {m[2]} month{'s' if m[2] != '1' else ''} left."),
-    (r'(Sabah|Öğle|Akşam|Gece) dozu zamanı, (\d\d:\d\d)\.', lambda m: f'{SLOT[m[1]]} dose is due, {m[2]}.'),
+    (r'(Sabah|Öğle|Akşam|Gece) dozu zamanı, (?:saat )?(\d\d:\d\d)\.', lambda m: f'{SLOT[m[1]]} dose is due, {m[2]}.'),
     (r'Kaydettim: Tansiyon ilacım, saat (\d\d:\d\d)\.', lambda m: f'Saved: my blood pressure pills, {m[1]}.'),
 ]
 

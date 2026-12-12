@@ -582,6 +582,43 @@ yazıldı (ekranda da). "sesli okur" 6, "yüksek sesle okur" 15; "psikoleptik" 5
 alınmayanlar: "eczacıya" (10, "eczacına" 11), "güçlendirici" ve "kullanılıyor" (fark 1-2 deneme). Radyoaktif ilaçlardaki
 MBQ ve GBQ artık "megabekerel", "gigabekerel" okunuyor; "2 MG/KG" → "her kilogramda 2 miligram".
 
+**9.24 Saat 20:00 tek başına anlaşılmıyordu (12 Aralık 2026).** Kutu okutulunca söylenen "Akşam dozu zamanı, 20:00."
+cümlesinde saat ayrı bir parça olarak üretiliyordu: tek kelimelik "yirmi." 15 denemede 1 kez doğru duyuldu
+("irini", "ilmi", "yerini"). 20:00 uygulamanın varsayılan akşam saati, yani hata en sık söylenen saatteydi. Üç
+değişiklik, hepsi aynı yöntemle (15'er tekrar, şimdiki ses):
+
+| Değişiklik | Önce | Sonra |
+|---|---|---|
+| Cümle "… zamanı, saat 20:00." oldu | 1/15 | 15/15 |
+| Cümle sonunda tek kalan kelime bir önceki parçaya eklenir ("… zamanı, yirmi.") | 1/15 | 10 ve 11/15 |
+| İki nokta ve noktalı virgül virgül gibi okunur ("Doz: akşam dozu, 20:00: alınmadı") | 8/15 | 14/15 |
+| Aynısı, "saat 20:00: alınmadı" | 4/15 | 15/15 |
+
+İki nokta işareti sesin eğitim verisinde hiç geçmiyor (yeni yayımlanan model dosyasındaki sayım tablosunda yok);
+model o işarette rastgele bir ses çıkarıyordu ("yirmi:" -> "yirmik"). Cümle içindeki saatler ("Sabah 08:00, …",
+"sabah 08:00 ve akşam 20:00") zaten 15/15 duyuluyordu; oralara "saat" eklemek kazanç getirmedi (14/15), eklenmedi.
+Bütün konuşulan cümlelerde ve sayı kümesinde genel oran değişmedi (%1,7 -> %1,9 ve %1,0-1,2 -> %1,0; gürültü içinde).
+
+**9.25 Yeniden eğitilmiş dfki sesi denendi, şimdilik alınmadı (12 Aralık 2026).** Piper deposunda aynı sesin
+11 Aralık 2026 tarihli yeni bir sürümü var (aynı veri, aynı lisans, başka bir temel modelden). Aynı metinler, aynı
+ses birimleri, yalnız model farklı (yeni modelin önerdiği gürültü ayarları 0,5 ve 0,333 ile):
+
+| Küme | Şimdiki ses | Yeni sürüm |
+|---|---|---|
+| İlaç adı, etken madde, arayüz metni (iki ayrı örnek, 1.093 ve 1.174 kelime) | %10,4 ve %11,8 | %8,0 ve %8,3 |
+| Konuşulan cümleler | %1,7 | %1,5 |
+| Sayı, tarih, saat, doz (iki koşu) | %1,0 ve %1,2 | %2,0 ve %2,6 |
+
+Yeni ses ilaç adlarında belirgin biçimde iyi, sayılarda kötü: "tarih" 15 denemede 7 kez doğru duyuldu (şimdiki
+seste 15/15; çoğu "talih"), "yedi" -> "idi", "ilaç" -> "iyaç". "tarih" için vurguyu başa alıp a'yı uzatınca 14/15
+oluyor, yani kural ayarıyla düzeltilebilir görünüyor; ama bugünkü kuralların hepsi şimdiki sese göre doğrulandı.
+Geçiş ayrı bir iş: kuralların yeni seste yeniden doğrulanması, 8 bit sıkıştırmanın yeniden ölçülmesi, herkesin
+17 MB'ı yeniden indirmesi. Ayrıca yeni ses aynı ayarda yaklaşık %20 daha yavaş konuşuyor. "fahrettin" ve "fettah"
+sesleri denenmedi: sahiplerinin isteğiyle depodan kaldırılmışlar (9.2).
+
+**9.26** Bu değişiklikler ayrı bir sürüm olarak yayımlanmadı; 1.11.0'ın içinde çıktı. 9.25'teki "şimdilik alınmadı"
+kararı aynı gün değişti: 11. bölüm.
+
 ## 10. Görünüm (12 Aralık 2026)
 
 **10.1 Düzen değişmedi, yüzeyler değişti.** Renkler, yazı tipi, düğme boyutları ve ekranların sırası aynı. Kartlar ve
@@ -600,4 +637,68 @@ okuyucuya okunmaz).
 **10.5 Denetim.** Erişilebilirlik denetimi 92/92, uçtan uca 179/179; tanıtım sayfasındaki ekran görüntüleri yenilendi.
 
 **10.6 Uygulama sürümü 1.10.6.**
+
+## 11. Sesin yeni sürümüne geçiş (12 Aralık 2026)
+
+**11.1 Karar.** Uygulamanın sesi, aynı sesin Piper deposunda 11 Aralık 2026'da yayımlanan yeniden eğitilmiş
+sürümüne geçti (`vendor/ses/tr-dfki2-int8.onnx.gz`, 14,4 MB; aynı konuşmacı, aynı veri, aynı lisans). İlk denemede
+(9.25) ilaç adlarında iyi, sayılarda kötüydü. Kurallar bu sese göre yeniden ölçüldü; sonunda üç metin kümesinde de,
+iki koşuda da önceki sesten daha az yanlış duyuldu:
+
+| Küme (kelime) | Önceki ses, iki koşu | Yeni ses, iki koşu |
+|---|---|---|
+| Sayı, tarih, saat, doz (736) | %1,36 ve %1,36 | %0,68 ve %0,54 |
+| Uygulamanın söylediği cümleler (957) | %2,09 ve %2,40 | %1,04 ve %1,46 |
+| İlaç adı, etken madde, arayüz metni (1.111) | %10,53 ve %10,35 | %8,73 ve %8,37 |
+
+Koşullar: uygulamanın bugünkü metni, iki ses de uygulamaya giren 8 bit haliyle, aynı konuşma hızında, her biri kendi
+kurallarıyla; tanıyıcının yarıda bıraktığı paketler iki seste de sayılmadı. Ayrıntı ve en sık yanlışlar:
+`docs/olcumler/ses-karsilastirma.json`. Ölçüm bu bilgisayardaki tanıyıcıyla yapıldı; telefonda ya da dinleyicilerle değil.
+
+**11.2 Hız aynı kaldı.** Yeni ses aynı ayarda daha yavaş konuşuyor (aynı 20 cümle 300 sn, önceki ses 258 sn).
+Uzunluk çarpanı 1,1'den 0,9'a indi; böylece aynı cümleler 259,6 sn sürüyor. Üstünlük yavaşlıktan gelmiyor: önceki ses
+yeni sesin hızına yavaşlatılınca kötüleşti (sayılar %1,0'den %1,7'ye, ilaç adları %10,1'den %11,4'e). Yeni ses
+yavaşken cümlelerde biraz daha iyi (%1,5; 0,9 çarpanıyla ayarlar bitmeden önce %1,9-2,0), ama kullanıcının alıştığı
+hız değişmesin diye 0,9 seçildi; isteyen ayarlardan yavaşlatır.
+
+**11.3 Bu sese göre seçilen kurallar** (`js/ses/fonem.js` içindeki `AYAR`). Hepsi cümle içinde, her tekrarda başka
+sayı ve kelimelerle, yeni seste ölçüldü:
+
+| Kural | Önce | Sonra |
+|---|---|---|
+| "Tarih" vurgusu ilk hecede ("talih" duyuluyordu) | 3/15 | 15/15 |
+| "Dikkat." sonraki cümleyle tek parça üretilir | 10/15 | 14 ve 15/15 |
+| "ilaç" kökünde l ince | 13/15 | 15/15 |
+| "etken": açık e yerine ɛ ("ekken" duyuluyordu) | 9/15 | 15/15 |
+| "alarm" vurgusu ilk hecede ("alar meklenecek") | 5/15 | 13/15 |
+| "kime" vurgusu son hecede | 11/15 | 15/15 |
+| "kim okusun": baştaki o açık | 9/15 | 14/15 |
+| "titreşim": ilk hecede i | 13/15 | 15/15 |
+| Parça içindeki virgülden önce m, n ikilenmez ("görünüm, tarama") | 10/15 | 15/15 |
+| "klorür": son hecedeki ü iki kez yazılır | 0/20 | 16/20 |
+| "hidroklorür": aynısı | 0/20 | 10 ve 11/20 |
+
+İkiz k bu seste uzatma işaretiyle yazılıyor (13/15; iki k ile 10/15). Önceki ses için açılan dört kural yeni seste de
+işe yarıyor (30'ar deneme, açık ve kapalı): parça sonunda m, n ikilemesi 30 ve 27, "annem" 27 ve 25, "barkodda" 12 ve
+0, "sülfat, emülsiyon" 21 ve 2. Denenip alınmayanlar: l, m, n önündeki açık e'yi her yerde ɛ ya da e yapmak (cümleler
+%1,9'dan %2,3 ve %2,4'e), "hidroklorür" için y, uzatma işareti, üç ü, ayrı hece (en iyisi 20'de 8).
+
+**11.4 Yeniden yazılan cümleler** (yeni seste, 15'er deneme): "Kod görünmüyor" -> "Kodu göremiyorum" (8 -> 15),
+"kod görmedim" -> "kodu göremedim" (13 -> 15), "23.111 ilaç yüklendi" -> "İlaç listesi yüklendi: 23.111 ilaç"
+(11 -> 15; "ilaç yüklendi", "ile çüklendi" duyuluyordu), "listemde yok" -> "listede yok" (13 -> 15), "eğersen" ->
+"yatırırsan" (3 -> 15; yanlışların çoğu "eğer sen" diye iki kelime yazılmasıydı). "alarm eklenecek" yerine "alarm
+kurulacak" denendi, daha kötüydü (14'e karşı 10); cümle kaldı.
+
+**11.5 Güncellemede ses kesilmez.** Telefonda önceki model duruyorsa o açılışta o konuşur (kendi kuralları ve
+hızıyla: `ESKI_SES`), yeni model arkada iner, sonraki açılışta devreye girer ve önceki dosyalar silinir. Bağlantı
+yoksa indirme sessizce bırakılır, önceki ses konuşmaya devam eder. Uçtan uca testte üç kontrol bunu doğruluyor.
+Sıkıştırmanın sese etkisi öncekinden küçük (asıl modelle fark 1,99 dB, önceki seste 2,79 dB); üretim hızı aynı
+düzeyde (1 sn ses için 0,094 sn, önce 0,087 sn; bu bilgisayarda). Tarayıcıda ilk sesin gelmesi ortanca 414 ms'den 490 ms'ye çıktı
+(tek kelimelik cümle sonrakiyle birlikte üretildiği için ilk parça uzadı); 1 sn ses 251 ms'de üretiliyor (önce 278 ms).
+
+**11.6 Kalanlar.** "klorür" ilaç adı listesinde hâlâ çoğu kez "klorur" duyuluyor (kısa cümlede 20'de 16, uzun
+kliplerde değil). "yedi" her koşuda bir iki kez "idi" yazıldı; kısa cümlelerde 15'te 15 doğru duyulduğu için
+düzeltilecek bir yazım bulunamadı. "dekstroz", "ibuprofen", "annem" iki seste de ara sıra yanlış.
+
+**11.7 Uygulama sürümü 1.11.0.**
 
