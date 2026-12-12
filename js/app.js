@@ -15,7 +15,7 @@ import { parseExpiryText, decideOcr } from './skt.js';
 import { readText, ocrSupported, ocrReady, quadBox } from './ocr.js';
 import { displayName, speakableName, ingredientTr, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.10.5';
+export const VERSION = '1.10.6';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true, atcWarning: false };
@@ -203,7 +203,7 @@ function screenSummary(view, detailed = false) {
     }
     case 'edit': return `${$('#edit-h').textContent}. Sırayla ilacın adı, kısa adı, kimin ilacı, doz saatleri ve not alanları var. En altta Kaydet düğmesi.`;
     case 'settings': return 'Ayarlar. Yukarıdan aşağıya: kim okusun, görmeden kullanım, ses ve konuşma hızı, yazı boyutu, titreşim gücü, görünüm, tarama, ilaç listesi ve yedek.';
-    case 'help': return 'Nasıl kullanılır. En üstteki düğme bu sayfanın tamamını sesli okur.';
+    case 'help': return 'Nasıl kullanılır. En üstteki düğme bu sayfanın tamamını yüksek sesle okur.';
     case 'scan': return 'Tarama açık. Telefonu kutuya tut. Kamera görüntüsüne dokununca son tarifi tekrar söylerim. En altta Taramayı durdur düğmesi var.';
     case 'result': return lastScan ? `${lastScan.ev.speech} Altta Aldım, Yeni kutu okut, Tekrar dinle ve Yavaş dinle düğmeleri var.` : '';
     default: return '';

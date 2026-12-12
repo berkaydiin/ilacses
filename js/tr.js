@@ -51,6 +51,7 @@ const UNITS = {
   ML: ['mililitre', 'mililitrede'], L: ['litre', 'litrede'], IU: ['ünite', 'ünitede'],
   'İÜ': ['ünite', 'ünitede'], 'Ü': ['ünite', 'ünitede'], U: ['ünite', 'ünitede'],
   DOZ: ['doz', 'dozda'], DOSE: ['doz', 'dozda'], MMOL: ['milimol', 'milimolde'],
+  MBQ: ['megabekerel', 'megabekerelde'], GBQ: ['gigabekerel', 'gigabekerelde'], KG: ['kilogram', 'kilogramda'], LT: ['litre', 'litrede'],
 };
 
 // Kutularda ve listelerde geçen kısaltmalar
@@ -109,8 +110,8 @@ const ING_EN = [
   [/\belectrolytes with carbohydrates\b/gi, 'elektrolitler ve karbonhidratlar'],
   [/\belectrolytes in combination with other drugs\b/gi, 'elektrolitler ve diğer ilaçlar'],
   [/\bcombinations of electrolytes\b/gi, 'elektrolit kombinasyonları'],
-  [/\bcombinations excl\.? psycholeptics\b/gi, 'psikoleptik içermeyen kombinasyonlar'],
-  [/\bcombinations with psycholeptics\b/gi, 'psikoleptik içeren kombinasyonlar'],
+  [/\bcombinations excl\.? psycholeptics\b/gi, 'sakinleştirici içermeyen kombinasyonlar'],
+  [/\bcombinations with psycholeptics\b/gi, 'sakinleştirici içeren kombinasyonlar'],
   [/\bhemodialytics and hemofiltrates\b/gi, 'hemodiyaliz ve hemofiltrasyon çözeltileri'],
   [/\bperitoneal dialytics\b/gi, 'periton diyalizi çözeltileri'],
   [/\bamino acids, incl\.? combinations with polypeptides\b/gi, 'amino asitler, polipeptitli kombinasyonlar dahil'],
@@ -214,7 +215,7 @@ export function speakableName(raw) {
   // Birime yapışık yazılmış kelime: "10 MLENJEKSIYONLUK", "500 MGTABLET"
   s = s.replace(/(\d\s?)(MCG|MG|ML)(?=(?:ENJEKS|TABLET|FLAKON|KAPS|FILM|FİLM|AMPUL|ŞURUP|SURUP))/g, '$1$2 ');
   // Oran: 100 MG/5 ML  -> her 5 mililitrede 100 miligram
-  s = s.replace(U(/(\d+(?: virgül \d+)?)\s?(MCG|µG|UG|MG|GR|G|IU|İÜ|U|Ü|MMOL)\s?\/\s?(\d+(?: virgül \d+)?)?\s?(ML|G|GR|L|DOZ|DOSE)\b/g),
+  s = s.replace(U(/(\d+(?: virgül \d+)?)\s?(MCG|µG|UG|MG|GR|G|IU|İÜ|U|Ü|MMOL|MBQ|GBQ)\s?\/\s?(\d+(?: virgül \d+)?)?\s?(ML|G|GR|LT|L|KG|DOZ|DOSE)\b/g),
     (m, n1, u1, n2, u2) => {
       const a = UNITS[u1]?.[0] ?? lower(u1);
       const b = UNITS[u2]?.[1] ?? lower(u2);
@@ -222,7 +223,7 @@ export function speakableName(raw) {
     });
 
   // Tek birim: 500 MG -> 500 miligram
-  s = s.replace(U(/(\d+(?: virgül \d+)?)\s?(MCG|µG|UG|MG|GR|G|ML|L|IU|İÜ|MMOL)\b/g),
+  s = s.replace(U(/(\d+(?: virgül \d+)?)\s?(MCG|µG|UG|MG|GR|G|ML|LT|L|IU|İÜ|MMOL|MBQ|GBQ|KG)\b/g),
     (m, n, u) => `${n} ${UNITS[u]?.[0] ?? lower(u)}`);
 
   // Yapışık yazılmış kısaltmalar ayrılır: "ENJ.ICIN SUS.ICEREN KUL.HAZIR" -> ENJ. ICIN SUS. ICEREN KUL. HAZIR

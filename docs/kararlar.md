@@ -576,3 +576,28 @@ modeli denenmedi: modellerin bulunduğu adrese bu ortamdan erişim yok.
 
 **9.22 Uygulama sürümü 1.10.5.**
 
+**9.23 Okuma: üç değişiklik daha (12 Aralık 2026).** Aynı yöntemle (eski ve yeni cümle 15'er kez):
+"beta bloker" 15'te 1, "beta engelleyici" 15'te 15 doğru duyuldu; ilaç grubu adlarında "bloker" yerine "engelleyici"
+yazıldı (ekranda da). "sesli okur" 6, "yüksek sesle okur" 15; "psikoleptik" 5, "sakinleştirici" 9. Denenip
+alınmayanlar: "eczacıya" (10, "eczacına" 11), "güçlendirici" ve "kullanılıyor" (fark 1-2 deneme). Radyoaktif ilaçlardaki
+MBQ ve GBQ artık "megabekerel", "gigabekerel" okunuyor; "2 MG/KG" → "her kilogramda 2 miligram".
+
+## 10. Görünüm (12 Aralık 2026)
+
+**10.1 Düzen değişmedi, yüzeyler değişti.** Renkler, yazı tipi, düğme boyutları ve ekranların sırası aynı. Kartlar ve
+ikincil düğmeler gri dolgu yerine beyaz yüzey, ince çizgi ve hafif gölge aldı; büyük "Kutuyu okut" düğmesinin altına
+gölge geldi. Yüksek karşıtlık temasında gölge yok, çizgi beyaz.
+
+**10.2 Ana sayfadaki dört kısa yol** alt alta dört gri düğmeydi; ikişerli, simgeli kutular oldu. Yazı büyütülünce ya da
+ekran daraldığında kendiliğinden alt alta dizilir (320 px ve 1,5 kat yazıda taşma yok).
+
+**10.3 Sonuç ekranında** "Tekrar dinle" ve "Yavaş dinle" yan yana; öteki düğmeler tam genişlikte kaldı. Ekran
+okuyucunun okuma sırası değişmedi.
+
+**10.4 Ayarlar** gruplara ayrılmış kartlarda. Bugünün dozlarında durumun yanında renkli bir nokta var (süs; ekran
+okuyucuya okunmaz).
+
+**10.5 Denetim.** Erişilebilirlik denetimi 92/92, uçtan uca 179/179; tanıtım sayfasındaki ekran görüntüleri yenilendi.
+
+**10.6 Uygulama sürümü 1.10.6.**
+

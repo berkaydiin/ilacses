@@ -1,7 +1,7 @@
 // Çevrimdışı çalışma: uygulama dosyaları ilk açılışta önbelleğe alınır.
 // CACHE adını elle yazma: tools/sw_surum.py uygulama sürümünü ve dosyaların özetini yazar (testler kontrol eder).
 // Yeni sürüm kurulunca bekler; uygulama kullanıcıya "yeni sürüm hazır" der, kullanıcı onaylayınca etkinleşir.
-const CACHE = 'ilacses-v1.10.5-fc02b9e7';
+const CACHE = 'ilacses-v1.10.6-91f9c870';
 const CORE = [
   './', 'index.html', 'demo.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/atc-gruplari.js', 'js/skt.js', 'js/ocr.js', 'js/kasa.js', 'js/yedek.js', 'js/demo.js', 'css/demo.css', 'js/cabinet.js', 'js/db.js', 'js/decoder-worker.js', 'js/gs1.js', 'js/guidance.js',

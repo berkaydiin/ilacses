@@ -21,6 +21,10 @@
 </head>
 <body>
   <svg width="0" height="0" class="svg-defs" aria-hidden="true">
+    <symbol id="i-dolap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></g></symbol>
+    <symbol id="i-foto" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 15.5l-5-5-8.5 8.5"/></g></symbol>
+    <symbol id="i-gecmis" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></g></symbol>
+    <symbol id="i-ara" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16 16"/></g></symbol>
     <symbol id="logo" viewBox="7 8 50 50"><path fill="currentColor" d="M12 8h5v5h-5zM12 13h5v5h-5zM12 18h5v5h-5zM12 23h5v5h-5zM12 28h5v5h-5zM12 33h5v5h-5zM12 38h5v5h-5zM12 43h5v5h-5zM17 43h5v5h-5zM22 8h5v5h-5zM22 18h5v5h-5zM22 28h5v5h-5zM22 33h5v5h-5zM22 43h5v5h-5zM27 18h5v5h-5zM27 43h5v5h-5zM32 8h5v5h-5zM32 23h5v5h-5zM32 28h5v5h-5zM32 43h5v5h-5zM37 18h5v5h-5zM37 33h5v5h-5zM37 43h5v5h-5zM42 8h5v5h-5zM42 43h5v5h-5zM47 13h5v5h-5zM47 23h5v5h-5zM47 33h5v5h-5zM47 43h5v5h-5zM12 48v10l12-10z"/></symbol>
   </svg>
   <!-- Ekran okuyucu bildirimleri -->
@@ -61,13 +65,13 @@
       </div>
 
       <div class="home-actions">
-        <a class="btn btn--secondary" href="#/dolap">İlaç dolabım</a>
-        <label class="btn btn--secondary file-btn">
-          Fotoğraftan oku
+        <a class="btn btn--secondary tile" href="#/dolap"><svg class="tile__icon" width="32" height="32" aria-hidden="true"><use href="#i-dolap"/></svg>İlaç dolabım</a>
+        <label class="btn btn--secondary tile file-btn">
+          <svg class="tile__icon" width="32" height="32" aria-hidden="true"><use href="#i-foto"/></svg>Fotoğraftan oku
           <input id="file-photo" type="file" accept="image/*" capture="environment" class="sr-only">
         </label>
-        <a class="btn btn--secondary" href="#/gecmis">Son okuttuklarım</a>
-        <a class="btn btn--secondary" href="#/ara">İlaç ara</a>
+        <a class="btn btn--secondary tile" href="#/gecmis"><svg class="tile__icon" width="32" height="32" aria-hidden="true"><use href="#i-gecmis"/></svg>Son okuttuklarım</a>
+        <a class="btn btn--secondary tile" href="#/ara"><svg class="tile__icon" width="32" height="32" aria-hidden="true"><use href="#i-ara"/></svg>İlaç ara</a>
         <a class="btn btn--quiet" href="#/yardim">Nasıl kullanılır?</a>
       </div>
       <p id="db-hint" class="hint" hidden></p>
@@ -113,8 +117,8 @@
         <button id="btn-taken" class="btn btn--primary btn--xl" type="button" hidden>Aldım</button>
         <button id="btn-undo" class="btn btn--secondary" type="button" hidden>Geri al</button>
         <button id="btn-again" class="btn btn--primary btn--xl" type="button">Yeni kutu okut</button>
-        <button id="btn-say-again" class="btn btn--secondary" type="button">Tekrar dinle</button>
-        <button id="btn-say-slow" class="btn btn--secondary" type="button">Yavaş dinle</button>
+        <button id="btn-say-again" class="btn btn--secondary btn--half" type="button">Tekrar dinle</button>
+        <button id="btn-say-slow" class="btn btn--secondary btn--half" type="button">Yavaş dinle</button>
         <button id="btn-add" class="btn btn--secondary" type="button">Dolabıma ekle</button>
         <button id="btn-share" class="btn btn--secondary" type="button">Yakınıma gönder</button>
         <button id="btn-opened" class="btn btn--secondary" type="button" hidden>Bu kutuyu bugün açtım</button>

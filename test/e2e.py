@@ -310,7 +310,7 @@ with sync_playwright() as p:
     page.set_input_files('#file-photo', str(ROOT / 'test/fixtures/gercek-gtin-cromtol.png'))
     wait_js(page, 'window.__spoken.length && /Cromtol/.test(window.__spoken.at(-1).text)', timeout=15000)
     r_real = spoken(page)[-1]
-    check('gerçek barkod: ad, ne ilacı olduğu ve etken madde', r_real.startswith('Cromtol 5 miligram tablet, 28 tablet. İlaç grubu: kalp ve tansiyon ilacı, beta bloker. Etken madde: nebivolol hidroklorür.'), r_real)
+    check('gerçek barkod: ad, ne ilacı olduğu ve etken madde', r_real.startswith('Cromtol 5 miligram tablet, 28 tablet. İlaç grubu: kalp ve tansiyon ilacı, beta engelleyici. Etken madde: nebivolol hidroklorür.'), r_real)
     page.screenshot(path=SHOTS / '16-gercek-liste.png', full_page=True)
 
     # Uygulama arka plana geçince kamera durur, dönünce yeniden açılır
@@ -812,7 +812,7 @@ with sync_playwright() as p:
             time.sleep(0.3)
         if on:
             check(f'benzer etkili ilaç uyarısı ({label})', hit and 'Benzer etkili ilaç' in ap.inner_text('#result-facts'), hit or '')
-            grp = next((t for t in heard()[n0:] if t.startswith('Cromtol') and 'İlaç grubu: kalp ve tansiyon ilacı, beta bloker.' in t), None)
+            grp = next((t for t in heard()[n0:] if t.startswith('Cromtol') and 'İlaç grubu: kalp ve tansiyon ilacı, beta engelleyici.' in t), None)
             check(f'gerçek listedeki ilaçta adın hemen ardından ne ilacı olduğu söylenir ({label})', grp and 'Ne ilacı' in ap.inner_text('#result-facts'), grp or '')
         else:
             check('ayar kapalıyken benzer etkili ilaç uyarısı yok', not hit and 'Benzer etkili ilaç' not in ap.inner_text('#result-facts'))

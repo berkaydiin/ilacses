@@ -108,7 +108,7 @@ Object.assign(yazim, {
   ICIN: 'için', CIGNEME: 'çiğneme', COCUK: 'çocuk', COCUKLAR: 'çocuklar', BUYUK: 'büyük', KUCUK: 'küçük', TUP: 'tüp',
   CIGNENEBILIR: 'çiğnenebilir', COZUNEBILIR: 'çözünebilir', COZUNUR: 'çözünür', DILALTI: 'dilaltı', SALINIMLI: 'salınımlı',
   KARTUS: 'kartuş', SUBKUTAN: 'subkütan', INTRAVENOZ: 'intravenöz', CILASI: 'cilası', CENTIKLI: 'çentikli', PERFUZYON: 'perfüzyon',
-  SALI: 'salı', BILESENLI: 'bileşenli', KAPSUL: 'kapsül', IZOTONLK: 'izotonik', INFIZYONLUK: 'infüzyonluk', KAPLITABLET: 'kaplı tablet', SUSPANSIYONU: 'süspansiyonu', INFUZYONU: 'infüzyonu',
+  SALI: 'salı', BILESENLI: 'bileşenli', JENERATOR: 'jeneratör', JENERATORU: 'jeneratörü', KAPSUL: 'kapsül', IZOTONLK: 'izotonik', INFIZYONLUK: 'infüzyonluk', KAPLITABLET: 'kaplı tablet', SUSPANSIYONU: 'süspansiyonu', INFUZYONU: 'infüzyonu',
 });
 writeFileSync(new URL('js/tr-yazim.js', ROOT), `// tools/ses_sozluk.mjs üretir: TİTCK'nin büyük harfli adlarında Türkçe harfi kaybolmuş kelimelerin doğru yazımı\n`
   + `export const TR_YAZIM = ${JSON.stringify(Object.fromEntries(Object.entries(yazim).sort(([a], [b]) => a.localeCompare(b, 'tr'))))};\n`);
