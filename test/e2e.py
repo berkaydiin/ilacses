@@ -359,6 +359,22 @@ with sync_playwright() as p:
     try: wait_js(page, "document.querySelectorAll('#search-results li').length >= 5", timeout=10000)
     except Exception: pass
     check('etken maddeyle arama', page.locator('#search-results li').count() >= 5, page.inner_text('#search-status'))
+    # Sesçe benzer ad: tam eşleşme yoksa (duyulduğu gibi yazılmış "kalpol") listedeki en yakın adlar gösterilir
+    page.fill('#q', 'kalpol')
+    try: wait_js(page, "/Benzer adlar/.test(document.querySelector('#search-status').textContent)", timeout=8000)
+    except Exception: pass
+    check('adla arama: tam eşleşme yoksa sesçe benzer adlar gösterilir (kalpol -> Calpol)',
+          'Benzer adlar: Calpol' in page.inner_text('#search-status') and page.inner_text('#search-results li:first-child .res__name').startswith('Calpol'), page.inner_text('#search-status'))
+    # Sesle yazma: telefon "parole 500" yazsa da Parol bulunur, kutuya doğru ad yazılır, sonuç sesle söylenir
+    n0 = len(spoken(page)); page.evaluate("window.__srSay = 'parole 500'")
+    page.click('#view-search [data-dictate="q"]')
+    soz = wait_new(page, r'Parol olarak aradım', n0, 8)
+    check('sesle yazma: yanlış duyulan ad listedeki en yakın ilaca çevrilir (parole 500 -> Parol 500)',
+          page.input_value('#q') == 'Parol 500' and bool(soz) and 'İlki: Parol' in (soz or '') and page.inner_text('#search-results li:first-child .res__name').startswith('Parol 500'),
+          f"kutu {page.input_value('#q')!r} | {soz}")
+    n0 = len(spoken(page)); page.click('#view-search [data-dictate="q"]')        # hiçbir şey söylenmedi
+    soz = wait_new(page, r'Bir şey duymadım', n0, 8)
+    check('sesle yazma: bir şey duyulmazsa söyler', bool(soz), str(spoken(page)[n0:]))
     axe(page, 'ilaç arama')
     page.fill('#q', 'cromtol 5'); page.wait_for_timeout(500)
     page.click('#search-results li:first-child a')
@@ -395,6 +411,15 @@ with sync_playwright() as p:
     page.evaluate("ilacses.settings.voiceCommands = true; ilacses.settings.mode = 'ekranokuyucu'; window.__srLog.length = 0; ilacses.listenCommands()")
     check('ekran okuyucu kipinde sesli komut dinlenmez', page.evaluate('window.__srLog.length') == 0 and page.is_hidden('#listen-ind'))
     page.evaluate("ilacses.settings.voiceCommands = false; ilacses.settings.mode = 'ses'")
+
+    # Bip ve uygulamanın sesi aynı ses çıkışını kullanır; ayarlardaki deneme düğmesi durumu söyler
+    page.goto(URL + '#/ayarlar'); page.wait_for_selector('#view-settings:not([hidden])')
+    page.click('#btn-test-beep')
+    try: wait_js(page, "document.querySelector('#s-beep-note').textContent.length > 0", timeout=5000)
+    except Exception: pass
+    check('bip denemesi: ses çıkışı açık, bip ve kendi ses aynı çıkışta, sonuç yazıyla ve sesle bildirilir',
+          page.inner_text('#s-beep-note').startswith('Üç bip çaldım') and page.evaluate("ilacses.sound.durum") == 'running'
+          and page.evaluate("ilacses.sound.ctx === ilacses.kendi.ctx"), f"{page.inner_text('#s-beep-note')} | {page.evaluate('ilacses.sound.durum')}")
 
     # Barkod numarasıyla arama
     page.goto(URL + '#/ara'); page.wait_for_selector('#view-search:not([hidden])')

@@ -197,14 +197,19 @@ export function bundleDisabled() { try { return localStorage.getItem(BUNDLE_KEY)
 const fold = (t) => String(t || '').toLocaleLowerCase('tr-TR')
   .replace(/ı/g, 'i').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u')
   .replace(/[^a-z0-9%]+/g, ' ').trim();
-let index = null;
+let index = null, benzerDizin = null;
 export async function loadIndex() {
   if (index) return index;
   const all = await tx('readonly', (s) => s.getAll());
-  index = (all || []).map((p) => ({ p, words: fold(p.name).split(' '), ing: fold(p.ingredient) }));
+  return dizinKur(all || []);
+}
+/** Arama dizinini verilen listeden kurar (testler ve ölçümler listeyi doğrudan verir) */
+export function dizinKur(list) {
+  index = list.map((p) => ({ p, words: fold(p.name).split(' '), ing: fold(p.ingredient) }));
+  benzerDizin = null;
   return index;
 }
-export function invalidateIndex() { index = null; }
+export function invalidateIndex() { index = null; benzerDizin = null; }
 
 /**
  * "parol 500" -> adı "parol" ile başlayan ve içinde "500" geçen ilaçlar.
@@ -228,3 +233,110 @@ export async function search(query, limit = 30) {
   out.sort((a, b) => b.score - a.score || a.name.length - b.name.length || a.name.localeCompare(b.name, 'tr'));
   return out.slice(0, limit);
 }
+
+// ---- Sesçe benzer adla arama ----
+// Sesle yazmada telefon, sözlüğünde olmayan ilaç adlarını bildiği bir kelimeye çevirir ("Parol" -> "parole",
+// "Arveles" -> "ar veles"); elle yazarken de ad çoğu kez duyulduğu gibi yazılır ("kalpol"). Tam eşleşme çıkmazsa
+// sorgu, listedeki adların ses anahtarlarıyla karşılaştırılır.
+
+/** Yazımı sese yaklaştırır: boşluk ve rakam atılır, yabancı yazımlar Türkçe okunuşa çevrilir, ikiz harf teke iner */
+export function sesAnahtari(t) {
+  return fold(t).replace(/[^a-z]/g, '')
+    .replace(/ph/g, 'f').replace(/th/g, 't').replace(/ck/g, 'k').replace(/qu/g, 'k').replace(/q/g, 'k')
+    .replace(/w/g, 'v').replace(/x/g, 'ks').replace(/sch|sh/g, 's').replace(/y(?=[^aeiou]|$)/g, 'i')
+    .replace(/(.)\1+/g, '$1');
+}
+
+// Birbirine karışan sesler: yer değiştirmesi yarım hata sayılır
+const YAKIN = new Set(['ck', 'cg', 'kg', 'cs', 'cz', 'sz', 'cj', 'bp', 'dt', 'fv', 'mn', 'ei', 'ou', 'ae', 'iy', 'uv']
+  .flatMap((c) => [c, c[1] + c[0]]));
+const UNLU = new Set('aeiou');
+const ekSil = (c) => (c === 'h' ? 0.5 : UNLU.has(c) ? 0.75 : 1);       // h ve ünlüler kolay düşer ya da eklenir
+
+/** Ağırlıklı düzenleme uzaklığı; sinir aşılınca erken bırakır (Infinity döner) */
+export function sesUzakligi(a, b, sinir = Infinity) {
+  if (Math.abs(a.length - b.length) > sinir + 1) return Infinity;
+  let once = [0];
+  for (let j = 1; j <= b.length; j++) once[j] = once[j - 1] + ekSil(b[j - 1]);
+  for (let i = 1; i <= a.length; i++) {
+    const sat = [once[0] + ekSil(a[i - 1])];
+    let enAz = sat[0];
+    for (let j = 1; j <= b.length; j++) {
+      const x = a[i - 1], y = b[j - 1];
+      const deg = x === y ? 0 : YAKIN.has(x + y) ? 0.5 : 1;
+      sat[j] = Math.min(once[j - 1] + deg, once[j] + ekSil(x), sat[j - 1] + ekSil(y));
+      if (sat[j] < enAz) enAz = sat[j];
+    }
+    if (enAz > sinir) return Infinity;
+    once = sat;
+  }
+  return once[b.length];
+}
+
+// Sorgudaki bu kelimeler ad değildir ("parol beş yüz miligram tablet")
+const AD_DEGIL = new Set(['mg', 'miligram', 'ml', 'mililitre', 'gr', 'gram', 'mcg', 'mikrogram', 'tablet', 'tb', 'kapsul', 'surup', 'damla',
+  'krem', 'merhem', 'film', 'ilac', 'ilaci', 'ilacim', 'adet', 'lik', 'luk', 'bir', 'iki', 'uc', 'dort', 'bes', 'alti', 'yedi', 'sekiz',
+  'dokuz', 'on', 'yirmi', 'otuz', 'kirk', 'elli', 'altmis', 'yetmis', 'seksen', 'doksan', 'yuz', 'bin', 'bucuk']);
+
+function benzerDizinKur(idx) {
+  const ad = new Map(), etken = new Map();
+  const ekle = (m, k, e) => { if (k.length < 3) return; let d = m.get(k); if (!d) m.set(k, d = []); d.push(e); };
+  for (const e of idx) {
+    const w = e.words;
+    ekle(ad, sesAnahtari(w[0]), e);
+    // Kısa ilk parça çoğu kez adın yarısıdır: "A-FERIN" -> "aferin", "CO-DIOVAN" -> "codiovan"
+    if (w[0].length <= 3 && w[1] && /^[a-z]+$/.test(w[1])) ekle(ad, sesAnahtari(w[0] + w[1]), e);
+    for (const t of e.ing.split(' ')) if (t.length >= 5 && !/\d/.test(t)) ekle(etken, sesAnahtari(t), e);
+  }
+  return { ad, etken };
+}
+
+/**
+ * Tam eşleşme bulunamayan sorgu için sesçe en yakın ilaç adları.
+ * Döner: { rows: [...ilaçlar], adlar: ['PAROL', ...], puan: 0..1 (küçük olan daha yakın) } ya da null.
+ */
+export async function searchSimilar(query, limit = 30) {
+  const idx = await loadIndex();
+  benzerDizin ||= benzerDizinKur(idx);
+  // "olmecomp40", "f200": tanıyıcı adla sayıyı bitişik yazabilir
+  const kelimeler = fold(query).replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2').split(' ').filter(Boolean);
+  const sayilar = kelimeler.filter((t) => /^\d/.test(t));
+  const harfli = kelimeler.filter((t) => /^[a-z]+$/.test(t) && !AD_DEGIL.has(t));
+  if (!harfli.length) return null;
+  // Tanıyıcı adı böler ("ar veles") ya da yanına kelime ekler: ilk kelime, ilk iki, ilk üç ve hepsi denenir
+  const bicimler = [...new Set([harfli[0], harfli.slice(0, 2).join(''), harfli.slice(0, 3).join(''), harfli.join('')].map(sesAnahtari))].filter((b) => b.length >= 3);
+  if (!bicimler.length) return null;
+  const adaylar = [];
+  const tara = (harita, ceza) => {
+    for (const [k, liste] of harita) {
+      let enIyi = Infinity;
+      for (const b of bicimler) {
+        const uz = Math.max(b.length, k.length), sinir = Math.min(2.5, 0.3 * uz);
+        const d = sesUzakligi(b, k, sinir);
+        if (d <= sinir && d / uz < enIyi) enIyi = d / uz;
+      }
+      if (enIyi < Infinity) adaylar.push({ k, liste, puan: enIyi + ceza });
+    }
+  };
+  tara(benzerDizin.ad, 0); tara(benzerDizin.etken, 0.05);
+  if (!adaylar.length) return null;
+  adaylar.sort((a, b) => a.puan - b.puan || a.k.length - b.k.length);
+  const secilen = adaylar.filter((a) => a.puan <= adaylar[0].puan + 0.1).slice(0, 6);
+  const gorulen = new Set(), rows = [], adlar = [];
+  for (const a of secilen) {
+    // Gösterilecek ad: o gruptaki kutularda en sık geçen ilk kelime ("PAROL-K" değil "PAROL"; "A-FERIN" bütün kalır)
+    const say = new Map();
+    for (const e of a.liste) { const w = e.p.name.trim().split(/[\s,]+/)[0]; say.set(w, (say.get(w) || 0) + 1); }
+    const ilk = [...say].sort((x, y) => y[1] - x[1] || x[0].length - y[0].length)[0][0];
+    if (!adlar.includes(ilk)) adlar.push(ilk);
+    for (const e of a.liste) {
+      if (gorulen.has(e.p.gtin)) continue;
+      gorulen.add(e.p.gtin);
+      const sayiUyar = sayilar.length ? sayilar.every((n) => e.words.some((w) => w.startsWith(n))) : false;
+      rows.push({ ...e.p, puan: a.puan, sayiUyar });
+    }
+  }
+  rows.sort((x, y) => x.puan - y.puan || (y.sayiUyar - x.sayiUyar) || x.name.length - y.name.length || x.name.localeCompare(y.name, 'tr'));
+  return { rows: rows.slice(0, limit), adlar, puan: adaylar[0].puan };
+}
+

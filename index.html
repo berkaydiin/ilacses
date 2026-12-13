@@ -269,6 +269,8 @@
         <label class="choice"><input type="checkbox" id="s-ocr"> Kutunun yazısından da son kullanma tarihini oku (karekoddaki tarihle karşılaştırır; ilk kullanımda yaklaşık 6 MB indirilir, görüntü telefondan çıkmaz)</label>
         <label class="choice"><input type="checkbox" id="s-haptics"> Titreşim</label>
         <label class="choice"><input type="checkbox" id="s-hapticguide"> Yönlendirmede titreşim (kod ortalandıkça sıklaşır; sessiz ortamlar ve işitme engelliler için)</label>
+        <button type="button" class="btn btn--secondary" id="btn-test-beep">Bip ve titreşimi dene</button>
+        <p id="s-beep-note" class="field__help" role="status"></p>
         <label class="choice" id="s-voice-row"><input type="checkbox" id="s-voice"> Sesli komutlar (sonuçtan sonra "aldım", "tekrar", "yeni" de)</label>
         <p id="s-voice-note" class="field__help" hidden>Ekran okuyucu kipinde sesli komutlar çalışmaz; mikrofon ekran okuyucunun sesini komut sanabilir.</p>
         <label class="choice"><input type="checkbox" id="s-zoom"> Hafif yakınlaştır (telefonu 15-20 cm uzakta tutmak yeter)</label>
@@ -282,7 +284,7 @@
         <label class="choice"><input type="radio" name="s-vib" value="1.6"> Güçlü</label>
         <label class="choice"><input type="radio" name="s-vib" value="2.4"> Çok güçlü</label>
         <p class="field__help">Seçince örnek bir titreşim hissedersin. Telefon titreşimin şiddetini değil süresini değiştirmeye izin veriyor; güçlü ayarda titreşimler daha uzun sürer.</p>
-        <p id="s-vib-note" class="field__help" hidden>Bu tarayıcı titreşimi desteklemiyor (iPhone'da Safari titreşim kullanamıyor).</p>
+        <p id="s-vib-note" class="field__help" hidden>Bu tarayıcı titreşimi desteklemiyor. iPhone'da hiçbir tarayıcı titreşim veremiyor; yalnızca bir düğmeye dokunduğun anda kısa bir tık hissedebilirsin. Kutu okununca gelen titreşim ve titreşim gücü ayarı Android telefonlarda çalışır.</p>
       </fieldset>
 
       <fieldset class="field">

@@ -1053,3 +1053,26 @@ test('fonem: ikiz n ayrı söylenir (annem), tek n değişmez', () => {
   assert.equal(kelimeFonem('annem').join(''), 'an nˈæm');
   assert.doesNotMatch(kelimeFonem('benim').join(''), / /);
 });
+
+test('arama: tam eşleşme yoksa sesçe benzer adlar (sesle yazma ve duyulduğu gibi yazım)', async () => {
+  const db = await import('../js/db.js');
+  assert.equal(db.sesAnahtari('THERAFLU'), 'teraflu'); assert.equal(db.sesAnahtari('Xanax'), 'ksanaks'); assert.equal(db.sesAnahtari('A-FERİN'), 'aferin');
+  assert.equal(db.sesUzakligi('parole', 'parol'), 0.75);          // sondaki ünlü kolay düşer
+  assert.equal(db.sesUzakligi('kalpol', 'calpol'), 0.5);          // c ile k karışır
+  assert.equal(db.sesUzakligi('pahali', 'parol', 1.5), Infinity); // sınır aşılınca erken bırakır
+  db.dizinKur([
+    { gtin: '1', name: 'PAROL 500 MG TABLET, 20 ADET', ingredient: 'parasetamol' }, { gtin: '2', name: 'PAROL PLUS FILM TABLET', ingredient: 'parasetamol, kafein' },
+    { gtin: '3', name: 'CALPOL SUSPANSIYON, 150 ML', ingredient: 'parasetamol' }, { gtin: '4', name: 'ARVELES 25 MG FİLM KAPLI TABLET', ingredient: 'deksketoprofen' },
+    { gtin: '5', name: 'A-FERIN FORTE FILM TABLET', ingredient: 'parasetamol' }, { gtin: '6', name: 'AUGMENTIN 1000 MG FILM TABLET', ingredient: 'amoksisilin' },
+  ]);
+  const ilk = async (q) => { const b = await db.searchSimilar(q); return b ? `${b.adlar[0]}|${b.rows[0].name.split(',')[0]}` : null; };
+  assert.equal(await ilk('parole 500'), 'PAROL|PAROL 500 MG TABLET');      // söylenen sayı o kutuyu öne alır
+  assert.equal(await ilk('kalpol'), 'CALPOL|CALPOL SUSPANSIYON');
+  assert.equal(await ilk('ar veles 25 miligram'), 'ARVELES|ARVELES 25 MG FİLM KAPLI TABLET');   // bölünmüş ad, ad olmayan kelimeler
+  assert.equal(await ilk('aferin'), 'A-FERIN|A-FERIN FORTE FILM TABLET');
+  assert.equal(await ilk('ogmentin1000'), 'AUGMENTIN|AUGMENTIN 1000 MG FILM TABLET');           // bitişik yazılmış sayı
+  assert.equal(await ilk('deksketoprofin'), 'ARVELES|ARVELES 25 MG FİLM KAPLI TABLET');         // etken madde adından
+  assert.equal(await ilk('masa lambası'), null); assert.equal(await ilk('500'), null);
+  assert.equal((await db.search('parol', 5)).length, 2);                                        // tam arama değişmedi
+});
+

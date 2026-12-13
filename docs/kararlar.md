@@ -702,3 +702,55 @@ düzeltilecek bir yazım bulunamadı. "dekstroz", "ibuprofen", "annem" iki seste
 
 **11.7 Uygulama sürümü 1.11.0.**
 
+## 12. Bip, titreşim ve sesle yazma (12 Aralık 2026)
+
+Kullanıcı bildirimi: telefonda bip ve titreşim çalışmıyor, ilaç aramadaki sesle yazma çok kötü. Aşağıdaki
+düzeltmelerin hiçbiri gerçek bir iPhone'da denenemedi (elimizde yalnız bilgisayardaki Chromium var); nedenler
+kodun okunmasına ve WebKit'in belgelenmiş davranışına dayanıyor. Ayarlar'a bu yüzden bir deneme düğmesi kondu (12.4).
+
+**12.1 Bip neden çıkmıyordu.** Üç ayrı neden bulundu, üçü de iPhone'a özgü:
+
+- Ses çıkışı ilk dokunuşta, parmağın ekrana değdiği anda (`pointerdown`) ve yalnızca bir kez açılmaya çalışılıyordu.
+  iPhone bu anı dokunuş saymıyor; parmağın kalktığı anı (`touchend`, `click`) sayıyor. Tek deneme boşa gidiyordu.
+  Artık her dokunuşta, çıkış açık değilse yeniden deneniyor (uygulama arka plandan dönünce kapanan çıkış da böyle açılıyor).
+- Biplerin ve uygulamanın kendi sesinin ayrı ses çıkışları vardı. Kendi ses her konuşmada çıkışını yeniden açmayı
+  denediği için bir düğmeye basınca açılıyor, bip çıkışı kapalı kalıyordu ("ses var, bip yok"). İkisi artık tek
+  çıkışı kullanıyor (`js/sound.js`: `sesBaglami`): biri duyuluyorsa öbürü de duyulur.
+- iPhone sayfanın sesini varsayılan olarak zil sesi gibi sayar ve yandaki sessiz anahtarı açıkken susturur. Safari'nin
+  ses oturumu ayarıyla (`navigator.audioSession.type = 'playback'`) ses müzik gibi çalar; telefon sessizdeyken de
+  duyulur. Bedeli: uygulama açıkken arkada çalan müzik durur. İlaç okuyan bir uygulamanın sessiz anahtarı yüzünden
+  susması daha büyük sorun sayıldı. Mikrofon dinlerken (sesli komut, sesle yazma) oturum geçici olarak `auto` yapılıyor.
+
+Bipler ayrıca kısık ve kısaydı (45 ms, ses düzeyi 0,12-0,20); telefon hoparlöründe konuşmanın altında kayboluyordu.
+Yön bipleri 70 ms ve 0,30-0,45, sonuç sesleri 0,35-0,45 oldu.
+
+**12.2 Titreşim.** iPhone'da hiçbir tarayıcı titreşim veremiyor (`navigator.vibrate` yok); bu düzeltilemez. Tek açık
+kapı: Safari, açma kapama düğmesi (`<input type="checkbox" switch>`) değişince kısa bir dokunsal tık veriyor. WebKit'e
+Ocak 2025'te giren bir değişiklikten beri (hata kaydı 285120) bu tık yalnızca kullanıcının dokunuşu sırasında çalışıyor. Uygulama
+artık iPhone'da bu tıkı kullanıyor: "Aldım" gibi bir düğmeye basınca hissedilir, kutu okununca kendiliğinden gelen
+titreşim iPhone'da yine yok. Ayarlardaki not bunu açıkça söylüyor. Android'de titreşim değişmedi.
+
+**12.3 Sesle yazma.** Telefonun tanıyıcısı ilaç adlarını bilmiyor; "Parol" yerine "parole", "Arveles" yerine
+"ar veles" yazıyor. Arama da yalnızca tam başlangıç eşleşmesine bakıyordu, sonuç çıkmıyordu. Değişenler:
+
+- Arama: tam eşleşme yoksa sorgu listedeki adların ses anahtarıyla karşılaştırılır (`js/db.js`: `searchSimilar`).
+  Anahtar yazımı sese yaklaştırır (ph -> f, x -> ks, w -> v, ikiz harf tek); karşılaştırmada karışan sesler (c/k,
+  b/p, d/t, m/n, e/i, o/u) yarım hata sayılır, ünlü ve h düşmesi ucuzdur. Ad bölünmüşse parçalar birleştirilip de
+  denenir; "miligram", "tablet" gibi kelimeler ve sayılar ad sayılmaz, söylenen sayı o dozdaki kutuyu öne alır.
+  Elle yazarken de çalışır ("kalpol" -> Calpol).
+- Sesle yazma: tanıyıcının tek yazısı yerine beş seçeneği alınır; önce tam eşleşen, yoksa listeye sesçe en yakın
+  olan seçilir, kutuya bulunan ad yazılır ("parole 500" -> "Parol 500") ve sonuç söylenir: ne duyulduğu, ne
+  arandığı, kaç sonuç çıktığı, ilk sonuç. Dinleme bip sesiyle başlar, en çok 10 sn sürer, ikinci dokunuş bitirir.
+  Hata nedeni söylenir (bir şey duyulmadı, mikrofon izni yok, internet yok).
+
+Ölçüm (benzetim): 150 ilaç adı uygulamanın sesiyle söylendi, Whisper yazıya çevirdi, çıkan yazı aramaya verildi.
+Aranan ilaç ilk beş sonuçta: eski aramada 150'de 24 (%16), yenisinde 104 (%69); 25 sorguda benzer ad gösterildi
+ama aranan ilaç değildi. Bu, telefonun kendi tanıyıcısıyla ve insan sesiyle yapılmış bir ölçüm değil; yönü
+gösterir, oranı değil. Tanıyıcının beş seçeneğini kullanmanın kazancı bu benzetimde yok.
+
+**12.4 Deneme düğmesi ve tanılama.** Ayarlar > Tarama'da "Bip ve titreşimi dene": üç bip çalar, titreşim verir ve
+ses çıkışının açık olup olmadığını, telefonun titreşim verip vermediğini yazıyla ve sesle söyler. Tanılama
+bölümüne ses çıkışının durumu ve iPhone ses oturumu eklendi. Bip ve titreşim kutuları açılınca örnek verir.
+
+**12.5 Uygulama sürümü 1.11.1.** Birim testi 88, uçtan uca 186 kontrol.
+

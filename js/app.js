@@ -2,7 +2,7 @@
 import { Speaker } from './speak.js';
 import { KendiSes } from './ses/motor.js';
 import { sozlukYukle, telefonOkunus } from './ses/okunus.js';
-import { Sound } from './sound.js';
+import { Sound, oturumTuru } from './sound.js';
 import { Scanner } from './scanner.js';
 import { Cabinet, evaluateScan, boxKey, planSpeech, adherenceText } from './cabinet.js';
 import { shareOrDownloadIcs, googleCalendarLinks, resultShareText, shareText } from './reminders.js';
@@ -15,7 +15,7 @@ import { parseExpiryText, decideOcr } from './skt.js';
 import { readText, ocrSupported, ocrReady, quadBox } from './ocr.js';
 import { displayName, speakableName, ingredientTr, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.11.0';
+export const VERSION = '1.11.1';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true, atcWarning: false };
@@ -117,9 +117,11 @@ applySettings();
 
 // İlk dokunuşta ses ve konuşmayı aç (mobil tarayıcılar bunu ister)
 let unlocked = false;   // telefonlar ilk dokunuştan önce konuşmaya izin vermez
-const unlock = () => { unlocked = true; speaker.unlock(); sound.unlock(); };
-addEventListener('pointerdown', unlock, { once: true, capture: true });
-addEventListener('keydown', unlock, { once: true, capture: true });
+// iPhone parmağın değdiği anı (pointerdown) dokunuş saymaz, kalktığı anı (touchend, click) sayar; ses çıkışı uygulama
+// arka plana gidince de kapanabilir. O yüzden bir kez değil, her dokunuşta denenir (açıksa hiçbir şey yapmaz).
+const unlock = (e) => { unlocked = true; speaker.unlock(e?.type !== 'pointerdown'); sound.unlock(); };
+for (const olay of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(olay, unlock, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && unlocked) sound.unlock(); });
 
 let toastTimer;
 function toast(text, ms = 3500) {
@@ -600,9 +602,10 @@ $('#btn-box-done').addEventListener('click', () => {
 });
 
 // ---------- ilaç arama ----------
-let searchTimer = null, searchSeq = 0;
+let searchTimer = null, searchSeq = 0, sonArama = null;
 async function runSearch() {
   const q = $('#q').value.trim();
+  sonArama = null;
   const seq = ++searchSeq;
   const status = $('#search-status'), list = $('#search-results');
   if (q.length < 2) { list.replaceChildren(); status.textContent = q ? 'En az iki harf yaz.' : ''; return; }
@@ -621,8 +624,15 @@ async function runSearch() {
       return;
     }
   } else res = await db.search(q, 30);
+  // Tam eşleşme yoksa sesçe benzer adlar: sesle yazmada telefon ilaç adını bildiği bir kelimeye çevirir ("parole"),
+  // elle yazarken de ad duyulduğu gibi yazılır ("kalpol")
+  let benzer = null;
+  if (!res.length && !/^\d+$/.test(digits)) { benzer = await db.searchSimilar(q, 30); if (benzer) res = benzer.rows; }
   if (seq !== searchSeq) return;
-  status.textContent = res.length ? `${res.length === 30 ? '30 ya da daha fazla' : res.length} sonuç. Eklemek istediğine dokun.` : 'Sonuç yok. Adı farklı yazmayı ya da etken maddeyle aramayı dene.';
+  const adet = `${res.length === 30 ? '30 ya da daha fazla' : res.length} sonuç`;
+  status.textContent = benzer ? `Bu adla ilaç yok. Benzer adlar: ${benzer.adlar.slice(0, 3).map((a) => displayName(a)).join(', ')}. ${adet}. Eklemek istediğine dokun.`
+    : res.length ? `${adet}. Eklemek istediğine dokun.` : 'Sonuç yok. Adı farklı yazmayı ya da etken maddeyle aramayı dene.';
+  sonArama = { q, res, benzer };
   list.replaceChildren(...res.map((p) => {
     const li = document.createElement('li');
     const a = Object.assign(document.createElement('a'), { href: `#/duzenle/${p.gtin}` });
@@ -866,23 +876,72 @@ $('#btn-edit-delete').addEventListener('click', () => {
 
 // Sesle yazma (destekleyen tarayıcılarda)
 const SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+const DIKTE_HATA = {
+  'no-speech': 'Bir şey duymadım. Düğmeye basıp bip sesinden sonra söyle.',
+  'not-allowed': 'Mikrofon izni yok. Telefonun ayarlarından bu site için mikrofona izin ver.',
+  'service-not-allowed': 'Mikrofon izni yok. Telefonun ayarlarından bu site için mikrofona izin ver.',
+  'audio-capture': 'Mikrofona ulaşamadım. Başka bir uygulama kullanıyor olabilir.',
+  network: 'Sesle yazma internet istiyor; şu an bağlantı yok.',
+};
+/**
+ * İlaç arama kutusuna sesle yazma. Telefonun tanıyıcısı ilaç adlarını bilmez; o yüzden tek bir yazıya güvenilmez:
+ * tanıyıcının bütün seçenekleri aramaya verilir, önce tam eşleşen, yoksa listedeki adlara sesçe en yakın olan seçilir.
+ */
+async function aramayaYaz(secenekler) {
+  let secilen = null;
+  for (const s of secenekler) { if ((await db.search(s, 1)).length) { secilen = { yazi: s }; break; } }
+  if (!secilen) {
+    for (const s of secenekler) {
+      const b = await db.searchSimilar(s, 5);
+      if (b && (!secilen || b.puan < secilen.puan)) secilen = { yazi: s, puan: b.puan, ad: b.adlar[0] };
+    }
+  }
+  const duyulan = secenekler[0];
+  if (secilen?.ad) {
+    // Bulunan adı ve söylenen sayıyı kutuya yaz: "parole 500" -> "Parol 500"
+    const sayi = (secilen.yazi.match(/\d+(?:[.,]\d+)?/g) || []).join(' ');
+    $('#q').value = `${displayName(secilen.ad)}${sayi ? ' ' + sayi : ''}`;
+  } else $('#q').value = secilen?.yazi || duyulan;
+  await runSearch();
+  const { res = [], benzer } = sonArama || {};
+  const ilk = res[0] ? ` İlki: ${speakableName(res[0].name)}.` : '';
+  const adet = `${res.length === 30 ? '30 ya da daha fazla' : res.length} sonuç.`;
+  if (secilen?.ad) return `"${duyulan}" duydum, ${displayName(secilen.ad)} olarak aradım. ${adet}${ilk}`;
+  if (res.length) return benzer ? `"${duyulan}" duydum. Bu adla ilaç yok, benzer adları gösteriyorum. ${adet}${ilk}` : `${$('#q').value}. ${adet}${ilk}`;
+  return `"${duyulan}" duydum, listede bulamadım. Daha yavaş söylemeyi ya da yazmayı dene.`;
+}
 if (SR) {
   document.querySelectorAll('[data-dictate]').forEach((btn) => {
     btn.hidden = false;
+    let dinleyen = null;
     btn.addEventListener('click', () => {
+      if (dinleyen) { try { dinleyen.stop(); } catch { /* yok */ } return; }      // ikinci dokunuş: dinlemeyi bitir
       const input = document.getElementById(btn.dataset.dictate);
-      const rec = new SR();
-      rec.lang = 'tr-TR'; rec.interimResults = false; rec.maxAlternatives = 1;
+      const rec = dinleyen = new SR();
+      rec.lang = 'tr-TR'; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+      let sonuc = false, bekci = 0;
+      const bitir = () => { clearTimeout(bekci); if (dinleyen === rec) dinleyen = null; btn.textContent = 'Sesle yaz'; oturumTuru('playback'); };
       speaker.stop();
       btn.textContent = 'Dinliyorum';
-      rec.onresult = (ev) => { input.value = ev.results[0][0].transcript; speaker.say(`Yazdım: ${input.value}`, 'high'); };
-      rec.onend = () => { btn.textContent = 'Sesle yaz'; };
-      rec.onerror = () => { btn.textContent = 'Sesle yaz'; speaker.say('Anlayamadım, tekrar dene.', 'high'); };
-      setTimeout(() => rec.start(), 250);
+      rec.onresult = async (ev) => {
+        const son = ev.results[ev.results.length - 1];
+        const secenekler = [...new Set(Array.from(son, (a) => String(a.transcript || '').trim()).filter(Boolean))];
+        if (!secenekler.length) return;
+        sonuc = true;
+        if (input.id === 'q') speaker.say(await aramayaYaz(secenekler), 'high');
+        else { input.value = secenekler[0]; input.dispatchEvent(new Event('input', { bubbles: true })); speaker.say(`Yazdım: ${input.value}`, 'high'); }
+      };
+      rec.onend = () => { bitir(); if (!sonuc && !rec._hata) speaker.say(DIKTE_HATA['no-speech'], 'high'); };
+      rec.onerror = (e) => { rec._hata = true; bitir(); if (e?.error !== 'aborted') speaker.say(DIKTE_HATA[e?.error] || 'Anlayamadım, tekrar dene.', 'high'); };
+      // Mikrofon açıkken iPhone'un ses oturumu kayda izin vermeli; bitince yeniden müzik gibi çalar (js/sound.js)
+      oturumTuru('auto');
+      // Kısa bip: konuşmaya ne zaman başlanacağı ekran görmeden de anlaşılsın. Dinleme en çok 10 sn sürer.
+      sound.tone(880, 70, 0.3);
+      bekci = setTimeout(() => { try { rec.stop(); } catch { /* yok */ } }, 10000);
+      try { rec.start(); } catch { rec._hata = true; bitir(); speaker.say('Sesle yazma başlatılamadı.', 'high'); }
     });
   });
 }
-
 const SETTING_BOXES = [['s-ocr', 'ocr'], ['s-atc', 'atcWarning'], ['s-screenspeech', 'screenSpeech'], ['s-touchread', 'touchRead'], ['s-guidance', 'guidance'], ['s-beeps', 'beeps'], ['s-haptics', 'haptics'], ['s-hapticguide', 'hapticGuide'], ['s-voice', 'voiceCommands'], ['s-zoom', 'zoom'], ['s-torch', 'autoTorch'], ['s-continuous', 'continuous']];
 
 // ---------- sesli komutlar ----------
@@ -899,7 +958,7 @@ const COMMANDS = [
   { re: /dolab/, run: () => { location.hash = '#/dolap'; } },
 ];
 function stopListening() {
-  if (rec) { try { rec.abort(); } catch { /* yok */ } rec = null; }
+  if (rec) { try { rec.abort(); } catch { /* yok */ } rec = null; oturumTuru('playback'); }
   const ind = document.getElementById('listen-ind');
   if (ind) ind.hidden = true;
 }
@@ -924,7 +983,8 @@ function listenCommands() {
   rec.onerror = () => { if (rec === me) stopListening(); };
   rec.onend = () => { if (rec === me) stopListening(); };
   $('#listen-ind').hidden = false;
-  sound.tone(880, 60, 0.12);
+  sound.tone(880, 70, 0.3);
+  oturumTuru('auto');                // mikrofon açıkken iPhone'un ses oturumu kayda izin vermeli
   try { rec.start(); } catch { stopListening(); }
 }
 
@@ -997,7 +1057,8 @@ function renderDiag() {
     `Türkçe ses sayısı: ${speaker.voices.length}`,
     `Uygulamanın kendi sesi: ${!kendi.destekli ? 'tarayıcı desteklemiyor' : { yok: settings.voiceURI ? 'kapalı (telefonun sesi seçili)' : 'henüz inmedi', iniyor: `iniyor, yüzde ${Math.round(kendi.oran * 100)}`, hazir: 'hazır', hata: `yüklenemedi (${kendi.hataMesaji})` }[kendi.durum]}`,
     `Sesle yazma: ${SR ? 'var' : 'yok'}`,
-    `Titreşim: ${'vibrate' in navigator ? 'var' : 'yok'}`,
+    `Titreşim: ${sound.titresimTuru}`,
+    `Ses çıkışı (bip ve kendi ses): ${sound.durum}${navigator.audioSession ? `, oturum ${navigator.audioSession.type}` : ''}`,
     `Kamera yakınlaştırma: ${caps.zoom ? `${caps.zoom.min}-${caps.zoom.max}` : 'bilinmiyor (tarama açıkken bakılır)'}`,
     `Fener: ${caps.torch ? 'var' : 'bilinmiyor/yok'}`,
     `Çözülen kare: ${scanner.stats.decodes}, son çözme süresi: ${Math.round(scanner.stats.decodeMs)} ms`,
@@ -1014,12 +1075,28 @@ document.querySelectorAll('input[name="s-size"]').forEach((r) => r.addEventListe
 // Seçince örnek titreşim: kullanıcı farkı hemen hissetsin
 document.querySelectorAll('input[name="s-vib"]').forEach((r) => r.addEventListener('change', () => { settings.vibStrength = +r.value; saveSettings(); sound.vibrate([80, 120, 80]); }));
 $('#s-rate').addEventListener('input', (e) => { settings.rate = +e.target.value; $('#s-rate-out').textContent = settings.rate.toFixed(1); saveSettings(); });
+// Bip ve titreşim denemesi: çalışmıyorsa nedenini söyler (ses çıkışı kapalı mı, telefon titreşim veriyor mu)
+$('#btn-test-beep').addEventListener('click', () => {
+  speaker.stop(); sound.unlock();
+  const eskiAcik = sound.enabled, eskiTit = sound.haptics;
+  sound.enabled = true; sound.haptics = true; sound.success(); sound.enabled = eskiAcik; sound.haptics = eskiTit;
+  setTimeout(() => {
+    const tit = { var: 'Titreşim de verdim.', 'dokunuş tıkı': 'Bu telefonda titreşim yok; iPhone yalnızca düğmeye dokunduğun anda kısa bir tık verir.', yok: 'Bu tarayıcı titreşim veremiyor.' }[sound.titresimTuru];
+    const metin = sound.durum === 'running'
+      ? `Üç bip çaldım. ${tit} Bipleri duymadıysan telefonun ses düzeyini aç.`
+      : 'Ses çıkışı açılamadı. Ekrana bir kez dokunup yeniden dene.';
+    $('#s-beep-note').textContent = metin;
+    if (settings.mode === 'ses') speaker.say(metin, 'high');
+  }, 700);
+});
 $('#btn-test-voice').addEventListener('click', () => speaker.say(`${speakableName('PAROL 500 MG 20 TB')}. Son kullanma tarihi Mart 2027.`, 'high'));
 for (const [id, key] of SETTING_BOXES) {
   $('#' + id).addEventListener('change', (e) => {
     settings[key] = e.target.checked; saveSettings();
     if (key === 'voiceCommands' && e.target.checked) speaker.say('Sesli komutlar açık. Sonucu okuduktan sonra seni dinlerim. Aldım, tekrar, yeni, bitti, açtım ya da gönder diyebilirsin.', 'high');
     if (key === 'hapticGuide' && e.target.checked) sound.vibrate([40, 80, 60, 60, 90]);
+    if (key === 'beeps' && e.target.checked) sound.tone(900, 70, 0.4);            // açınca örnek bir bip
+    if (key === 'haptics' && e.target.checked) sound.vibrate([80, 120, 80]);
     if (key === 'touchRead' && e.target.checked) speaker.say('Dokununca oku açık. Bir düğmeye bir kez dokununca adını söylerim, seçmek için tekrar dokun.', 'high');
   });
 }

@@ -2,6 +2,7 @@
 // Hazır olana kadar ve bir sorun çıkarsa Speaker telefonun sesine döner; bu sınıf yalnızca kendi sesini bilir.
 
 import { DURAK, durak } from './parcala.js';
+import { sesiAc } from '../sound.js';
 export { DURAK };
 
 export class KendiSes {
@@ -49,10 +50,7 @@ export class KendiSes {
 
   /** Ses çıkışını ilk dokunuşta açar (telefonlar dokunuşsuz sese izin vermez) */
   ac() {
-    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (!AC) return;
-    if (!this.ctx) { try { this.ctx = new AC(); } catch { return; } }
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    this.ctx = sesiAc();          // bip sesleriyle ortak çıkış (js/sound.js)
   }
 
   /**

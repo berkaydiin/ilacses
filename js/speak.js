@@ -76,10 +76,12 @@ export class Speaker {
   get hasTurkishVoice() { return !!this.voice; }
 
   /** iOS ve bazı Android tarayıcılarında ilk konuşma bir dokunuşla başlatılmalı */
-  unlock() {
+  unlock(tam = true) {
     this.kendi?.ac();
-    if (!this.supported || this._unlocked) return;
-    this._unlocked = true;
+    // Telefonun sesi de ilk konuşmayı bir dokunuşun içinde ister. iPhone'da parmağın değdiği an sayılmadığı için
+    // bir kez o anda, bir kez de parmak kalkınca (tam) denenir.
+    if (!this.supported || this._unlocked === 'tam' || (!tam && this._unlocked)) return;
+    this._unlocked = tam ? 'tam' : 'yarim';
     try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch { /* yok say */ }
   }
 
