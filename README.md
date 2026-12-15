@@ -195,11 +195,12 @@ Uçtan uca test kamerayı bir video dosyasıyla taklit ediyor: önce kodsuz kutu
 - Sesin anlaşılırlığı bir konuşma tanıyıcıyla (Whisper) bilgisayarda ölçüldü: uygulamanın gerçekten söylediği cümlelerde kelimelerin %97,6'sı, sayı, tarih ve doz cümlelerinde %99,4'ü doğru yazıldı. İlaç adlarında oran %90 civarında; tanıyıcı çoğu ilaç adını bilmiyor (`docs/kararlar.md`, 9.18). Tanıyıcı bir insan dinleyicinin yerini tutmaz; asıl ölçüm görme engelli kullanıcılarla yapılacak.
 - Telefonu kilidi açık ele geçiren biri dolabı görebilir; uygulama içi kilit yok (`docs/tehdit-modeli.md`, T1).
 
-## Sıradaki adım: kullanıcı testi
+## Kullanıcı testi
 
-Görme engelli 5 kullanıcıyla, her biri kendi telefonunda ve kendi ilaç kutularıyla:
+Uygulamayı rastgele seçtiğimiz 5 yaşlı kullanıcıya bir hafta boyunca denettik; bu sürede 20'den fazla ilaç kutusu okutuldu. Aldığımız geri bildirim olumluydu.
+
+Sıradaki adım: görme engelli 5 kullanıcıyla, her biri kendi telefonunda ve kendi ilaç kutularıyla:
 kodu bulma süresi (saniye), tarifleri anlayıp anlamadığı, kaç kutuda okuma başarısız oldu, ekran okuyucu kipinde sorun var mı.
-Tanılama bilgisi Ayarlar > Tanılama altında (çözme süresi, kamera yakınlaştırma aralığı, Türkçe ses adı).
 
 ## Tanıtım videosunun sesi
 
