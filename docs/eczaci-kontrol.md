@@ -1,6 +1,6 @@
 # Eczacı kontrolü: "benzer etkili ilaç" uyarısı
 
-Bu rapor `python3 tools/eczaci_raporu.py` ile TİTCK listesinin 2026-12-04 sürümünden üretildi. Sayılar elle yazılmadı.
+Bu rapor `python3 tools/eczaci_raporu.py` ile TİTCK listesinin 2026-12-11 sürümünden üretildi. Sayılar elle yazılmadı.
 
 ## Durum
 
@@ -29,13 +29,13 @@ Ekranda: "Benzer etkili ilaç: *[ilaç adı]* (ATC *[4. düzey kod]*)", uyarı r
 
 | | Ürün |
 |---|---|
-| Listedeki ürün | 23111 |
-| 5. düzey ATC kodu olan | 21961 |
+| Listedeki ürün | 23113 |
+| 5. düzey ATC kodu olan | 21963 |
 | Yalnızca 4. düzey kodu olan | 638 |
 | Geçerli kodu olmayan (uyarıya hiç girmez) | 512 |
 | 4. düzey grup sayısı | 629 |
 | Uyarı çıkarabilecek grup (içinde en az 2 farklı 5. düzey kod) | 381 |
-| Bu gruplardaki ürün | 20679 |
+| Bu gruplardaki ürün | 20680 |
 
 ### Geçersiz sayılan ham kodlar (TİTCK Excel'inden)
 
@@ -75,13 +75,13 @@ maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC 
 |---|---|---|---|
 | A01 | ağız ve diş ilacı | 88 | |
 | A02 | mide ilacı | 0 | |
-| A02A | mide asidini nötrleştiren ilaç | 63 | |
+| A02A | mide asidini gideren ilaç | 63 | |
 | A02B | mide asidi, ülser ve reflü ilacı | 410 | |
 | A03 | mide ve bağırsak kramplarına karşı ilaç | 278 | |
 | A04 | bulantı ve kusma önleyici | 131 | |
 | A05 | safra ve karaciğer ilacı | 59 | |
 | A06 | kabızlık ilacı | 136 | |
-| A07 | ishal ve bağırsak ilacı | 129 | |
+| A07 | ishal ve bağırsak ilacı | 131 | |
 | A08 | zayıflama ilacı | 10 | |
 | A09 | sindirim enzimi | 29 | |
 | A10 | şeker hastalığı ilacı | 0 | |
@@ -108,8 +108,8 @@ maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC 
 | C03C | idrar söktürücü | 52 | |
 | C04 | damar genişletici | 11 | |
 | C05 | damar koruyucu, varis ve hemoroid ilacı | 75 | |
-| C07 | kalp ve tansiyon ilacı, beta bloker | 188 | |
-| C08 | kalp ve tansiyon ilacı, kalsiyum kanal blokeri | 204 | |
+| C07 | kalp ve tansiyon ilacı, beta engelleyici | 188 | |
+| C08 | kalp ve tansiyon ilacı, kalsiyum kanal engelleyici | 204 | |
 | C09 | tansiyon ilacı | 1023 | |
 | C10 | kolesterol ilacı | 580 | |
 | D01 | cilt mantar ilacı | 218 | |
@@ -117,8 +117,8 @@ maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC 
 | D03 | yara iyileştirici | 45 | |
 | D04 | kaşıntı giderici | 32 | |
 | D05 | sedef hastalığı ilacı | 35 | |
-| D06 | cilde sürülen antibiyotik | 104 | |
-| D07 | cilde sürülen kortizonlu ilaç | 194 | |
+| D06 | deriye sürülen antibiyotik | 104 | |
+| D07 | deriye sürülen kortizonlu ilaç | 194 | |
 | D08 | antiseptik, mikrop öldürücü | 62 | |
 | D09 | ilaçlı yara örtüsü | 2 | |
 | D10 | sivilce ilacı | 81 | |
@@ -147,7 +147,7 @@ maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC 
 | M01 | iltihap giderici ağrı kesici | 0 | |
 | M01A | iltihap giderici ağrı kesici | 860 | |
 | M02 | eklem ve kas ağrısı için sürülen ilaç | 163 | |
-| M03 | kas gevşetici | 268 | |
+| M03 | kas gevşetici | 267 | |
 | M04 | gut ilacı | 15 | |
 | M05 | kemik erimesi ilacı | 192 | |
 | M09 | kas ve iskelet ilacı | 2 | |
@@ -186,7 +186,7 @@ maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC 
 | V06 | besin ürünü | 14 | |
 | V07 | tedavi dışı yardımcı ürün | 1 | |
 | V08 | görüntüleme için kontrast madde | 224 | |
-| V09 | tanı için radyoaktif ilaç | 127 | |
+| V09 | teşhis için radyoaktif ilaç | 128 | |
 | V10 | tedavi için radyoaktif ilaç | 8 | |
 
 ## Uyarı çıkarabilecek gruplar
@@ -387,11 +387,11 @@ kullanıcıyı "eczacına sor" diye uyarmayı gerektirir mi?
 | J07BC | 3 | 26 | saflaştirilmiş hepatit b yüzey antijeni; inaktive hepatit a virüsü (gbm suşu); inaktif hepatit a virüsü ve hepatit 8 yü | |
 | L01CE | 2 | 26 | topotekan; irinotekan hidroklorür trihidrat | |
 | N03AG | 2 | 26 | sodyum valproat; vigabatrin | |
+| V09IX | 7 | 26 | 123i-iyobenguan(mibg-123i; (131i) iyobenguan sülfat (131i-mibg); (18 f)florodeoksiglukoz; [18F]-Florodopa … | |
 | C03DA | 3 | 25 | Spironolakton; eplerenon; Finerenon | |
 | H01AC | 3 | 25 | somatropin; Somapasitan; Somatrogon | |
 | M05BX | 4 | 25 | stronsiyum ranelat; Denosumab; Romosozumab; Vosoritid | |
 | S01EE | 4 | 25 | latanoprost; bimatoprost; travoprost; Latanoprosten bunod | |
-| V09IX | 6 | 25 | 123i-iyobenguan(mibg-123i; (131i) iyobenguan sülfat (131i-mibg); (18 f)florodeoksiglukoz; [18F]-Florodopa … | |
 | A02AD | 3 | 24 | dihidroksialuminyum aminoasetat, magnezy; magaldrat; hidrotalsit | |
 | H01BA | 3 | 24 | Vazopressin asetat; desmopresin asetat hidrat; terlipressin asetat | |
 | J01DH | 3 | 24 | meropenem trihidrat; ertapenem sodyum; imipenem monohidrat ve silastatin sodyum | |
