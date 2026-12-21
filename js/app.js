@@ -15,7 +15,7 @@ import { parseExpiryText, decideOcr } from './skt.js';
 import { readText, ocrSupported, ocrReady, quadBox } from './ocr.js';
 import { displayName, speakableName, ingredientTr, expiryText, spanText, durationText, clockText, slotName, AYLAR } from './tr.js';
 
-export const VERSION = '1.11.1';
+export const VERSION = '1.11.2';
 const $ = (s) => document.querySelector(s);
 const SETTINGS_KEY = 'ilacses.ayarlar.v1';
 const DEFAULTS = { mode: 'ses', rate: 1, textScale: 1, guidance: true, beeps: true, haptics: true, hapticGuide: false, vibStrength: 1.6, voiceURI: '', screenSpeech: false, touchRead: false, onboardVersion: 0, voiceCommands: false, zoom: true, autoTorch: true, continuous: false, theme: 'auto', onboarded: false, ocr: true, atcWarning: false };
@@ -346,6 +346,7 @@ async function startScan({ auto = false } = {}) {
   try {
     if (!scanner.running) await scanner.start();
     else scanner.resume();
+    sound.unlock();        // kamera açılırken ses çıkışı kapanabiliyor (iPhone): bipler ve sonuç için yeniden aç
     $('#btn-torch').hidden = !scanner.hasTorch;
     $('#btn-torch').setAttribute('aria-pressed', String(scanner.torchOn));
     $('#btn-torch').textContent = scanner.torchOn ? 'Feneri kapat' : 'Feneri aç';
@@ -452,6 +453,7 @@ async function showResult(parsed, { fromHistory = false, image = null, codes = [
   // Geçmişten açılan kayıt yeni bir okutma değildir
   if (!fromHistory) addScan({ raw: parsed.raw, gtin: parsed.gtin, title: ev.title, level: ev.level, expiry: parsed.expiry?.iso });
 
+  sound.unlock();          // sonuç kendiliğinden okunacak: çıkış kapandıysa şimdi açmayı dene
   if (ev.level === 'danger') sound.danger(); else if (ev.level === 'warning') sound.warning(); else sound.success();
 
   const banner = $('#result-banner');
@@ -1059,6 +1061,7 @@ function renderDiag() {
     `Sesle yazma: ${SR ? 'var' : 'yok'}`,
     `Titreşim: ${sound.titresimTuru}`,
     `Ses çıkışı (bip ve kendi ses): ${sound.durum}${navigator.audioSession ? `, oturum ${navigator.audioSession.type}` : ''}`,
+    `Son konuşma: ${kendi.olcum.son ? `${kendi.olcum.son.sonuc}; başlarken çıkış ${kendi.olcum.son.cikis}${kendi.olcum.son.ilkSesMs != null ? `, ilk ses ${kendi.olcum.son.ilkSesMs} ms` : ''}` : (speaker.kendiKonusur ? 'henüz yok' : 'telefonun sesi')}`,
     `Kamera yakınlaştırma: ${caps.zoom ? `${caps.zoom.min}-${caps.zoom.max}` : 'bilinmiyor (tarama açıkken bakılır)'}`,
     `Fener: ${caps.torch ? 'var' : 'bilinmiyor/yok'}`,
     `Çözülen kare: ${scanner.stats.decodes}, son çözme süresi: ${Math.round(scanner.stats.decodeMs)} ms`,

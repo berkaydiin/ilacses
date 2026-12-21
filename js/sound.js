@@ -8,8 +8,25 @@ export function sesBaglami() {
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!AC) return null;
     try { ortak = new AC(); } catch { return null; }
+    // Çıkış kendiliğinden kapanırsa (iPhone'da kamera açılırken, arama gelince, uygulama arkaya gidip dönünce) hemen
+    // yeniden açmayı dene. Bir kez dokunuşla açılmış çıkışı tarayıcılar çoğu zaman dokunuşsuz da geri açar.
+    ortak.addEventListener?.('statechange', () => {
+      if (ortak.state === 'running') { acildi = true; return; }
+      if (!acildi || ortak.state === 'closed' || globalThis.document?.hidden) return;
+      for (const ms of [0, 250, 1000]) setTimeout(() => { if (ortak.state !== 'running' && !globalThis.document?.hidden) yenidenAc(ortak); }, ms);
+    });
   }
   return ortak;
+}
+let acildi = false;      // çıkış en az bir kez çalıştı mı (ilk açılış dokunuş ister, sonrakiler çoğu zaman istemez)
+
+function yenidenAc(ac) {
+  try { ac.resume()?.catch?.(() => {}); } catch { /* yok */ }
+  // iPhone'a özgü "interrupted" durumunda yalnız resume() bazen işe yaramıyor; o zaman önce suspend() gerekiyor
+  if (ac.state === 'interrupted') setTimeout(() => {
+    if (ac.state !== 'interrupted') return;
+    try { ac.suspend?.()?.then?.(() => ac.resume())?.catch?.(() => {}); } catch { /* yok */ }
+  }, 150);
 }
 
 /** iPhone'da sayfanın sesi varsayılan olarak sessiz anahtarına uyar; 'playback' ile müzik gibi çalar (yalnız Safari'de var) */
@@ -25,10 +42,27 @@ export function sesiAc() {
   oturumTuru('playback');
   const ac = sesBaglami();
   if (!ac || ac.state === 'running' || ac.state === 'closed') return ac;
-  try { ac.resume()?.catch?.(() => {}); } catch { /* yok */ }
+  yenidenAc(ac);
   // Eski iPhone'larda çıkış, dokunuş içinde bir örneklik sessiz ses çalınınca açılır
   try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); } catch { /* yok */ }
   return ac;
+}
+
+/**
+ * Çıkış çalışıyor mu? Çalışmıyorsa açmayı dener ve en çok `ms` bekler. Kapalı çıkışa verilen ses hata vermeden
+ * kaybolur; uygulamanın sesi konuşmadan önce buna bakar ve çıkış açılmıyorsa sözü telefonun sesine bırakır.
+ */
+export function cikisHazir(ms = 400) {
+  const ac = sesiAc();
+  if (!ac) return Promise.resolve(false);
+  if (ac.state === 'running') return Promise.resolve(true);
+  return new Promise((resolve) => {
+    let bitti = false;
+    const son = (v) => { if (bitti) return; bitti = true; clearTimeout(t); ac.removeEventListener?.('statechange', bak); resolve(v); };
+    const bak = () => { if (ac.state === 'running') son(true); };
+    const t = setTimeout(() => son(ac.state === 'running'), ms);
+    ac.addEventListener?.('statechange', bak);
+  });
 }
 
 const nav = globalThis.navigator || {};

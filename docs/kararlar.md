@@ -754,3 +754,43 @@ bölümüne ses çıkışının durumu ve iPhone ses oturumu eklendi. Bip ve tit
 
 **12.5 Uygulama sürümü 1.11.1.** Birim testi 88, uçtan uca 186 kontrol.
 
+
+## 13. Okutulan kutunun sonucu kendiliğinden okunmuyordu (21 Aralık 2026)
+
+**Şikâyet.** 1.11.1'de kutu okununca sonuç sesli okunmuyor, "Tekrar dinle"ye basınca okunuyor.
+
+**Neden.** 1.11.1'den beri bipler ve uygulamanın kendi sesi tek bir ses çıkışını (AudioContext) paylaşıyor. Bu çıkış
+kapalıyken ona verilen ses hata vermeden kayboluyor: uygulama konuştuğunu sanıyor, kullanıcı hiçbir şey duymuyor.
+Çıkış bir dokunuşla açılır; telefon onu sonradan kendiliğinden kapatabiliyor (iPhone'da kamera açılırken, arama
+gelince, uygulama arkaya gidip dönünce; WebKit'te `interrupted` durumunda takılıp `resume()` ile açılmadığı hata
+kayıtları var: 273511, 276016, 291892). Sonuç bir dokunuşla değil, kod okununca geldiği için çıkışı o an açacak
+dokunuş yok; düğmeye basmak tam da o dokunuşu veriyor. 1.11.1'de bu durumu denetleyen hiçbir şey yoktu.
+
+**Yeniden üretme.** Masaüstü Chromium'da çıkış kapatılıp açılması engellenince 1.11.1 aynı davranışı gösterdi:
+6 saniye sonra hiçbir şey söylenmemişti ve uygulama hâlâ "konuşuyorum" diyordu. Bunun kullanıcının telefonunda
+olanla aynı şey olduğu telefonda doğrulanmadı; tanılama satırı bunu göstermek için eklendi (aşağıda).
+
+**13.1 Konuşmadan önce çıkışa bakılır.** Kendi sesi konuşmaya başlarken çıkış çalışmıyorsa açmayı dener ve en çok
+0,4 saniye bekler (`cikisHazir`, `js/sound.js`). Açılırsa kendi sesi konuşur. Açılmazsa söz telefonun sesine
+bırakılır; sırada bekleyen cümleler de onunla söylenir. Bu, modelin hatası sayılmaz: üç hatada kendi sesini kapatan
+sayaç artmaz.
+
+**13.2 Ses gerçekten çalıyor mu.** İlk parça çalmaya verildikten 0,8 saniye sonra çıkışın saati ilerlememişse
+(çıkış o arada kapanmış ya da açık görünüp çalmıyor) konuşma bırakılır ve telefonun sesi söyler.
+
+**13.3 Çıkış kapanınca hemen yeniden açma.** Çıkışın durumu değişince (`statechange`) uygulama açıksa hemen, 0,25 ve
+1 saniye sonra yeniden açmayı dener; `interrupted` durumunda `resume()` yetmezse önce `suspend()` çağırır. Kamera
+açıldıktan sonra ve sonuç gösterilirken de bir kez denenir.
+
+**13.4 Telefona düşen söz telefonda kalır.** Telefonun sesi ilk cümleyi yutarsa söz bir kez yeniden denenir. Bu
+deneme eskiden kendi sesine dönüyordu; kapalı çıkışta bu, kendi sesi ile telefonun sesi arasında bitmeyen bir döngü
+demekti (ilk düzeltmeyi denerken ortaya çıktı). Artık telefona düşen söz yeniden denenirken de telefonda kalır.
+
+**13.5 Tanılama.** Ayarlar > Tanılama'ya "Son konuşma" satırı eklendi: sözü kim söyledi (uygulamanın sesi ya da
+telefonun sesi ve nedeni), konuşma başlarken çıkışın durumu, ilk sesin kaç milisaniyede çıktığı.
+
+**Bilinen sınır.** Çıkış "çalışıyor" görünüp saati de ilerlediği hâlde ses vermiyorsa (iOS'ta böyle hata kayıtları
+var) bunu uygulama fark edemez. Çıkış kapalıyken bipler de duyulmaz; onların telefonun sesinde bir karşılığı yok.
+Hiçbiri gerçek bir iPhone'da denenmedi.
+
+**13.6 Uygulama sürümü 1.11.2.** Birim testi 90, uçtan uca 190 kontrol.

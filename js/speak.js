@@ -98,7 +98,7 @@ export class Speaker {
    *   'normal' sıraya girer
    *   'low'    yönlendirme: bir şey konuşuluyorsa atlanır
    */
-  say(text, priority = 'normal', { rate, tag = null, retry = false } = {}) {
+  say(text, priority = 'normal', { rate, tag = null, retry = false, telefon = false } = {}) {
     if (!text) return;
     if (priority !== 'low') this.tag = tag;      // örneğin 'ekran': yeni ekran duyurusu eskisini kesebilsin
     if (this.status) this.status.textContent = text;
@@ -106,10 +106,12 @@ export class Speaker {
 
     // Yalnızca en son önemli cümle "bitti" olayını tetikler; kesilen eski cümle tetiklemez
     const token = priority === 'low' ? this._token : (this._token = (this._token || 0) + 1);
+    if (priority === 'high') this._kes = (this._kes || 0) + 1;      // öncekileri kesen her söz (ve stop) yeni bir kuşak başlatır
     const fireEnd = () => { if (priority !== 'low' && token === this._token) { this.onbusy?.(false); this.onend?.(); } };
     if (priority !== 'low') this.onbusy?.(true);
 
-    if (this.mode !== 'ekranokuyucu' && this.kendiKonusur) { this.#sayKendi(text, priority, rate, fireEnd, token); return; }
+    // telefon: bu söz kendi sesinden telefonun sesine düşmüş; yeniden denemeleri de telefonun sesiyle yapılır
+    if (this.mode !== 'ekranokuyucu' && this.kendiKonusur && !telefon) { this.#sayKendi(text, priority, rate, fireEnd, token); return; }
     if (this.mode === 'ekranokuyucu' || !this.supported) {
       this.#toLive(priority === 'high' ? this.liveAssertive : this.livePolite, text);
       if (priority !== 'low') setTimeout(fireEnd, Math.min(9000, 600 + text.length * 55));
@@ -139,7 +141,7 @@ export class Speaker {
       const last = i === parts.length - 1;
       const retryIfSwallowed = () => {
         if (i !== 0 || retry || priority === 'low' || token !== this._token || part.length < 4 || !swallowed(u)) return false;
-        this.say(text, 'high', { rate, tag, retry: true });
+        this.say(text, 'high', { rate, tag, retry: true, telefon: true });
         return true;
       };
       u.onend = () => {
@@ -152,7 +154,7 @@ export class Speaker {
         if (e?.error && /network|synthesis/.test(e.error) && this.voice?.localService === false && !this._fellBack) {
           this._fellBack = true;
           const local = this.voices.find((v) => v.localService !== false);
-          if (local) { this.voice = local; if (token === this._token) this.say(parts.slice(i).join(' '), priority, { rate }); return; }
+          if (local) { this.voice = local; if (token === this._token) this.say(parts.slice(i).join(' '), priority, { rate, telefon: true }); return; }
         }
         if (e?.error !== 'interrupted' && retryIfSwallowed()) return;
         if (last || e?.error !== 'interrupted') fireEnd();
@@ -188,6 +190,7 @@ export class Speaker {
   #sayKendi(text, priority, rate, fireEnd, token) {
     const busy = this.kendi.calisiyor || this._kq.length > 0;
     if (priority === 'low' && busy) return;
+    const kes = this._kes;
     const is = () => this.kendi.konus(text, { hiz: rate || this.rate }, {
       basla: () => { this.speaking = true; },
       bitti: () => {
@@ -195,25 +198,35 @@ export class Speaker {
         const next = this._kq.shift();
         if (next) next(); else fireEnd();
       },
-      hata: () => {
-        // Kendi sesi bu metni üretemedi: bu kez telefonun sesiyle söyle
-        this.speaking = false; this._kendiHata = (this._kendiHata || 0) + 1;
-        if (this._kendiHata >= 3) this.kendiAcik = false;           // üst üste sorun: bu oturumda telefona geç
-        if (token === this._token || priority === 'low') this.#telefonaDus(text, priority, rate);
+      hata: (neden) => {
+        // Kendi sesi bu metni söyleyemedi: bu kez telefonun sesiyle söyle
+        this.speaking = false;
+        // Ses çıkışının kapalı olması ('cikis') modelin hatası değil, geçici bir durum: kendi sesini kapatmaya saymaz
+        if (neden !== 'cikis') {
+          this._kendiHata = (this._kendiHata || 0) + 1;
+          if (this._kendiHata >= 3) this.kendiAcik = false;         // üst üste sorun: bu oturumda telefona geç
+        }
+        // Bu söz kesilmediyse telefonun sesi söyler; sırada bekleyenler de onunla birlikte söylenir (yoksa hiç okunmazlardı)
+        if (priority === 'low') this.#telefonaDus(text, 'low', rate);
+        else if (kes === this._kes) {
+          const kalan = this._kq.map((f) => f.metin); this._kq = [];
+          this.#telefonaDus([text, ...kalan].join(' '), priority, rate);
+        }
       },
     });
+    is.metin = text;
     if (priority === 'high' || !busy) { this._kq = []; is(); } else this._kq.push(is);
   }
 
   #telefonaDus(text, priority, rate) {
-    const acik = this.kendiAcik; this.kendiAcik = false;
-    try { this.say(text, priority === 'low' ? 'low' : 'high', { rate }); } finally { this.kendiAcik = acik; }
+    this.say(text, priority === 'low' ? 'low' : 'high', { rate, telefon: true });
   }
 
   repeat() { if (this.lastImportant) this.say(this.lastImportant, 'high'); }
 
   stop() {
     this._token = (this._token || 0) + 1;   // durdurulan konuşma "bitti" saymaz
+    this._kes = (this._kes || 0) + 1;
     this.onbusy?.(false);
     if (this._delayed) { clearTimeout(this._delayed); this._delayed = null; }
     this._kq = []; this.kendi?.sus(); this.speaking = false;

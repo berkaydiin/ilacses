@@ -2,8 +2,12 @@
 // Hazır olana kadar ve bir sorun çıkarsa Speaker telefonun sesine döner; bu sınıf yalnızca kendi sesini bilir.
 
 import { DURAK, durak } from './parcala.js';
-import { sesiAc } from '../sound.js';
+import { sesiAc, cikisHazir } from '../sound.js';
 export { DURAK };
+
+// Ses çıkışı kapalıysa açılması için beklenen süre ve ilk parçanın gerçekten çalmaya başladığının denetlendiği an (ms).
+// Kapalı çıkışa verilen ses hata vermeden kaybolur: kullanıcı hiçbir şey duymaz, uygulama konuştuğunu sanar.
+const CIKIS_BEKLE = 400, CALIYOR_MU = 800;
 
 export class KendiSes {
   constructor({ isciUrl = new URL('./isci.js', import.meta.url) } = {}) {
@@ -61,9 +65,27 @@ export class KendiSes {
     this.sus();
     this.ac();
     const id = ++this._id;
-    this._aktif = { id, cb, kaynaklar: [], zaman: 0, basladi: false, bitti: false, gelen: 0, n: null, t0: performance.now(), hiz };
-    this.isci.postMessage({ tip: 'konus', id, metin, hiz });
+    const a = this._aktif = { id, cb, kaynaklar: [], zaman: 0, basladi: false, bitti: false, gelen: 0, n: null, t0: performance.now(), hiz };
+    this.olcum.son = { cikis: this.ctx ? this.ctx.state : 'yok', ilkSesMs: null, sonuc: 'bekliyor' };   // tanılama için
+    const uret = () => this.isci.postMessage({ tip: 'konus', id, metin, hiz });
+    if (this.ctx?.state === 'running') uret();
+    else {
+      // Çıkış kapalı (iPhone'da kamera açılırken ya da uygulama arkadan dönünce olur): açılmasını kısa süre bekle,
+      // açılmazsa sözü telefonun sesine bırak. Beklerken model boşuna çalışmasın diye üretim de bekler.
+      cikisHazir(CIKIS_BEKLE).then((acik) => {
+        if (this._aktif !== a) return;                       // bu arada kesildi
+        if (acik) uret(); else this.#cikisKapali(a, 'çıkış açılmadı');
+      });
+    }
     return id;
+  }
+
+  /** Ses çıkışı çalışmıyor: bu konuşmayı bırak, Speaker telefonun sesiyle söylesin ('cikis' model hatası sayılmaz) */
+  #cikisKapali(a, neden) {
+    if (this._aktif !== a) return;
+    this.sus();
+    if (this.olcum.son) this.olcum.son.sonuc = `telefonun sesi (${neden}, ${this.ctx ? this.ctx.state : 'yok'})`;
+    a.cb.hata?.('cikis');
   }
 
   #mesaj(m) {
@@ -87,7 +109,13 @@ export class KendiSes {
     if (!a.basladi) {
       a.basladi = true;
       this.olcum.ilkSesMs = Math.round(performance.now() - a.t0 + (bas - ctx.currentTime) * 1000);
+      if (this.olcum.son) Object.assign(this.olcum.son, { ilkSesMs: this.olcum.ilkSesMs, sonuc: 'uygulamanın sesi' });
       a.cb.basla?.();
+      // Çıkış bu arada kapandıysa ya da açık görünüp ilerlemiyorsa ses duyulmaz: saat ilerliyor mu diye bir kez bak
+      const c0 = ctx.currentTime;
+      a._bekci = setTimeout(() => {
+        if (this._aktif === a && (ctx.state !== 'running' || ctx.currentTime < c0 + 0.05)) this.#cikisKapali(a, 'ses ilerlemedi');
+      }, CALIYOR_MU);
     }
     src.onended = () => { if (this._aktif === a) this.#bitirDene(a); };
   }
@@ -106,7 +134,7 @@ export class KendiSes {
   /** Konuşmayı keser; kesilen konuşma "bitti" çağırmaz */
   sus() {
     const a = this._aktif; if (!a) return;
-    this._aktif = null; clearTimeout(a._t);
+    this._aktif = null; clearTimeout(a._t); clearTimeout(a._bekci);
     for (const s of a.kaynaklar) { try { s.onended = null; s.stop(); } catch { /* başlamamış */ } }
     this.isci?.postMessage({ tip: 'iptal', id: a.id });
   }

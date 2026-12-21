@@ -819,6 +819,50 @@ with sync_playwright() as p:
             kp.evaluate("window.__bitti = false; ilacses.speaker.onend = () => { window.__bitti = true; }; ilacses.speaker.say('', 'high')")
             kp.wait_for_timeout(1500)
             check('boş metin takılmaz: konuşma hemen biter, ses meşgul kalmaz', not kp.evaluate('ilacses.speaker.busy'), '')
+            # Ses çıkışı kapalıyken (telefonlarda kamera açılırken ya da arkadan dönünce olur) söz kaybolmamalı.
+            # Kapalı çıkışa verilen ses hata vermeden kaybolur; 1.11.1'de sonuç bu yüzden kendiliğinden okunmuyordu.
+            gercek = 'window.__kaynak.filter((d) => d > 0).length'      # çıkışı açma denemesinin bir örneklik sessiz sesi sayılmaz
+            def kapat(acilabilir):
+                kp.evaluate("""async (acilabilir) => { const c = ilacses.kendi.ctx; window.__resume = window.__resume || c.resume;
+                  c.resume = acilabilir ? window.__resume : () => Promise.resolve(); await c.suspend(); }""", acilabilir)
+            def ac():
+                kp.evaluate('async () => { const c = ilacses.kendi.ctx; c.resume = window.__resume; await c.resume(); }')
+            SOYLE = """([m, ek]) => { window.__bitti = false; ilacses.speaker.onend = () => { window.__bitti = true; };
+              ilacses.speaker.say(m, 'high'); if (ek) ilacses.speaker.say(ek, 'normal'); }"""
+            # 1) Çıkış açılamıyor: yarım saniye içinde telefonun sesi söyler; sırada bekleyen cümle de söylenir
+            kapat(False); k0 = kp.evaluate(gercek); s0 = len(spoken(kp)); t0 = time.time()
+            kp.evaluate(SOYLE, ['Çıkış kapalıyken sonuç okunur.', 'Sıradaki not da okunur.'])
+            ok = wait_new(kp, r'Çıkış kapalıyken sonuç okunur\. Sıradaki not da okunur\.', s0, 5); sure = time.time() - t0
+            wait_js(kp, 'window.__bitti', timeout=10000)
+            check('ses çıkışı açılamıyorsa söz kaybolmaz: telefonun sesi söyler, sıradaki cümleyle birlikte',
+                  bool(ok) and sure < 2.5 and kp.evaluate(gercek) == k0 and not kp.evaluate('ilacses.speaker.busy')
+                  and kp.evaluate('ilacses.speaker.kendiAcik') and kp.evaluate('ilacses.kendi.durum') == 'hazir',
+                  f"{sure:.1f} sn, {kp.evaluate('ilacses.kendi.olcum.son')}")
+            # 2) Kutu okununca sonuç da aynı yoldan kendiliğinden okunur (düğmeye basmadan)
+            s0 = len(spoken(kp))
+            kp.evaluate("""async () => { const { parseGs1, buildGs1 } = await import('./js/gs1.js'); await ilacses.db.loadDemo();
+              const yy = String((new Date().getFullYear() + 1) % 100).padStart(2, '0');
+              ilacses.showResult(parseGs1(buildGs1({ gtin: '02000000000015', serial: 'S1', expiry: yy + '0630', batch: 'B1' }))); }""")
+            ok = wait_new(kp, r'Son kullanma tarihi', s0, 12)
+            check('çıkış kapalıyken okutulan kutunun sonucu kendiliğinden okunur',
+                  bool(ok) and kp.evaluate('ilacses.view') == 'result' and kp.evaluate(gercek) == k0, str(spoken(kp)[s0:])[:160])
+            kp.evaluate('ilacses.speaker.stop()')
+            # 3) Çıkış açılabiliyorsa kısa beklemeden sonra uygulamanın kendi sesi konuşur, telefonun sesi karışmaz
+            kapat(True); k0 = kp.evaluate(gercek); s0 = len(spoken(kp))
+            kp.evaluate(SOYLE, ['Çıkış yeniden açılınca kendi sesimle konuşurum.', None])
+            wait_js(kp, 'window.__bitti', timeout=60000)
+            son = kp.evaluate('ilacses.kendi.olcum.son')
+            check('ses çıkışı yeniden açılabiliyorsa uygulamanın kendi sesi konuşur',
+                  kp.evaluate(gercek) > k0 and not any('yeniden açılınca' in t for t in spoken(kp)[s0:]) and son['cikis'] == 'suspended' and son['sonuc'] == 'uygulamanın sesi', str(son))
+            # 4) Çıkış tam konuşma başlarken kapanırsa (açık görünüp ilerlemezse): bir saniye içinde fark edilir, telefonun sesi söyler
+            s0 = len(spoken(kp))
+            kp.evaluate("""(m) => { const c = ilacses.kendi.ctx; window.__bitti = false; ilacses.speaker.onend = () => { window.__bitti = true; };
+              ilacses.speaker.say(m, 'high'); c.resume = () => Promise.resolve(); c.suspend(); }""", 'Ses ilerlemezse telefonun sesi söyler.')
+            ok = wait_new(kp, r'Ses ilerlemezse telefonun sesi söyler', s0, 15)
+            wait_js(kp, 'window.__bitti', timeout=10000)
+            check('konuşma başlarken çıkış kapanırsa fark edilir ve telefonun sesi söyler',
+                  bool(ok) and not kp.evaluate('ilacses.speaker.busy') and 'ilerlemedi' in kp.evaluate('ilacses.kendi.olcum.son.sonuc'), str(kp.evaluate('ilacses.kendi.olcum.son')))
+            ac()
             # İnternet yokken: sayfa önbellekten açılır, kendi sesi de önbellekten yüklenip konuşur
             kctx.set_offline(True)
             kp.reload(); wait_js(kp, 'window.ilacses && ilacses.kendi', timeout=15000)

@@ -338,6 +338,62 @@ test('kesilen cümle "bitti" olayını tetiklemez, yalnızca sonuncusu tetikler'
   assert.equal(ends, 1, 'durdurulan konuşma bitti saymaz');
 });
 
+test('kendi sesi "ses çıkışı kapalı" derse söz kaybolmaz: telefona düşer, sıradaki cümleyle; kendi sesi kapanmaz', async () => {
+  const region = () => ({ textContent: '' });
+  const yuksek = region();
+  // Sahte kendi sesi: çağrıları toplar, sonucu test verir
+  const kendi = { hazir: true, calisiyor: false, cagri: [], ac() {}, sus() { this.calisiyor = false; },
+    konus(m, o, cb) { this.calisiyor = true; this.cagri.push({ m, cb }); } };
+  const sp = new Speaker({ liveAssertive: yuksek, livePolite: region(), status: region(), kendi });
+  let ends = 0; sp.onend = () => { ends++; };
+  sp.say('Parol. Son kullanma tarihi Mart 2027.', 'high');
+  sp.say('Kutunun yazısında da aynı tarih var.', 'normal');          // sırada bekler
+  assert.equal(kendi.cagri.length, 1);
+  kendi.calisiyor = false; kendi.cagri[0].cb.hata('cikis');
+  await new Promise((r) => setTimeout(r, 120));
+  // Bu ortamda telefonun sesi yok: söz ekran okuyucu bölgesine düşer (telefonda speechSynthesis söyler)
+  assert.equal(yuksek.textContent, 'Parol. Son kullanma tarihi Mart 2027. Kutunun yazısında da aynı tarih var.');
+  assert.equal(sp.busy, false, 'sırada bekleyen kalmaz');
+  await new Promise((r) => setTimeout(r, 5200));
+  assert.equal(ends, 1, 'telefona düşen söz bitince "bitti" bir kez tetiklenir');
+  // Çıkışın kapalı olması modelin hatası sayılmaz: kaç kez olursa olsun kendi sesi açık kalır
+  for (let i = 0; i < 4; i++) { sp.say(`deneme ${i}`, 'high'); kendi.calisiyor = false; kendi.cagri.at(-1).cb.hata('cikis'); }
+  assert.equal(sp.kendiAcik, true);
+  await new Promise((r) => setTimeout(r, 120));
+  // Kesilmiş bir söz sonradan hata verirse telefona düşmez (yeni söz eskisinin üstüne okunmasın)
+  sp.say('eski söz', 'high'); const eski = kendi.cagri.at(-1);
+  sp.say('yeni söz', 'high');
+  yuksek.textContent = ''; eski.cb.hata('cikis');
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(yuksek.textContent, '', 'kesilen söz geri gelmez');
+  // Modelin kendi hatası üst üste üç kez olursa bu oturumda telefonun sesine geçilir
+  for (let i = 0; i < 3; i++) { sp.say(`hata ${i}`, 'high'); if (!sp.kendiKonusur) break; kendi.calisiyor = false; kendi.cagri.at(-1).cb.hata('model'); }
+  assert.equal(sp.kendiAcik, false);
+});
+
+test('telefona düşen söz yeniden denenirken kendi sesine geri dönmez (kapalı çıkışta sonsuz döngü olmaz)', async () => {
+  // Sahte telefon sesi: her cümleyi 10 ms'de "bitti" sayar; uygulama bunu "ilk cümle yutuldu" diye bir kez yeniden dener
+  const soylenen = [];
+  const eskiS = globalThis.speechSynthesis, eskiU = globalThis.SpeechSynthesisUtterance;
+  globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+  globalThis.speechSynthesis = { speaking: false, pending: false, getVoices: () => [], cancel() {},
+    speak(u) { if (u.partIndex === 0) soylenen.push(u.fullText); setTimeout(() => u.onend?.({}), 10); } };
+  try {
+    const region = () => ({ textContent: '' });
+    const kendi = { hazir: true, calisiyor: false, cagri: [], ac() {}, sus() { this.calisiyor = false; },
+      konus(m, o, cb) { this.calisiyor = true; this.cagri.push({ m, cb }); } };
+    const sp = new Speaker({ liveAssertive: region(), livePolite: region(), status: region(), kendi });
+    sp.say('Parol 500 miligram. Son kullanma tarihi Mart 2027.', 'high');
+    kendi.calisiyor = false; kendi.cagri[0].cb.hata('cikis');
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.equal(kendi.cagri.length, 1, 'kendi sesi bir kez denendi, yeniden denemeler ona dönmedi');
+    assert.equal(soylenen.length, 2, 'telefonun sesi bir kez söyledi, bir kez yeniden denedi');
+  } finally {
+    if (eskiS === undefined) delete globalThis.speechSynthesis; else globalThis.speechSynthesis = eskiS;
+    if (eskiU === undefined) delete globalThis.SpeechSynthesisUtterance; else globalThis.SpeechSynthesisUtterance = eskiU;
+  }
+});
+
 import { speakableIngredient } from '../js/tr.js';
 test('etken madde kısaltmaları sesli okunacak hale gelir', () => {
   assert.equal(speakableIngredient('nebivolol hcl'), 'nebivolol hidroklorür');
