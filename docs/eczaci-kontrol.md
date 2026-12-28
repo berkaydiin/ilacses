@@ -1,6 +1,6 @@
 # Eczacı kontrolü: "benzer etkili ilaç" uyarısı
 
-Bu rapor `python3 tools/eczaci_raporu.py` ile TİTCK listesinin 2026-12-11 sürümünden üretildi. Sayılar elle yazılmadı.
+Bu rapor `python3 tools/eczaci_raporu.py` ile TİTCK listesinin 2026-12-25 sürümünden üretildi. Sayılar elle yazılmadı.
 
 ## Durum
 
@@ -29,13 +29,13 @@ Ekranda: "Benzer etkili ilaç: *[ilaç adı]* (ATC *[4. düzey kod]*)", uyarı r
 
 | | Ürün |
 |---|---|
-| Listedeki ürün | 23113 |
-| 5. düzey ATC kodu olan | 21963 |
+| Listedeki ürün | 23126 |
+| 5. düzey ATC kodu olan | 21976 |
 | Yalnızca 4. düzey kodu olan | 638 |
 | Geçerli kodu olmayan (uyarıya hiç girmez) | 512 |
 | 4. düzey grup sayısı | 629 |
 | Uyarı çıkarabilecek grup (içinde en az 2 farklı 5. düzey kod) | 381 |
-| Bu gruplardaki ürün | 20680 |
+| Bu gruplardaki ürün | 20693 |
 
 ### Geçersiz sayılan ham kodlar (TİTCK Excel'inden)
 
@@ -86,7 +86,7 @@ maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC 
 | A09 | sindirim enzimi | 29 | |
 | A10 | şeker hastalığı ilacı | 0 | |
 | A10A | insülin | 91 | |
-| A10B | şeker düşürücü ilaç | 884 | |
+| A10B | şeker düşürücü ilaç | 885 | |
 | A11 | vitamin | 390 | |
 | A12 | mineral takviyesi | 180 | |
 | A13 | tonik | 0 | |
@@ -110,7 +110,7 @@ maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC 
 | C05 | damar koruyucu, varis ve hemoroid ilacı | 75 | |
 | C07 | kalp ve tansiyon ilacı, beta engelleyici | 188 | |
 | C08 | kalp ve tansiyon ilacı, kalsiyum kanal engelleyici | 204 | |
-| C09 | tansiyon ilacı | 1023 | |
+| C09 | tansiyon ilacı | 1026 | |
 | C10 | kolesterol ilacı | 580 | |
 | D01 | cilt mantar ilacı | 218 | |
 | D02 | cilt yumuşatıcı ve koruyucu | 19 | |
@@ -137,17 +137,17 @@ maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC 
 | J01C | antibiyotik, penisilin grubu | 424 | |
 | J02 | mantar ilacı | 216 | |
 | J04 | verem ilacı | 86 | |
-| J05 | virüs ilacı | 295 | |
+| J05 | virüs ilacı | 297 | |
 | J06 | bağışıklık serumu | 118 | |
 | J07 | aşı | 149 | |
-| L01 | kanser ilacı | 928 | |
+| L01 | kanser ilacı | 929 | |
 | L02 | hormonal kanser ilacı | 92 | |
 | L03 | bağışıklığı güçlendirici ilaç | 69 | |
 | L04 | bağışıklık baskılayıcı ilaç | 524 | |
 | M01 | iltihap giderici ağrı kesici | 0 | |
 | M01A | iltihap giderici ağrı kesici | 860 | |
 | M02 | eklem ve kas ağrısı için sürülen ilaç | 163 | |
-| M03 | kas gevşetici | 267 | |
+| M03 | kas gevşetici | 268 | |
 | M04 | gut ilacı | 15 | |
 | M05 | kemik erimesi ilacı | 192 | |
 | M09 | kas ve iskelet ilacı | 2 | |
@@ -159,16 +159,16 @@ maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC 
 | N03 | sara ilacı | 562 | |
 | N04 | Parkinson ilacı | 183 | |
 | N05 | sakinleştirici ve psikiyatri ilacı | 0 | |
-| N05A | psikiyatri ilacı, antipsikotik | 734 | |
+| N05A | psikiyatri ilacı, antipsikotik | 737 | |
 | N05B | kaygı giderici | 73 | |
-| N05C | uyku ilacı | 73 | |
+| N05C | uyku ilacı | 74 | |
 | N06 | psikiyatri ilacı | 15 | |
 | N06A | antidepresan | 421 | |
 | N06B | dikkat eksikliği ilacı, uyarıcı | 122 | |
 | N06D | bunama ilacı | 378 | |
 | N07 | sinir sistemi ilacı | 146 | |
 | P01 | parazit ilacı | 39 | |
-| P02 | bağırsak kurdu ilacı | 74 | |
+| P02 | bağırsak kurdu ilacı | 73 | |
 | P03 | bit ve uyuz ilacı | 24 | |
 | R01 | burun ilacı | 156 | |
 | R02 | boğaz ilacı | 41 | |
@@ -177,7 +177,7 @@ maddeden ilacın ne için olduğunu çoğu zaman çıkaramıyor. Adlar DSÖ ATC 
 | R05 | öksürük ve soğuk algınlığı ilacı | 362 | |
 | R06 | alerji ilacı | 274 | |
 | R07 | solunum ilacı | 11 | |
-| S01 | göz ilacı | 353 | |
+| S01 | göz ilacı | 355 | |
 | S02 | kulak ilacı | 13 | |
 | S03 | göz ve kulak ilacı | 10 | |
 | V01 | alerji testi ve aşısı | 5 | |
@@ -203,9 +203,9 @@ kullanıcıyı "eczacına sor" diye uyarmayı gerektirir mi?
 | M01AE | 9 | 471 | ibuprofen; naproksen sodyum; ketoprofen; flurbiprofen … | |
 | J01DD | 13 | 466 | cefotaxime; ceftazidime; seftriakson disodyum hemiheptahidrat; seftizoksim sodyum … | |
 | B05XA | 7 | 430 | potassium chloride; sodyum bikarbonat; sodyum klorür; dipotasyum fosfat/potasyum dihidrajen fo … | |
-| N05AH | 4 | 383 | loksapin baz; clozapine; olanzapin; ketiapin fumarat | |
+| N05AH | 4 | 386 | loksapin baz; clozapine; olanzapin; ketiapin fumarat | |
 | C10AA | 6 | 380 | simvastatin; lovastatin; pravastatin sodyum; atorvastatin kalsiyum … | |
-| C09DA | 8 | 326 | losartan and diuretics; eprosartan, hidroklorotiyazid; valsartan/hidroklorotiyazid; irbesartan ve hidroklorotiyazid … | |
+| C09DA | 8 | 325 | losartan and diuretics; eprosartan, hidroklorotiyazid; valsartan/hidroklorotiyazid; irbesartan ve hidroklorotiyazid … | |
 | C09CA | 8 | 273 | losartan potasyum; eprosartan; valsartan; irbesartan … | |
 | N02BE | 3 | 273 | parasetamol; parasetamol, combinations excl. psychole; mefenoksalon ve parasetamol | |
 | R05CB | 8 | 265 | asetilsistein; bromhexine; karbosistein; ambroxol … | |
@@ -249,11 +249,11 @@ kullanıcıyı "eczacına sor" diye uyarmayı gerektirir mi?
 | R03BA | 5 | 103 | beklometazon dipropiyonat; budesonid; flutikazon propiyonat; mometasone … | |
 | N04BC | 5 | 102 | ropinirol hidroklorür; pramipexole; kabergolin; apomorfin hidroklorid … | |
 | A02BA | 5 | 100 | simetidin; ranitidin hcl; famotidin; nizatidine … | |
+| C09DX | 5 | 97 | amlodipin besilat + valsartan + hidroklo; olmesartan medoksomil/amlodipin besilat/; sakubitril/valsartan; kandesartan sileksetilamlodipin besilath … | |
 | N01BB | 8 | 97 | bupivakain hcl; lidokain hidroklorür; mepivakain hidroklorür; prilokain hcl … | |
 | L01EA | 6 | 96 | imatinib; dasatinib monohidrat; nilotinib; bosutinib monohidrat … | |
 | J05AF | 7 | 94 | zidovudine; lamivudine; abakavir; tenofovir disoproksil fumarat … | |
 | A10BH | 5 | 93 | sitagliptin fosfat monohidrat; vildagliptin; saksagliptin hcl; alogliptin benzoat … | |
-| C09DX | 5 | 93 | amlodipin besilat + valsartan + hidroklo; olmesartan medoksomil/amlodipin besilat/; sakubitril/valsartan; kandesartan sileksetilamlodipin besilath … | |
 | V03AE | 6 | 91 | polistiren sulfonat kalsiyum tuzu; sevelamer karbonat; lantanyum karbonat oktahidrat; kalsiyum diasetat … | |
 | A03AX | 4 | 90 | pinaverium; otilonyum bromür, simetikon; valetamat bromür; alverin sitrat, simetikon | |
 | J01DB | 5 | 89 | sefaleksin monohidrat; sefazolin; sefadroksil monohidrat; cephradine … | |
@@ -273,7 +273,7 @@ kullanıcıyı "eczacına sor" diye uyarmayı gerektirir mi?
 | N02BB | 4 | 77 | metamizol sodyum; nicopyron; vitamin b1, b6, b12, metamizol; propifenazon, kafein | |
 | C02KX | 6 | 76 | bosentan monohidrat; ambrisentan; masitentan; riosiguat … | |
 | L01EX | 13 | 76 | sunitinib malat; sorafenib; pazopanib; Sunitinib malat … | |
-| A10BK | 2 | 74 | dapagliflozin propandiol monohidrat; empagliflozin | |
+| A10BK | 2 | 75 | dapagliflozin propandiol monohidrat; empagliflozin | |
 | R03BB | 6 | 74 | ipratropium bromür; tiotropium bromide; Aklidinyum bromür; glikopironyum bromür … | |
 | J06BA | 2 | 73 | insan normal immunglobluni; normal insan immunglobulini | |
 | L01CD | 3 | 73 | paklitaksel; docetaxel; kabazitaksel | |
@@ -288,8 +288,8 @@ kullanıcıyı "eczacına sor" diye uyarmayı gerektirir mi?
 | L04AB | 5 | 67 | etanersept; infliksimab; adalimumab; certolizumab pegol … | |
 | C01EB | 6 | 64 | adenozin; trimetazidin dihidroklorür; ibuprofen; ivabradine … | |
 | J01XA | 2 | 64 | vankomisin hidroklorür; teikoplanin | |
+| J05AB | 9 | 64 | asiklovir; ribavirin; ganciclovir; famciclovir … | |
 | R06AE | 3 | 64 | Setirizin dihidroklorür; levosetirizin dihidroklorür; Meklizin dihidroklorür, Piridoksin hidro | |
-| J05AB | 9 | 63 | asiklovir; ribavirin; ganciclovir; famciclovir … | |
 | R03DA | 6 | 63 | diprophylline; theophylline; aminophylline; benzetamofillin … | |
 | H03AA | 3 | 62 | levotiroksin sodyum; liothyronine sodium; combinations of levothyroxine and liothy | |
 | R01AD | 9 | 62 | beklometazon dipropriyonat; budesonid; flutikazon propiyonat; mometazon furoat monohidrat … | |
@@ -316,8 +316,8 @@ kullanıcıyı "eczacına sor" diye uyarmayı gerektirir mi?
 | D06AX | 4 | 50 | fusidic acid; nitrofurazon; gentamisin; mupirocin | |
 | G04BX | 2 | 50 | dapoksetin hidroklorür; pentosan polisülfat sodyum | |
 | L04AC | 15 | 50 | basiliksimab; Anakinra; ustekinumab; tocilizumab … | |
+| S01XA | 8 | 49 | retinol; sodyum klorür; acetylcysteine; siklosporin … | |
 | A07EC | 2 | 48 | sülfasalazin; mesalazin | |
-| S01XA | 7 | 48 | retinol; sodyum klorür; acetylcysteine; siklosporin … | |
 | A05AA | 2 | 47 | Kenodeoksikolik asit; ursodeoksikolik asit | |
 | J02AX | 3 | 47 | kaspofungin; mikafungin; anidulafungin | |
 | C01DA | 3 | 46 | gliserol trinitrat; isosorbide dinitrate; isosorbit mononitrat | |
@@ -343,11 +343,11 @@ kullanıcıyı "eczacına sor" diye uyarmayı gerektirir mi?
 | M05BB | 5 | 37 | alendronat sodyum trihidrat ve vitamin d; risedronat sodyum, kalsiyum karbonat ve ; alendronic acid, calcium and colecalcife; risedronat sodyum ve vitamin d3 … | |
 | S01AA | 8 | 36 | chloramphenicol; gentamisin; tobramisin; fusidik asit … | |
 | A16AA | 4 | 35 | levokarnitin; glutamine; karglumik asit; betain | |
+| J05AH | 3 | 35 | zanamivir; oseltamivir; Peramivir trihidrat | |
 | L01XX | 14 | 35 | asparaginase; hidroksiüre; estramustin sodyum fosfatmonohidrat; roche … | |
 | N04BA | 3 | 35 | levodopa, karbidopa monohidrat; levodopa, karbidopa monohidrat, entakapo; Foslevodopa, Foskarbidopa | |
 | C07AG | 2 | 34 | labetalol hidroklorür; karvedilol | |
 | G03AA | 8 | 34 | etinodiol diasetat, etinilöstradiol; noretisteron enantat, estradiol valerat; levonorgestrel+etinilestradiol; desogestrel, etinilestradiol … | |
-| J05AH | 3 | 34 | zanamivir; oseltamivir; Peramivir trihidrat | |
 | M03AC | 4 | 34 | vekuronyum bromür; atrakuryum besilat; rokuronyum bromür; cisatrakuryum | |
 | N02AA | 2 | 34 | morphine; oksikodon hci | |
 | R01AA | 4 | 34 | oxymetazoline; tetryzoline; xylometazoline; naphazoline | |
@@ -358,7 +358,7 @@ kullanıcıyı "eczacına sor" diye uyarmayı gerektirir mi?
 | L01AX | 2 | 33 | temozolomid; dakarbazin | |
 | L01DB | 5 | 33 | doksorubisin hcl; daunorubisin hidroklorür; epirubisin hidroklorür; idarubisin hidroklorür … | |
 | L01EB | 5 | 33 | gefitinib; erlotinib hidroklorür; afatinib dimaleat; osimertinib mesilat … | |
-| L01EF | 3 | 32 | palbosiklib; ribosiklib süksinat; abemasiklib | |
+| L01EF | 3 | 33 | palbosiklib; ribosiklib süksinat; abemasiklib | |
 | N03AF | 2 | 32 | karbamazepin; okskarbazepin | |
 | N04BD | 3 | 32 | selegilin hidroklorür; rasagiline mesilat; Safinamid metansülfonat | |
 | J06BB | 5 | 31 | anti-d insan immunglobulini; insan tetanöz immunoglobulini; hepatitis b immunoglobulin; antikuduz immunoglobulin fragmanlari-eku … | |
@@ -372,13 +372,13 @@ kullanıcıyı "eczacına sor" diye uyarmayı gerektirir mi?
 | J05AR | 11 | 29 | lamivudin, zidovudin; emtrisitabin + tenofovir disoproksil fum; elvitegravir/kobisistat/emtrisitabin/ te; lopinavir and ritonavir … | |
 | L01BA | 3 | 29 | metotreksat; raltitrexed; pemetrekset disodyum heptahidrat | |
 | L02BA | 3 | 29 | tamoxifen; fulvestrant; Elacestrant dihidroklorür | |
+| N05CH | 2 | 29 | Melatonin; ramelteon | |
 | A09AA | 2 | 28 | pankreatin dimetikon; tilaktaz | |
 | C10AB | 3 | 28 | gemfibrozil; fenofibrat; Fenofibrik asit | |
 | D11AH | 4 | 28 | takrolimus monohidrat; pimecrolimus; dupilumab; Abrositinib | |
 | G03DA | 2 | 28 | medroxyprogesterone; progesteron | |
 | M01AX | 5 | 28 | nabumeton; glukozamin sulfat kristalize; benzidamin hcl; nimesulid … | |
 | N05AL | 2 | 28 | sulpirid; amisulpride | |
-| N05CH | 2 | 28 | Melatonin; ramelteon | |
 | P01AB | 4 | 28 | metronidazol benzoat; tinidazol; ornidazol; seknidazol | |
 | V03AF | 4 | 28 | mesna; calcium folinate; amifostine; rasburikaz | |
 | N06BX | 3 | 27 | piracetam; sitikolin; idebenon | |
@@ -391,12 +391,12 @@ kullanıcıyı "eczacına sor" diye uyarmayı gerektirir mi?
 | C03DA | 3 | 25 | Spironolakton; eplerenon; Finerenon | |
 | H01AC | 3 | 25 | somatropin; Somapasitan; Somatrogon | |
 | M05BX | 4 | 25 | stronsiyum ranelat; Denosumab; Romosozumab; Vosoritid | |
+| S01BC | 5 | 25 | diklofenak sodyum; sodyum flurbiprofen dihidrat; ketorolak trometamol; nepafenak … | |
 | S01EE | 4 | 25 | latanoprost; bimatoprost; travoprost; Latanoprosten bunod | |
 | A02AD | 3 | 24 | dihidroksialuminyum aminoasetat, magnezy; magaldrat; hidrotalsit | |
 | H01BA | 3 | 24 | Vazopressin asetat; desmopresin asetat hidrat; terlipressin asetat | |
 | J01DH | 3 | 24 | meropenem trihidrat; ertapenem sodyum; imipenem monohidrat ve silastatin sodyum | |
 | L01AA | 5 | 24 | siklofosfamid; chlorambucil; melphalan; ifosfamid … | |
-| S01BC | 5 | 24 | diklofenak sodyum; sodyum flurbiprofen dihidrat; ketorolak trometamol; nepafenak … | |
 | C02AC | 3 | 23 | guanfasin hidroklorür; moxonidine; rilmenidine | |
 | C02CA | 2 | 23 | doxazosin; urapidil hcl | |
 | D10AD | 5 | 23 | retinoik asit; adapalen; tretinoin, combinations; Adapalen, Benzoil peroksit … | |
